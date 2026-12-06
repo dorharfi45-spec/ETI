@@ -2,6 +2,32 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+// PANEL MODE (B241) — "?panel=eti" or "?panel=planner": the Coath Control Panel shows the app as if new and
+// never used. Nothing the owner saved is read and nothing is kept: storage lives in memory, IndexedDB goes to
+// throwaway databases ("panel-mode:<name>") emptied at every start, no cloud sync (the Firebase module is
+// skipped), no offline helper, English. The built-in lessons load as for a new user (they are part of the app;
+// its tools need them). Without the parameter nothing here runs.
+window.PANEL = (function () { var m = /[?&]panel=(eti|planner)(&|$)/.exec(location.search); return m ? m[1] : ""; })();
+if (window.PANEL) (function () {
+  function mem() {
+    var d = {}, keys = function () { return Object.keys(d); };
+    return { getItem: function (k) { k = String(k); return Object.prototype.hasOwnProperty.call(d, k) ? d[k] : null; },
+      setItem: function (k, v) { d[String(k)] = String(v); }, removeItem: function (k) { delete d[String(k)]; },
+      clear: function () { d = {}; }, key: function (i) { var k = keys()[i]; return k === undefined ? null : k; },
+      get length() { return keys().length; } };
+  }
+  Object.defineProperty(window, "localStorage", { value: mem(), configurable: true });
+  Object.defineProperty(window, "sessionStorage", { value: mem(), configurable: true });
+  var open = IDBFactory.prototype.open, fresh = {};
+  IDBFactory.prototype.open = function (name, v) {
+    name = "panel-mode:" + name;
+    if (!fresh[name]) { fresh[name] = 1; this.deleteDatabase(name); }      // queued before the open: starts empty
+    return v === undefined ? open.call(this, name) : open.call(this, name, v);
+  };
+  document.documentElement.setAttribute("data-panel", window.PANEL);
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Detabase</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1910,6 +1936,9 @@
   .topfolder.on { display: block; }
   /* the built-in library is HTML kept out of sight: a subject's page mounts its blocks from here */
   #topfolder-eti, .tabbar[data-folder] { display: none !important; }
+  /* Panel mode (B241): each Control Panel project shows only its own part of the app */
+  html[data-panel="eti"] #topbar [data-top="planner"], html[data-panel="eti"] #topbar [data-top="coath"],
+  html[data-panel="planner"] #topbar button:not([data-top="planner"]) { display: none !important; }
 
   /* ---- ETI subject tree (groups + nested subjects) ---- */
   #subjectsLabel { margin-top: 14px; }
@@ -3194,7 +3223,7 @@
   <div class="em-head">
     <h2>Methods &amp; concepts</h2>
     <button type="button" id="psNewBtn" class="btn-primary">＋ New asset</button>
-    <span id="buildTag" title="build marker — tell Claude what this says">B240</span>
+    <span id="buildTag" title="build marker — tell Claude what this says">B241</span>
   </div>
   <div id="etiMain" class="eti-main"></div>
 </div>
@@ -25030,7 +25059,7 @@ function __detabaseMain() {
     var keys = allSubjectKeys().filter(function (k) { return /calculus/i.test(subjectName(k)); });
     store.oneTime.emptyCalculus = Date.now();          // offered once, whatever the answer — the ⋯ menu can still do it
     saveStore();
-    if (!keys.length) { alert("No subject called “Calculus” was found, so nothing was emptied. Tell Claude what the subject is called."); return; }
+    if (!keys.length) return;                          // nothing to empty (e.g. a fresh start): no message (B241)
     keys.forEach(function (k) {
       if (libKids({ lvl: "s", id: k }).length || psPagesOf(k).length || mfOf(k).length) emptySubject(k, true);
     });
@@ -25216,7 +25245,7 @@ function __detabaseMain() {
   fxSoon();
 }
 // the offline helper lives next to index.html (the app's start page), so it covers both
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(function (e) { if (window.console) console.warn("offline helper:", e); });
+if (!window.PANEL && "serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(function (e) { if (window.console) console.warn("offline helper:", e); });
 // =========================================================
 // LANGUAGE (B188) — English / עברית, per device (localStorage "detabase.lang"); switching reloads.
 // In Hebrew the page is right-to-left (math stays left-to-right) and content/he.json is loaded:
@@ -25365,6 +25394,9 @@ import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, bro
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, deleteField, onSnapshot, runTransaction }
   from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
 
+// Panel mode (B241, see the top of the page): no cloud at all. The whole module body below sits in this block
+// (not re-indented); in a module, its functions and consts are block-scoped, which changes nothing for them.
+if (!window.PANEL) {
 const firebaseConfig = {
   apiKey: "AIzaSyD4j2ZKxkAyFY2N8cECXC-NJcTgPS8Oj_Q",
   authDomain: "database-1136b.firebaseapp.com",
@@ -26000,6 +26032,7 @@ function wireForm() {
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireForm);
 else wireForm();
+}   // end of "if (!window.PANEL)" (panel mode: no cloud)
 </script>
 </body>
 </html>
