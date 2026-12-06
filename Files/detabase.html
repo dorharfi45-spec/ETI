@@ -2013,8 +2013,8 @@ if (window.PANEL) (function () {
   body.is-coath #addSubjectRow,
   body.is-coath #addGroupRow { display: none; }
   /* Coath Inc. */
-  #coathPane .cp-head h2.co-ren { cursor: pointer; }
-  #coathPane .cp-head h2.co-ren:hover { color: var(--accent); }
+  #coathPane .cp-head h2.co-ren, #plBizPage .cp-head h2.co-ren { cursor: pointer; }
+  #coathPane .cp-head h2.co-ren:hover, #plBizPage .cp-head h2.co-ren:hover { color: var(--accent); }
   .co-empty { margin-top: 14px; }
   .co-tip { margin-top: 18px; font-size: .82rem; }
   .co-tile b { overflow-wrap: anywhere; }
@@ -2390,8 +2390,15 @@ if (window.PANEL) (function () {
   .pl-people-pick { display: flex; flex-wrap: wrap; gap: 6px; }
   .pl-pchip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border: 1px solid var(--border); border-left: 4px solid var(--pc); border-radius: 8px; font-size: .82rem; text-transform: none; font-weight: 600; cursor: pointer; }
   .pl-biz-tag { position: absolute; right: 3px; top: 3px; font-size: .62rem; line-height: 1; padding: 2px 4px; border-radius: 4px; background: #0f766e; color: #fff; pointer-events: none; }
-  #topfolder-planner.pl-biz .pl-tpl-list, #topfolder-planner.pl-biz .pl-side-block:has(#plFormatList), #topfolder-planner.pl-biz .pl-side-block:has(#plTemplateList),
-  #topfolder-planner.pl-biz #plTotalSkill, #topfolder-planner.pl-biz #plSkillStrip { display: none !important; }
+  /* B244: Business = the section bar + its own page; Personal = everything else */
+  #topfolder-planner.pl-biz .pl-toolbar, #topfolder-planner.pl-biz .pl-body, #topfolder-planner.pl-biz #plGoalsPage, #topfolder-planner.pl-biz #plSkillPage,
+  #topfolder-planner.pl-biz #plSkillsPage, #topfolder-planner.pl-biz #plTotalSkill, #topfolder-planner.pl-biz #plSkillStrip { display: none !important; }
+  #topfolder-planner:not(.pl-biz) #plBizPage { display: none; }
+  .biz-tabs { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .biz-tabs button { flex: none; min-height: var(--tap); padding: 0 14px; border: 1px solid transparent; border-radius: 10px 10px 0 0; background: none; color: var(--text-muted); font-weight: 600; cursor: pointer; }
+  .biz-tabs button.on { background: var(--surface-1); border-color: var(--border); border-bottom-color: var(--surface-1); color: var(--text-primary); }
+  .biz-filters { align-items: center; }
+  .biz-prod-h { margin: 18px 0 4px; }
   .pl-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .pl-calmode { display: inline-flex; margin-left: 8px; border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; }
   .pl-calmode button { border: 0; background: transparent; color: var(--text-secondary); font-size: .8rem; font-weight: 650; padding: 5px 12px; cursor: pointer; }
@@ -3245,7 +3252,7 @@ if (window.PANEL) (function () {
   <div class="em-head">
     <h2>Methods &amp; concepts</h2>
     <button type="button" id="psNewBtn" class="btn-primary">＋ New asset</button>
-    <span id="buildTag" title="build marker — tell Claude what this says">B243</span>
+    <span id="buildTag" title="build marker — tell Claude what this says">B244</span>
   </div>
   <div id="etiMain" class="eti-main"></div>
 </div>
@@ -3337,6 +3344,7 @@ if (window.PANEL) (function () {
 
 <div id="topfolder-planner" hidden>
   <div id="plSectionBar" class="pl-section-bar"></div><!-- B243: 👤 Personal | 💼 Business, the filters, People / Kinds -->
+  <div id="plBizPage" class="pl-biz-page"></div><!-- B244: the Business section's tabs and pages (renderBizPage) -->
   <div class="pl-toolbar">
     <div class="pl-nav pl-cal-only">
       <button id="plPrev" type="button" class="tool-btn">‹</button>
@@ -6553,13 +6561,12 @@ function __detabaseMain() {
       $("pageTitle").textContent = coHomeTitle();   // B176: the home page's (editable) title
       renderCoathNav(); renderCoathPage();           // first: drawing the page clears whatever no longer exists
       var onProd = cf.id === "products", cpx = onProd && cprById(coathProduct), cgx = onProd && cgById(cpx ? cprGroup(cpx) : coathGroup);
-      var cix = !onProd && cidById(coathIdent), cpl = coathPlan && goalById(coathPlan), cpj = !cpl && cpjById(coathProject);
-      if (cpl || cpj) cpx = cgx = cix = null;
-      $("pageSubtitle").innerHTML = cpl ? 'A plan in <b>' + escapeHtml(cf.name) + '</b>' : cpj ? 'A project — plans from every folder, in order' : cpx ? 'A product in <b>' + escapeHtml(cgx ? cgx.name : "Products") + '</b>'
+      var cix = !onProd && cidById(coathIdent);
+      $("pageSubtitle").innerHTML = cpx ? 'A product in <b>' + escapeHtml(cgx ? cgx.name : "Products") + '</b>'
         : cgx ? 'A group in <b>' + escapeHtml(cgParent(cgx) ? cgById(cgParent(cgx)).name : "Products") + '</b>'
         : cix ? 'One of the <b>' + escapeHtml(citById(cix.type).name) + '</b> — ' + escapeHtml(cf.name)
         : escapeHtml(cf.name) + " — " + escapeHtml(cf.sub);
-      history.replaceState(null, "", "#coath:" + (cpl ? "plan:" + cpl.id : cpj ? "project:" + cpj.id : cpx ? "product:" + cpx.id : cgx ? "products:" + cgx.id : cix ? "identity:" + cix.id : cf.id));
+      history.replaceState(null, "", "#coath:" + (cpx ? "product:" + cpx.id : cgx ? "products:" + cgx.id : cix ? "identity:" + cix.id : cf.id));
     } else if (showingPlanner) {
       $("pageTitle").textContent = "Planner";
       $("pageSubtitle").innerHTML = 'Events, sessions and goals — <b>everything here is editable and moveable</b>.';
@@ -6596,8 +6603,6 @@ function __detabaseMain() {
   var coathGroup = "";                           // Products: the open group ("" = the top of Products)
   var coathProduct = null;                       // Products: the open product's id
   var coathIdent = null;                         // an identity's page (shown in the folder that owns its type)
-  var coathPlan = null;                          // a business plan's page (B174; shown in its category's folder)
-  var coathProject = null;                       // a project's page (B177; shown under Home)
   var coathDescEdit = false;                     // the open product's (or identity's) description is being edited
   function coathFolder(id) { return COATH_FOLDERS.filter(function (f) { return f.id === id; })[0] || COATH_FOLDERS[0]; }
   function openCoath(id) { selectTop("coath", id); }
@@ -6626,13 +6631,7 @@ function __detabaseMain() {
   function renderCoathPage() {
     var host = $("coathPane"), f = coathFolder(coathPage);
     host.innerHTML = "";
-    var pg = goalById(coathPlan);
-    if (goalBiz(pg)) { coRenderPlan(host, pg); return; }   // a plan's page sits in its category's folder
-    var pj = cpjById(coathProject);
-    if (pj && f.id === "home") { coRenderProject(host, pj); return; }
-    coathProject = null;
-    coathPlan = null;
-    f.render(host);
+    f.render(host);                              // B244: plan and project pages live in the Planner → Business
   }
   // THE HOME PAGE (B176): what opens with Coath Inc. — its title (editable), a description that saves as you
   // type, the five folders, the projects. Data: store.coath.home = { title, desc }.
@@ -6663,7 +6662,7 @@ function __detabaseMain() {
       g.appendChild(b);
     });
     host.appendChild(g);
-    coProjectsSection(host);
+    coMovedLink(host, "🧩 Projects", "Projects now live in the Planner → 💼 Business → 🧩 Projects.", "Open projects", function () { bizGo("projects"); });   // B244
     // B242: everything Coath's products need, as one file for the Coath Control Panel (stage 6 of its plan)
     var ex = document.createElement("div"); ex.className = "co-export";
     ex.appendChild(actBtn("⬇ Export Coath for the Control Panel", "one file with the product groups, products, descriptions, identities and sketches (plans stay here)", coExport));
@@ -6700,6 +6699,10 @@ function __detabaseMain() {
         "\n\nDrop the file into the Coath Control Panel on the PC.");
     })();
   }
+  // =========================================================
+  // BUSINESS PLANS — projects, plan lists, stages, the plan page, calendar / Gantt / flow chart / library. Since B244
+  // they are drawn in the Planner → 💼 Business (renderBizPage); the code stays here, next to the products it links to.
+  // =========================================================
   // ---- PROJECTS (B177): a group of business plans from any category, in "comes after" order (one source:
   // the plans' own links), with optional attached products. A plan may be in several projects.
   //   store.coath.projects = [{ id: "cpj_…", name, desc?, plans: [goal ids] (tie-break order), products: [product ids], order, created }]
@@ -6716,7 +6719,7 @@ function __detabaseMain() {
     plans.forEach(function (g) { goalSessions(g.id).forEach(function (s) { t++; if (s.done) d++; }); });
     return { pct: t ? Math.round(d / t * 100) : 0, tasks: t, done: d, plans: plans.length, plansDone: plans.filter(goalIsComplete).length };
   }
-  function openProject(id) { if (cpjById(id)) selectTop("coath", "home", { project: id }); else openCoath("home"); }
+  function openProject(id) { bizGo("projects", cpjById(id) ? { project: id } : null); }   // B244: in the Planner → Business
   function cpjAdd(name) {
     var pj = { id: uid("cpj_"), name: name, plans: [], products: [], order: coProjects().length, created: Date.now() };
     coProjects().push(pj); return pj;
@@ -6760,7 +6763,7 @@ function __detabaseMain() {
     if (!confirmDelete(pj.name)) return;
     libMoved("Deleted the project “" + pj.name + "” (its plans and products stay)", function () {
       var c = coEnsure(); c.projects = coProjects().filter(function (x) { return x !== pj; });
-      if (coathProject === pj.id) coathProject = null;
+      if (plBizProject === pj.id) plBizProject = null;
     });
   }
   // adding a plan to a project: an existing business plan (search, filter by category) or a new one in a category
@@ -6812,7 +6815,7 @@ function __detabaseMain() {
   function coRenderProject(host, pj) {
     var nav = document.createElement("nav");
     nav.className = "fp-path";
-    nav.appendChild(actBtn("🏠 " + coHomeTitle(), "back to the home page", function () { openCoath("home"); }, "fp-crumb"));
+    nav.appendChild(actBtn("🧩 Projects", "back to the projects", function () { bizGo("projects"); }, "fp-crumb"));
     host.appendChild(nav);
     var acts = coHead(host, "🧩 " + pj.name, function () { askName("Rename project", "", pj.name, function (n) { pj.name = n; saveStore(); applyView(); }); });
     var dots = actBtn("⋯", "project options", function () { coProjectMenu(dots, pj); }, "btn-quiet lib-dots");
@@ -6887,7 +6890,7 @@ function __detabaseMain() {
     if (x && citOwner(citById(x.type)) === f.id) { coRenderIdent(host, x); return; }
     coathIdent = null;
     coHead(host, f.icon + " " + f.name);
-    coFolderPlanSection(host, f.id);
+    coMovedLink(host, "📅 Plans", f.name + " plans now live in the Planner → 💼 Business → " + f.icon + " " + f.name + ".", "Open " + f.name + " plans", function () { bizGo(f.id); });   // B244
     coRenderIdTypes(host, f.id);
   }
   // a page's heading; returns the span its action buttons go in
@@ -7216,8 +7219,15 @@ function __detabaseMain() {
       });
       ie.appendChild(r);
     });
-    coPlanSection(host, p);
+    coMovedLink(host, "📅 Plans", "This product’s plans now live in the Planner → 💼 Business → 📦 Products.", "Open its plans", function () { coPlanUi().product = p.id; bizGo("products"); });   // B244
     coProductProjects(host, p);                  // B177: the projects it is attached to
+  }
+  // B244: a section that sends the owner to where business plans live now (Planner → Business)
+  function coMovedLink(host, title, text, label, go) {
+    var s = coSec(host, title);
+    s.insertAdjacentHTML("beforeend", '<p class="muted co-none"></p>');
+    s.lastChild.textContent = text;
+    s.appendChild(actBtn(label + " →", "open the Planner's Business section", go, "btn-primary"));
   }
   // a section on a Coath page: heading + the span its buttons go in
   function coSec(host, title) {
@@ -7482,7 +7492,7 @@ function __detabaseMain() {
     libMenu(anchor, [
       { label: "Open the plan", run: function () { openPlan(g.id); } },
       { label: "⚙ Settings…", run: function () { openPlannerEditor("goal", g.id); } },
-      { label: "✎ Rename", run: function () { askName("Rename plan", "", g.title, function (n) { g.title = n; saveStore(); renderCoathPage(); }); } },
+      { label: "✎ Rename", run: function () { askName("Rename plan", "", g.title, function (n) { g.title = n; saveStore(); coRefresh(); }); } },
       { label: "🧩 Add to a project…", run: function () { coAddToProject(g); } }
     ].concat(extra ? extra(g) : []).concat([
       { sep: true },
@@ -7605,7 +7615,7 @@ function __detabaseMain() {
   }
   function coStageMenu(anchor, g, st) {
     libMenu(anchor, [
-      { label: "✎ Rename", run: function () { askName("Rename stage", "", st.name, function (n) { st.name = n; saveStore(); renderCoathPage(); }); } },
+      { label: "✎ Rename", run: function () { askName("Rename stage", "", st.name, function (n) { st.name = n; saveStore(); coRefresh(); }); } },
       { label: st.done ? "↺ Not done (follow its tasks)" : "✓ Mark done", run: function () {
         libMoved(st.done ? "“" + st.name + "” follows its tasks again" : "Marked “" + st.name + "” done", function () { if (st.done) delete st.done; else st.done = true; }, ["planner"]);
       } },
@@ -7620,16 +7630,18 @@ function __detabaseMain() {
     ]);
   }
   // ---- a plan's page (B174): what every Coath list opens; the planner's editor stays for dates and settings ----
-  function openPlan(id) {
+  function openPlan(id) {                        // B244: a plan's page opens in the Planner → Business
     var g = goalById(id);
     if (!goalBiz(g)) { if (g) openPlannerEditor("goal", id); return; }
-    selectTop("coath", bizCat(g).id, { plan: id });
+    bizGo(bizTab(), { plan: id });
   }
   function coRenderPlan(host, g) {
     var c = bizCat(g), f = coathFolder(c.id), pr = goalProgress(g);
     var nav = document.createElement("nav");
     nav.className = "fp-path";
-    nav.appendChild(actBtn(f.icon + " " + f.name, "back to " + f.name, function () { openCoath(f.id); }, "fp-crumb"));
+    nav.appendChild(actBtn("💼 Business", "back to the Business section", function () { bizGo(bizTab()); }, "fp-crumb"));
+    nav.insertAdjacentHTML("beforeend", '<span class="fp-sep">›</span>');
+    nav.appendChild(actBtn(f.icon + " " + f.name, "the " + f.name + " plans", function () { bizGo(f.id); }, "fp-crumb"));
     if (cprById(g.product)) { nav.insertAdjacentHTML("beforeend", '<span class="fp-sep">›</span>'); nav.appendChild(actBtn("📦 " + cprById(g.product).name, "the product", function () { openProduct(g.product); }, "fp-crumb")); }
     host.appendChild(nav);
     var acts = coHead(host, "📋 " + g.title, function () { askName("Rename plan", "", g.title, function (n) { g.title = n; saveStore(); applyView(); }); });
@@ -7746,13 +7758,19 @@ function __detabaseMain() {
   function coPlanUi() {
     var u = store.ui.coPlan = store.ui.coPlan || {};
     if (!Array.isArray(u.cats)) u.cats = [];
-    if (u.view === "tree") u.view = "flow";          // B168 called the flow chart "Tree"
-    if (["calendar", "gantt", "flow"].indexOf(u.view) < 0) u.view = "calendar";
+    if (!Array.isArray(u.people)) u.people = [];     // B244: ids of the people shown ([] = everyone)
+    u.people = u.people.filter(plPerson);
     return u;
+  }
+  // B244: a plan belongs to the chosen people when one of its people, or the person of one of its tasks, is chosen
+  function coPlanForPeople(g) {
+    var ps = coPlanUi().people;
+    if (!ps.length) return true;
+    return goalPeople(g).some(function (p) { return ps.indexOf(p) >= 0; }) || goalSessions(g.id).some(function (s) { return ps.indexOf(taskPerson(s)) >= 0; });
   }
   function coPlanShown(g) {
     var u = coPlanUi();
-    return goalBiz(g) && (!u.cats.length || u.cats.indexOf(bizCat(g).id) >= 0) && (!u.product || g.product === u.product) && (!u.project || (cpjById(u.project) && (cpjById(u.project).plans || []).indexOf(g.id) >= 0));
+    return goalBiz(g) && (!u.cats.length || u.cats.indexOf(bizCat(g).id) >= 0) && (!u.product || g.product === u.product) && (!u.project || (cpjById(u.project) && (cpjById(u.project).plans || []).indexOf(g.id) >= 0)) && coPlanForPeople(g);
   }
   function coPlanActive(g) {                     // started (or no start date) and not complete
     var today = toISODate(new Date());
@@ -7774,58 +7792,13 @@ function __detabaseMain() {
       else coPickFolder("Which category?", "Products, Management, Marketing or Maintenance.", make, bizCats());
     });
   }
+  // Coath's Planning folder (B244): the plans moved to the Planner → Business; the identity types it owns stay here
   function coRenderPlanning(host) {
     var x = cidById(coathIdent);
     if (x && citOwner(citById(x.type)) === "planning") { coRenderIdent(host, x); return; }
     coathIdent = null;
-    var u = coPlanUi();
-    var acts = coHead(host, "📅 Planning");
-    acts.appendChild(actBtn("＋ New plan", "a new business plan", coNewPlan, "btn-primary"));
-    // filters: categories (any combination), product, view
-    var bar = document.createElement("div");
-    bar.className = "co-filters";
-    bizCats().forEach(function (c) {
-      var b = actBtn(c.icon + " " + c.name, "show or hide this category", function () {
-        var i = u.cats.indexOf(c.id); if (i >= 0) u.cats.splice(i, 1); else u.cats.push(c.id);
-        saveStore(); renderCoathPage();
-      }, "co-fchip biz-" + c.id + (u.cats.indexOf(c.id) >= 0 ? " on" : ""));
-      bar.appendChild(b);
-    });
-    var sel = document.createElement("select");
-    sel.className = "co-fprod";
-    sel.innerHTML = '<option value="">All products</option>' + coAllProducts().map(function (p) { return '<option value="' + escapeHtml(p.id) + '"' + (u.product === p.id ? " selected" : "") + '>📦 ' + escapeHtml(p.name) + '</option>'; }).join("");
-    if (u.product && !cprById(u.product)) u.product = "";
-    sel.addEventListener("change", function () { u.product = sel.value; saveStore(); renderCoathPage(); });
-    bar.appendChild(sel);
-    if (u.project && !cpjById(u.project)) u.project = "";
-    var psel = document.createElement("select");                  // B177: the project filter
-    psel.className = "co-fprod";
-    psel.innerHTML = '<option value="">All projects</option>' + cpjList().map(function (pj) { return '<option value="' + escapeHtml(pj.id) + '"' + (u.project === pj.id ? " selected" : "") + '>🧩 ' + escapeHtml(pj.name) + '</option>'; }).join("");
-    psel.addEventListener("change", function () { u.project = psel.value; saveStore(); renderCoathPage(); });
-    bar.appendChild(psel);
-    var views = document.createElement("span");
-    views.className = "co-views";
-    [["calendar", "Calendar"], ["gantt", "Gantt"], ["flow", "Flow chart"]].forEach(function (v) {
-      var b = actBtn(v[1], "", function () { u.view = v[0]; saveStore(); renderCoathPage(); }, u.view === v[0] ? "active" : "");
-      views.appendChild(b);
-    });
-    bar.appendChild(views);
-    host.appendChild(bar);
-    var body = document.createElement("div");
-    body.className = "co-plan-body" + (u.view === "calendar" ? "" : " wide");   // a chart gets the full width; Active plans go below
-    body.innerHTML = '<div class="co-plan-main"></div><aside class="co-plan-side"><h3 class="fp-h">Active plans</h3><div class="pl-goal-list co-active" data-unsched></div></aside>';
-    host.appendChild(body);
-    var main = body.querySelector(".co-plan-main");
-    coCal = null;
-    if (u.view === "calendar") coDrawCalendar(main);
-    else if (u.view === "flow") coDrawFlow(main);
-    else coDrawGantt(main);
-    var act = bizPlans().filter(coPlanActive).sort(function (a, b) { return String(a.deadline || "~").localeCompare(String(b.deadline || "~")); });
-    var side = body.querySelector(".co-active");
-    side.innerHTML = act.length ? act.map(function (g) { return '<div class="co-actwrap">' + goalCardHtml(g) + '</div>'; }).join("") : '<div class="pl-empty-hint">Nothing running right now.</div>';
-    wireGoalCards(side, openPlan);
-    wireTaskExpand(side);
-    coPlanLibrary(host);
+    coHead(host, "📅 Planning");
+    coMovedLink(host, "📅 Business plans", "The calendar, Gantt chart, flow chart, plan library and projects now live in the Planner → 💼 Business.", "Open the Business section", function () { bizGo("calendar"); });
     coRenderIdTypes(host, "planning");
   }
   // the planner's calendar, drawn here with its own elements and the filter (only the plans' dated tasks)
@@ -7841,7 +7814,11 @@ function __detabaseMain() {
     Array.prototype.slice.call(main.querySelectorAll(".pl-calmode button")).forEach(function (b) { b.addEventListener("click", function () { setCalMode(b.getAttribute("data-cm")); }); });
     coCal = { el: { head: main.querySelector(".pl-week-head"), grid: main.querySelector(".pl-week-grid"), month: main.querySelector(".co-month"),
       scroll: main.querySelector(".co-week"), label: main.querySelector(".pl-week-label") },
-      show: function (kind, it) { return kind === "session" && coPlanShown(goalById(it.goalId)); } };
+      show: function (kind, it) {                  // B244: the chosen people's tasks, and business events (meetings)
+        var ps = coPlanUi().people;
+        if (kind === "event") return it.business === true && (!ps.length || itemPeople("event", it).some(function (p) { return ps.indexOf(p) >= 0; }));
+        return kind === "session" && coPlanShown(goalById(it.goalId)) && (!ps.length || ps.indexOf(taskPerson(it)) >= 0);
+      } };
     renderCalendar(coCal);
   }
   // the planner's goal tree, business plans only
@@ -7852,7 +7829,7 @@ function __detabaseMain() {
     tools.className = "co-gtools";
     var t = document.createElement("span"); t.className = "co-views";
     [["lr", "→ Left to right"], ["tb", "↓ Top-down"]].forEach(function (x) {
-      t.appendChild(actBtn(x[1], "layout", function () { u.flow = x[0]; saveStore(); renderCoathPage(); }, (lr ? "lr" : "tb") === x[0] ? "active" : ""));
+      t.appendChild(actBtn(x[1], "layout", function () { u.flow = x[0]; saveStore(); coRefresh(); }, (lr ? "lr" : "tb") === x[0] ? "active" : ""));
     });
     tools.appendChild(t);
     main.appendChild(tools);
@@ -7918,17 +7895,17 @@ function __detabaseMain() {
     return [a, b];
   }
   function coDrawGantt(main) {
-    var u = coPlanUi(), z = CO_GZ[u.gz] ? u.gz : "weeks", px = CO_GZ[z], by = u.gg === "product" ? "product" : "category";
+    var u = coPlanUi(), z = CO_GZ[u.gz] ? u.gz : "weeks", px = CO_GZ[z], by = u.gg === "product" || u.gg === "person" ? u.gg : "category";
     var plans = bizPlans().filter(coPlanShown);
     var tools = document.createElement("div");
     tools.className = "co-gtools";
     var zs = document.createElement("span"); zs.className = "co-views";
     [["weeks", "Weeks"], ["months", "Months"], ["quarters", "Quarters"]].forEach(function (x) {
-      zs.appendChild(actBtn(x[1], "zoom", function () { u.gz = x[0]; saveStore(); renderCoathPage(); }, z === x[0] ? "active" : ""));
+      zs.appendChild(actBtn(x[1], "zoom", function () { u.gz = x[0]; saveStore(); coRefresh(); }, z === x[0] ? "active" : ""));
     });
     var gs = document.createElement("span"); gs.className = "co-views";
-    [["category", "By category"], ["product", "By product"]].forEach(function (x) {
-      gs.appendChild(actBtn(x[1], "rows grouped", function () { u.gg = x[0]; saveStore(); renderCoathPage(); }, by === x[0] ? "active" : ""));
+    [["category", "By category"], ["product", "By product"], ["person", "By person"]].forEach(function (x) {
+      gs.appendChild(actBtn(x[1], "rows grouped", function () { u.gg = x[0]; saveStore(); coRefresh(); }, by === x[0] ? "active" : ""));
     });
     tools.appendChild(gs); tools.appendChild(zs);
     main.appendChild(tools);
@@ -7936,7 +7913,13 @@ function __detabaseMain() {
     // rows: group headers, then plans (stages in order, the rest by start)
     var groups = [];
     if (by === "category") bizCats().forEach(function (c) { var l = plans.filter(function (g) { return bizCat(g).id === c.id; }); if (l.length) groups.push({ name: c.icon + " " + c.name, list: l }); });
-    else {
+    else if (by === "person") {                    // B244: a plan shows under each of its people (and anyone with a task in it)
+      plPeople().forEach(function (p) {
+        if (u.people.length && u.people.indexOf(p.id) < 0) return;
+        var l = plans.filter(function (g) { return goalPeople(g).indexOf(p.id) >= 0 || goalSessions(g.id).some(function (s) { return taskPerson(s) === p.id; }); });
+        if (l.length) groups.push({ name: "👤 " + p.name, list: l });
+      });
+    } else {
       coAllProducts().forEach(function (p) { var l = plans.filter(function (g) { return g.product === p.id; }); if (l.length) groups.push({ name: "📦 " + p.name, list: l }); });
       var none = plans.filter(function (g) { return !cprById(g.product); });
       if (none.length) groups.push({ name: "No product", list: none });
@@ -8032,7 +8015,7 @@ function __detabaseMain() {
       function up() {
         bar.removeEventListener("pointermove", mv); bar.removeEventListener("pointerup", up); bar.removeEventListener("pointercancel", up);
         if (!moved) { openPlan(g.id); return; }
-        if (!dd) { renderCoathPage(); return; }
+        if (!dd) { coRefresh(); return; }
         var a = span[0] + (mode === "r" ? 0 : dd), b = span[1] + (mode === "l" ? 0 : dd);
         libMoved((mode === "m" ? "Moved “" : "Changed the dates of “") + g.title + "”", function () { g.start = coNDay(a); g.deadline = coNDay(b); }, ["planner"]);
       }
@@ -8761,7 +8744,7 @@ function __detabaseMain() {
     if (id === "notebook") { openNotebook(); return; }
     if (id === "coath") {                        // B176: opens on its home page (until B175: the folder last opened, ui.coathPage)
       coathPage = coathFolder(coathId || "home").id;
-      coathGroup = (coathOpts && coathOpts.group) || ""; coathProduct = (coathOpts && coathOpts.product) || null; coathIdent = (coathOpts && coathOpts.ident) || null; coathPlan = (coathOpts && coathOpts.plan) || null; coathProject = (coathOpts && coathOpts.project) || null; coathDescEdit = false;
+      coathGroup = (coathOpts && coathOpts.group) || ""; coathProduct = (coathOpts && coathOpts.product) || null; coathIdent = (coathOpts && coathOpts.ident) || null; coathDescEdit = false;
     }
     if (id !== "eti") renderSubjectList();              // ETI's side list is drawn by applyView
     applyView();
@@ -9077,7 +9060,7 @@ function __detabaseMain() {
         (f.length ? '<button type="button" class="pl-fclear" title="show everything">✕ All</button>' : '') + '</span>' +
         '<button type="button" class="tool-btn small pl-manage" data-manage="kinds">🏷 Kinds</button>';
     } else {
-      html += '<span class="pl-filter muted">Everyone\'s plans and tasks. People filters and the Business pages come next (B244).</span>' +
+      html += '<span class="pl-filter muted">Everyone\'s plans and tasks — choose people below.</span>' +
         '<button type="button" class="tool-btn small pl-manage" data-manage="people">👥 People</button>';
     }
     bar.innerHTML = html;
@@ -9151,9 +9134,100 @@ function __detabaseMain() {
     box.buttons([{ label: "Done", primary: true, run: function () { box.close(); } }]);
   }
 
+  // ---- THE BUSINESS SECTION (B244, plan 2026-12-06-planner-sections) — tabs over the business plans. The pages
+  // are the business-plan code (former Coath Planning page, Gantt, flow chart, plan library, plan lists, projects,
+  // plan page), drawn into #plBizPage; filters in store.ui.coPlan (people, categories, product, project). ----
+  var BIZ_TABS = [["calendar", "📅 Calendar"], ["gantt", "📊 Gantt"], ["flow", "🔀 Flow chart"], ["plans", "📚 Plans"],
+    ["products", "📦 Products"], ["management", "🏢 Management"], ["marketing", "📣 Marketing"], ["maintenance", "🔧 Maintenance"], ["projects", "🧩 Projects"]];
+  var plBizPlan = null, plBizProject = null;    // an open plan page / project page inside the section
+  function bizTab() { var t = store.ui.plBizTab; return BIZ_TABS.some(function (x) { return x[0] === t; }) ? t : "calendar"; }
+  function bizGo(tab, opts) {
+    store.ui.plSection = "business"; store.ui.plBizTab = tab;
+    plBizPlan = (opts && opts.plan) || null; plBizProject = (opts && opts.project) || null;
+    saveStore();
+    if (activeTop !== "planner" || activeSubject) selectTop("planner"); else renderPlanner();
+    var pg = $("topfolder-planner"); if (pg) pg.scrollIntoView({ block: "start" });
+  }
+  function bizFilters(host, tab) {
+    var u = coPlanUi(), bar = document.createElement("div");
+    bar.className = "co-filters biz-filters";
+    var redraw = function () { saveStore(); renderPlanner(); };
+    // people: one, a few, or everyone
+    bar.appendChild(actBtn("👥 Everyone", "show everyone's plans and tasks", function () { u.people = []; redraw(); }, "pl-fchip" + (u.people.length ? "" : " on")));
+    plPeople().forEach(function (p) {
+      var b = actBtn(p.name, "show " + p.name + "'s plans and tasks (tap several)", function () {
+        var i = u.people.indexOf(p.id); if (i >= 0) u.people.splice(i, 1); else u.people.push(p.id); redraw();
+      }, "pl-fchip" + (u.people.indexOf(p.id) >= 0 ? " on" : ""));
+      b.style.setProperty("--fc", p.color); b.insertAdjacentHTML("afterbegin", '<span class="pl-fdot"></span>');
+      bar.appendChild(b);
+    });
+    if (["calendar", "gantt", "flow", "plans"].indexOf(tab) >= 0) {
+      bizCats().forEach(function (c) {
+        bar.appendChild(actBtn(c.icon + " " + c.name, "show or hide this category", function () {
+          var i = u.cats.indexOf(c.id); if (i >= 0) u.cats.splice(i, 1); else u.cats.push(c.id); redraw();
+        }, "co-fchip biz-" + c.id + (u.cats.indexOf(c.id) >= 0 ? " on" : "")));
+      });
+    }
+    if (tab !== "projects") {
+      var sel = document.createElement("select"); sel.className = "co-fprod";
+      if (u.product && !cprById(u.product)) u.product = "";
+      sel.innerHTML = '<option value="">All products</option>' + coAllProducts().map(function (p) { return '<option value="' + escapeHtml(p.id) + '"' + (u.product === p.id ? " selected" : "") + '>📦 ' + escapeHtml(p.name) + '</option>'; }).join("");
+      sel.addEventListener("change", function () { u.product = sel.value; redraw(); });
+      bar.appendChild(sel);
+      if (u.project && !cpjById(u.project)) u.project = "";
+      var psel = document.createElement("select"); psel.className = "co-fprod";
+      psel.innerHTML = '<option value="">All projects</option>' + cpjList().map(function (pj) { return '<option value="' + escapeHtml(pj.id) + '"' + (u.project === pj.id ? " selected" : "") + '>🧩 ' + escapeHtml(pj.name) + '</option>'; }).join("");
+      psel.addEventListener("change", function () { u.project = psel.value; redraw(); });
+      bar.appendChild(psel);
+    }
+    bar.appendChild(actBtn("＋ New plan", "a new business plan", coNewPlan, "btn-primary"));
+    host.appendChild(bar);
+  }
+  function renderBizPage() {
+    var host = $("plBizPage"); if (!host) return;
+    host.innerHTML = "";
+    coCal = null;
+    var g = goalById(plBizPlan);
+    if (plBizPlan && goalBiz(g)) { coRenderPlan(host, g); return; }
+    plBizPlan = null;
+    var t = bizTab();
+    var tabs = document.createElement("nav"); tabs.className = "biz-tabs";
+    BIZ_TABS.forEach(function (x) { tabs.appendChild(actBtn(x[1], "", function () { bizGo(x[0]); }, t === x[0] ? "on" : "")); });
+    host.appendChild(tabs);
+    var pj = t === "projects" && cpjById(plBizProject);
+    if (pj) { coRenderProject(host, pj); return; }
+    plBizProject = null;
+    bizFilters(host, t);
+    if (t === "calendar" || t === "gantt" || t === "flow") {
+      var body = document.createElement("div");
+      body.className = "co-plan-body" + (t === "calendar" ? "" : " wide");   // a chart gets the full width; Active plans go below
+      body.innerHTML = '<div class="co-plan-main"></div><aside class="co-plan-side"><h3 class="fp-h">Active plans</h3><div class="pl-goal-list co-active" data-unsched></div></aside>';
+      host.appendChild(body);
+      var main = body.querySelector(".co-plan-main");
+      if (t === "calendar") coDrawCalendar(main); else if (t === "flow") coDrawFlow(main); else coDrawGantt(main);
+      var act = bizPlans().filter(coPlanActive).sort(function (a, b) { return String(a.deadline || "~").localeCompare(String(b.deadline || "~")); });
+      var side = body.querySelector(".co-active");
+      side.innerHTML = act.length ? act.map(function (x) { return '<div class="co-actwrap">' + goalCardHtml(x) + '</div>'; }).join("") : '<div class="pl-empty-hint">Nothing running right now.</div>';
+      wireGoalCards(side, openPlan);
+      wireTaskExpand(side);
+    } else if (t === "plans") coPlanLibrary(host);
+    else if (t === "products") {
+      var u = coPlanUi(), prods = coAllProducts().filter(function (p) { return !u.product || p.id === u.product; });
+      if (!prods.length) host.insertAdjacentHTML("beforeend", '<div class="side-empty"><b>No products yet.</b>Products are made in Coath Inc. → Products (later: in the Coath Control Panel).</div>');
+      prods.forEach(function (p) {
+        var h = document.createElement("h3"); h.className = "fp-h biz-prod-h";
+        h.appendChild(actBtn("📦 " + p.name, "open the product", function () { openProduct(p.id); }, "co-link"));
+        host.appendChild(h);
+        coPlanSection(host, p);
+      });
+    } else if (t === "projects") coProjectsSection(host);
+    else coFolderPlanSection(host, t);
+  }
+
   function renderPlanner() {
     plEnsureLists();
     renderSectionBar();
+    if (plSection() === "business") renderBizPage();
     renderCalendar();
     renderTemplateList();
     renderFormatList();
@@ -9176,7 +9250,7 @@ function __detabaseMain() {
   // B243: the planner's own calendar shows what the open section shows (PL_SHOW_PERSONAL)
   var PL_MAIN = { ids: { head: "plWeekHead", grid: "plWeekGrid", month: "plMonthGrid", scroll: "plWeekScroll", label: "plWeekLabel" }, show: function (kind, it) { return PL_SHOW_PERSONAL(kind, it); } };
   var coCal = null;
-  function plCals() { return [PL_MAIN].concat(coCal && coCal.el.grid.isConnected && !$("coathPane").hidden ? [coCal] : []); }
+  function plCals() { return [PL_MAIN].concat(coCal && coCal.el.grid.isConnected && !$("topfolder-planner").hidden ? [coCal] : []); }   // B244: the Business calendar
   function calEl(cal, k) { return cal.el ? cal.el[k] : $(cal.ids[k]); }
   function calShows(cal, kind, it) { return !cal.show || cal.show(kind, it); }
   function updateCalLabel(cal) {
