@@ -2109,6 +2109,7 @@ if (window.PANEL) (function () {
   .co-actwrap { display: flex; flex-direction: column; }
   .pl-day-col.dnd-hot, .pl-mcell.dnd-hot { background: color-mix(in srgb, var(--accent) 12%, transparent); outline: 2px dashed var(--accent); outline-offset: -2px; }
   .co-home-desc { margin: 4px 0 8px; }
+  .co-export { margin: 22px 0 8px; padding-top: 12px; border-top: 1px dashed var(--border); }   /* B242 */
   .co-ftile { align-items: flex-start; }
   .co-ficon { font-size: 1.6rem; line-height: 1; }
   /* projects (B177) */
@@ -3223,7 +3224,7 @@ if (window.PANEL) (function () {
   <div class="em-head">
     <h2>Methods &amp; concepts</h2>
     <button type="button" id="psNewBtn" class="btn-primary">＋ New asset</button>
-    <span id="buildTag" title="build marker — tell Claude what this says">B241</span>
+    <span id="buildTag" title="build marker — tell Claude what this says">B242</span>
   </div>
   <div id="etiMain" class="eti-main"></div>
 </div>
@@ -6637,6 +6638,41 @@ function __detabaseMain() {
     });
     host.appendChild(g);
     coProjectsSection(host);
+    // B242: everything Coath's products need, as one file for the Coath Control Panel (stage 6 of its plan)
+    var ex = document.createElement("div"); ex.className = "co-export";
+    ex.appendChild(actBtn("⬇ Export Coath for the Control Panel", "one file with the product groups, products, descriptions, identities and sketches (plans stay here)", coExport));
+    host.appendChild(ex);
+  }
+  // ---- EXPORT FOR THE CONTROL PANEL (B242): a copy, nothing here changes. Sketch bodies are canvas docs: one this
+  // device never opened may only be in the cloud, so those are fetched first (cloudOpenCanvas) and waited for.
+  function coExport() {
+    var c = coEnsure(), sk = Array.isArray(c.sketches) ? c.sketches : [];
+    var hasBody = function (id) { var d = window.DBX.get(id); return !!(d && Array.isArray(d.items)); };
+    var missing = sk.filter(function (m) { return !hasBody(m.id); });
+    missing.forEach(function (m) { if (typeof window.cloudOpenCanvas === "function") window.cloudOpenCanvas(m.id); });
+    var waited = 0;
+    libToast(missing.length ? "Getting " + missing.length + " sketch" + (missing.length > 1 ? "es" : "") + " from the cloud…" : "Making the file…");
+    (function go() {
+      var still = sk.filter(function (m) { return !hasBody(m.id); });
+      if (still.length && waited < 12000) { waited += 500; setTimeout(go, 500); return; }
+      var bodies = {};
+      sk.forEach(function (m) { var d = window.DBX.get(m.id); if (d && Array.isArray(d.items)) bodies[m.id] = window.SYNC.copy(d.items); });
+      var out = {
+        kind: "coath-export", version: 1, build: ($("buildTag") || {}).textContent || "", exportedAt: new Date().toISOString(),
+        coath: window.SYNC.copy(c),                 // groups, products, idTypes, idents, sketches (meta), home, projects
+        sketchShapes: bodies,                       // sketch id → its shapes
+        missingSketches: still.map(function (m) { return { id: m.id, name: m.name, product: m.product }; })
+      };
+      var blob = new Blob([JSON.stringify(out, null, 1)], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "coath-export-" + toISODate(new Date()) + ".json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      var n = (c.products || []).length;
+      alert("Saved “" + a.download + "”: " + n + " product" + (n === 1 ? "" : "s") + ", " + Object.keys(bodies).length + " sketch" + (Object.keys(bodies).length === 1 ? "" : "es") + "." +
+        (still.length ? "\n\n" + still.length + " sketch" + (still.length > 1 ? "es" : "") + " could not be fetched from the cloud (" + still.map(function (m) { return m.name; }).join(", ") + "). Sign in to the cloud and try again, or open them once first." : "") +
+        "\n\nDrop the file into the Coath Control Panel on the PC.");
+    })();
   }
   // ---- PROJECTS (B177): a group of business plans from any category, in "comes after" order (one source:
   // the plans' own links), with optional attached products. A plan may be in several projects.
