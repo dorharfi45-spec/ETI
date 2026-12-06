@@ -2371,6 +2371,27 @@ if (window.PANEL) (function () {
      ========================================================= */
   body.top-planner .wrap { max-width: 1840px; }
   .pl-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+  /* B243: sections (Personal / Business), the kind filter, people and kinds */
+  .pl-section-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .pl-sections { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 10px; overflow: hidden; flex: none; }
+  .pl-sections button { min-height: var(--tap); padding: 0 16px; border: 0; background: var(--surface-1); color: var(--text-muted); font-weight: 650; cursor: pointer; }
+  .pl-sections button.on { background: var(--accent); color: #fff; }
+  .pl-filter { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; flex: 1; min-width: 0; align-items: center; font-size: .82rem; }
+  .pl-fchip { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface-1); color: var(--text-primary); font-size: .8rem; cursor: pointer; }
+  .pl-fchip .pl-fdot { width: 9px; height: 9px; border-radius: 50%; background: var(--fc); }
+  .pl-fchip.on { border-color: var(--fc); background: color-mix(in srgb, var(--fc) 16%, var(--surface-1)); font-weight: 650; }
+  .pl-fclear { flex: none; border: 0; background: none; color: var(--text-muted); cursor: pointer; font-size: .78rem; min-height: 34px; }
+  .pl-manage { flex: none; }
+  .pl-mrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .pl-mrow input { flex: 1; min-width: 120px; }
+  .pl-mcols { display: inline-flex; gap: 4px; }
+  .pl-mcol { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border); padding: 0; cursor: pointer; }
+  .pl-mcol.on { border-color: var(--text-primary); box-shadow: 0 0 0 2px var(--bg) inset; }
+  .pl-people-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pl-pchip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border: 1px solid var(--border); border-left: 4px solid var(--pc); border-radius: 8px; font-size: .82rem; text-transform: none; font-weight: 600; cursor: pointer; }
+  .pl-biz-tag { position: absolute; right: 3px; top: 3px; font-size: .62rem; line-height: 1; padding: 2px 4px; border-radius: 4px; background: #0f766e; color: #fff; pointer-events: none; }
+  #topfolder-planner.pl-biz .pl-tpl-list, #topfolder-planner.pl-biz .pl-side-block:has(#plFormatList), #topfolder-planner.pl-biz .pl-side-block:has(#plTemplateList),
+  #topfolder-planner.pl-biz #plTotalSkill, #topfolder-planner.pl-biz #plSkillStrip { display: none !important; }
   .pl-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .pl-calmode { display: inline-flex; margin-left: 8px; border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; }
   .pl-calmode button { border: 0; background: transparent; color: var(--text-secondary); font-size: .8rem; font-weight: 650; padding: 5px 12px; cursor: pointer; }
@@ -3224,7 +3245,7 @@ if (window.PANEL) (function () {
   <div class="em-head">
     <h2>Methods &amp; concepts</h2>
     <button type="button" id="psNewBtn" class="btn-primary">＋ New asset</button>
-    <span id="buildTag" title="build marker — tell Claude what this says">B242</span>
+    <span id="buildTag" title="build marker — tell Claude what this says">B243</span>
   </div>
   <div id="etiMain" class="eti-main"></div>
 </div>
@@ -3315,6 +3336,7 @@ if (window.PANEL) (function () {
 </div>
 
 <div id="topfolder-planner" hidden>
+  <div id="plSectionBar" class="pl-section-bar"></div><!-- B243: 👤 Personal | 💼 Business, the filters, People / Kinds -->
   <div class="pl-toolbar">
     <div class="pl-nav pl-cal-only">
       <button id="plPrev" type="button" class="tool-btn">‹</button>
@@ -5612,6 +5634,10 @@ function __detabaseMain() {
         dayFormats = [{ id: uid("df_"), title: "My day format", blocks: pl.dayFormat.map(function (b) { return { id: b.id || uid("dfb_"), kind: "session", title: b.title, start: b.start, duration: b.duration }; }) }];
       }
       store.planner = { events: pl.events || [], sessions: pl.sessions || [], templates: pl.templates || [], goals: pl.goals || [], dayFormats: dayFormats, daySettings: pl.daySettings || { startHour: "06:00" } };
+      // B243: people and kinds (made by plEnsureLists when missing; listed here so a load never drops them)
+      if (pl.people) store.planner.people = pl.people;
+      if (pl.kinds) store.planner.kinds = pl.kinds;
+      if (pl.kindsSeeded) store.planner.kindsSeeded = pl.kindsSeeded;
       // one-time cleanup: purge leftover duplicate sessions the old auto-arrange goal feature used to spawn
       var beforeCount = store.planner.sessions.length;
       store.planner.sessions = store.planner.sessions.filter(function (s) { return !s.auto; });
@@ -8938,6 +8964,15 @@ function __detabaseMain() {
   var plSkillId = null;
 
   function newPlannerDraft(kind) {
+    var d = newPlannerDraftBase(kind);
+    // B243: made in Business → business; made in Personal while one kind is filtered → that kind
+    var biz = plSection() === "business", oneKind = plKindFilter().filter(function (k) { return plKind(k); });
+    if (d && biz && kind === "event") { d.business = true; d.people = [PL_ME]; }
+    if (d && biz && kind === "goal") { d.business = true; d.category = "products"; d.start = toISODate(new Date()); d.people = [PL_ME]; d.pstages = []; }
+    if (d && !biz && oneKind.length === 1 && (kind === "event" || kind === "session" || kind === "goal")) d.kind = oneKind[0];
+    return d;
+  }
+  function newPlannerDraftBase(kind) {
     if (kind === "event") return { title: "", date: plSelectedDate, time: "09:00", desc: "" };
     if (kind === "session") return { title: "", date: plSelectedDate, start: "16:00", duration: 60, checklist: [], notes: "", goalId: null, templateId: null, auto: false, done: false };
     if (kind === "template") return { title: "", duration: 60, defaultChecklist: [], color: PL_COLORS[store.planner.templates.length % PL_COLORS.length] };
@@ -8948,6 +8983,59 @@ function __detabaseMain() {
     return kind === "event" ? store.planner.events : kind === "session" ? store.planner.sessions :
       kind === "template" ? store.planner.templates : kind === "goal" ? store.planner.goals : store.planner.dayFormats;
   }
+  // ---- SECTIONS, PEOPLE AND KINDS (B243, plan 2026-12-06-planner-sections) ----
+  // Two sections: Personal = the owner's personal things (filtered by kind) + his part of the business; Business =
+  // everyone's plans and tasks (B244). People = who does business work (the owner is "Me", fixed id pp_me, can't be
+  // deleted); kinds = what a personal thing is about (Study, Health…). Fixed seed ids, so two devices agree.
+  //   planner.people [{id, name, color, me?}] · planner.kinds [{id, name, color}] (+ kindsSeeded: the seed was made)
+  //   goal.people (business plan) · session.person (business task; none = its plan's first person)
+  //   goal.kind / session.kind / event.kind (personal; a session without one takes its goal's) · event.business + people
+  var PL_ME = "pp_me", PL_BIZ_COLOR = "#0f766e";
+  var PL_KIND_SEED = [{ id: "pk_study", name: "Study", color: "#2563eb" }, { id: "pk_health", name: "Health", color: "#16a34a" },
+    { id: "pk_home", name: "Home", color: "#ea580c" }, { id: "pk_other", name: "Other", color: "#7c3aed" }];
+  function plEnsureLists() {
+    var pl = store.planner;
+    if (!Array.isArray(pl.people)) pl.people = [];
+    if (!pl.people.some(function (p) { return p.id === PL_ME; })) pl.people.unshift({ id: PL_ME, name: "Me", color: PL_BIZ_COLOR, me: true });
+    if (!Array.isArray(pl.kinds)) pl.kinds = pl.kindsSeeded ? [] : PL_KIND_SEED.map(function (k) { return { id: k.id, name: k.name, color: k.color }; });
+    pl.kindsSeeded = 1;
+  }
+  function plPeople() { plEnsureLists(); return store.planner.people; }
+  function plKinds() { plEnsureLists(); return store.planner.kinds; }
+  function plPerson(id) { return id ? plPeople().filter(function (p) { return p.id === id; })[0] || null : null; }
+  function plKind(id) { return id ? plKinds().filter(function (k) { return k.id === id; })[0] || null : null; }
+  function goalPeople(g) { return g && Array.isArray(g.people) && g.people.length ? g.people : (goalBiz(g) ? [PL_ME] : []); }
+  function taskPerson(s) { var g = s && s.goalId ? goalById(s.goalId) : null; return (s && s.person && plPerson(s.person) ? s.person : null) || goalPeople(g)[0] || null; }
+  function itemBiz(kind, it) {
+    if (!it) return false;
+    if (kind === "event") return it.business === true;
+    if (kind === "session") { var g = it.goalId ? goalById(it.goalId) : null; return !!(g && goalBiz(g)); }
+    return goalBiz(it);
+  }
+  function itemPeople(kind, it) {
+    if (kind === "event") return Array.isArray(it.people) && it.people.length ? it.people : [PL_ME];
+    if (kind === "session") { var p = taskPerson(it); return p ? [p] : []; }
+    return goalPeople(it);
+  }
+  function itemKindId(kind, it) {                  // "" = no kind (or a kind that was deleted)
+    var k = it && it.kind;
+    if (!k && kind === "session" && it.goalId) k = (goalById(it.goalId) || {}).kind;
+    return k && plKind(k) ? k : "";
+  }
+  function plSection() { return (store.ui && store.ui.plSection) === "business" ? "business" : "personal"; }
+  // the Personal filter: store.ui.plKindFilter = ids of kinds shown, "none", "biz"; empty = everything
+  function plKindFilter() { var f = store.ui && store.ui.plKindFilter; return Array.isArray(f) ? f : []; }
+  function plFilterHas(key) { var f = plKindFilter(); return !f.length || f.indexOf(key) >= 0; }
+  function plPersonalShows(kind, it) {
+    if (itemBiz(kind, it)) return itemPeople(kind, it).indexOf(PL_ME) >= 0 && plFilterHas("biz");
+    return plFilterHas(itemKindId(kind, it) || "none");
+  }
+  function plGoalShown(g) {                        // a goal in Personal's lists (Working on now, the goals page)
+    if (goalMode(g) === "skill") return true;
+    return plPersonalShows("goal", g);
+  }
+  function PL_SHOW_PERSONAL(kind, it) { return plSection() === "business" ? itemBiz(kind, it) : plPersonalShows(kind, it); }
+
   function applyFormatToDate(formatId, dateStr) {
     var fmt = store.planner.dayFormats.filter(function (f) { return f.id === formatId; })[0];
     if (!fmt) return;
@@ -8970,7 +9058,102 @@ function __detabaseMain() {
     saveStore(); renderPlanner();
   }
 
+  // the bar above the planner (B243): the section switch; in Personal the kind filter, in Business the people
+  function renderSectionBar() {
+    var bar = $("plSectionBar"); if (!bar) return;
+    var sec = plSection(), f = plKindFilter();
+    $("topfolder-planner").classList.toggle("pl-biz", sec === "business");
+    var chip = function (key, name, color, on) {
+      return '<button type="button" class="pl-fchip' + (on ? ' on' : '') + '" data-f="' + escapeHtml(key) + '" style="--fc:' + (color || "var(--accent)") + '"><span class="pl-fdot"></span>' + escapeHtml(name) + '</button>';
+    };
+    var html = '<span class="pl-sections" role="tablist">' +
+      '<button type="button" role="tab" data-sec="personal" class="' + (sec === "personal" ? "on" : "") + '">👤 Personal</button>' +
+      '<button type="button" role="tab" data-sec="business" class="' + (sec === "business" ? "on" : "") + '">💼 Business</button></span>';
+    if (sec === "personal") {
+      html += '<span class="pl-filter" title="Show only some kinds (none ticked = everything)">' +
+        plKinds().map(function (k) { return chip(k.id, k.name, k.color, f.indexOf(k.id) >= 0); }).join("") +
+        chip("none", "No kind", "#94a3b8", f.indexOf("none") >= 0) +
+        chip("biz", "💼 My business", PL_BIZ_COLOR, f.indexOf("biz") >= 0) +
+        (f.length ? '<button type="button" class="pl-fclear" title="show everything">✕ All</button>' : '') + '</span>' +
+        '<button type="button" class="tool-btn small pl-manage" data-manage="kinds">🏷 Kinds</button>';
+    } else {
+      html += '<span class="pl-filter muted">Everyone\'s plans and tasks. People filters and the Business pages come next (B244).</span>' +
+        '<button type="button" class="tool-btn small pl-manage" data-manage="people">👥 People</button>';
+    }
+    bar.innerHTML = html;
+    Array.prototype.forEach.call(bar.querySelectorAll("[data-sec]"), function (b) {
+      b.addEventListener("click", function () { store.ui.plSection = b.getAttribute("data-sec"); saveStore(); renderPlanner(); });
+    });
+    Array.prototype.forEach.call(bar.querySelectorAll("[data-f]"), function (b) {
+      b.addEventListener("click", function () {
+        var k = b.getAttribute("data-f"), cur = plKindFilter().slice(), i = cur.indexOf(k);
+        if (i >= 0) cur.splice(i, 1); else cur.push(k);
+        store.ui.plKindFilter = cur; saveStore(); renderPlanner();
+      });
+    });
+    var clr = bar.querySelector(".pl-fclear");
+    if (clr) clr.addEventListener("click", function () { store.ui.plKindFilter = []; saveStore(); renderPlanner(); });
+    var mg = bar.querySelector(".pl-manage");
+    if (mg) mg.addEventListener("click", function () { plManageList(mg.getAttribute("data-manage")); });
+  }
+  // People / Kinds: one small manager for both lists (add, rename, colour, delete). "Me" can't be deleted.
+  function plManageList(which) {
+    var people = which === "people", box = ovOpen(people ? "People" : "Kinds"), body = box.body;
+    function list() { return people ? plPeople() : plKinds(); }
+    function draw() {
+      body.innerHTML = '<p class="muted" style="font-size:.82rem;">' + (people
+        ? 'Who does business work. Plans and tasks are assigned to them; the Business section filters by them. “Me” is you (rename it to your name).'
+        : 'What a personal goal, session or event is about. Personal can show one or a few kinds at a time.') + '</p>';
+      list().forEach(function (x) {
+        var row = document.createElement("div"); row.className = "pl-mrow";
+        row.innerHTML = '<input type="text" maxlength="40"><span class="pl-mcols">' +
+          PL_COLORS.concat([PL_BIZ_COLOR, "#94a3b8"]).map(function (c) { return '<button type="button" class="pl-mcol' + (x.color === c ? ' on' : '') + '" data-c="' + c + '" style="background:' + c + '"></button>'; }).join("") +
+          '</span>' + (x.me ? '<span class="muted" style="font-size:.75rem;">you</span>' : '<button type="button" class="tool-btn small danger pl-mdel">Delete</button>');
+        var inp = row.querySelector("input"); inp.value = x.name;
+        inp.addEventListener("change", function () { var v = inp.value.trim(); if (v) { x.name = v; saveStore(); renderPlanner(); } else inp.value = x.name; });
+        Array.prototype.forEach.call(row.querySelectorAll(".pl-mcol"), function (b) {
+          b.addEventListener("click", function () { x.color = b.getAttribute("data-c"); saveStore(); draw(); renderPlanner(); });
+        });
+        var del = row.querySelector(".pl-mdel");
+        if (del) del.addEventListener("click", function () {
+          if (!confirmDelete(x.name)) return;
+          libMoved((people ? "Removed " : "Deleted the kind ") + "“" + x.name + "”", function () {
+            var pl = store.planner;
+            if (people) {
+              pl.people = pl.people.filter(function (p) { return p !== x; });
+              pl.goals.forEach(function (g) { if (Array.isArray(g.people)) g.people = g.people.filter(function (id) { return id !== x.id; }); });
+              pl.sessions.forEach(function (s) { if (s.person === x.id) delete s.person; });       // its tasks go back to their plan's person
+              pl.events.forEach(function (e) { if (Array.isArray(e.people)) e.people = e.people.filter(function (id) { return id !== x.id; }); });
+            } else {
+              pl.kinds = pl.kinds.filter(function (k) { return k !== x; });
+              [pl.goals, pl.sessions, pl.events].forEach(function (l) { l.forEach(function (it) { if (it.kind === x.id) delete it.kind; }); });
+              if (store.ui.plKindFilter) store.ui.plKindFilter = store.ui.plKindFilter.filter(function (k) { return k !== x.id; });
+            }
+          }, ["planner"]);
+          draw(); renderPlanner();
+        });
+        body.appendChild(row);
+      });
+      var add = document.createElement("div"); add.className = "pl-add-check";
+      add.innerHTML = '<input type="text" maxlength="40" placeholder="' + (people ? "A name, e.g. a brother" : "A kind, e.g. Sport") + '"><button type="button">Add</button>';
+      var ai = add.querySelector("input");
+      var go = function () {
+        var v = ai.value.trim(); if (!v) { ai.focus(); return; }
+        var l = list(); l.push({ id: uid(people ? "pp_" : "pk_"), name: v, color: PL_COLORS[l.length % PL_COLORS.length] });
+        saveStore(); draw(); renderPlanner();
+        var ins = body.querySelectorAll(".pl-add-check input"); if (ins.length) ins[0].focus();
+      };
+      add.querySelector("button").addEventListener("click", go);
+      ai.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); go(); } });
+      body.appendChild(add);
+    }
+    draw();
+    box.buttons([{ label: "Done", primary: true, run: function () { box.close(); } }]);
+  }
+
   function renderPlanner() {
+    plEnsureLists();
+    renderSectionBar();
     renderCalendar();
     renderTemplateList();
     renderFormatList();
@@ -8990,7 +9173,8 @@ function __detabaseMain() {
   var PL_DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   // THE CALENDAR is drawn into a target: the planner's own (PL_MAIN), or Coath's Planning page (coCal, B168),
   // which brings its own elements and a filter show(kind, item). Both share the date, the week and the mode.
-  var PL_MAIN = { ids: { head: "plWeekHead", grid: "plWeekGrid", month: "plMonthGrid", scroll: "plWeekScroll", label: "plWeekLabel" }, show: null };
+  // B243: the planner's own calendar shows what the open section shows (PL_SHOW_PERSONAL)
+  var PL_MAIN = { ids: { head: "plWeekHead", grid: "plWeekGrid", month: "plMonthGrid", scroll: "plWeekScroll", label: "plWeekLabel" }, show: function (kind, it) { return PL_SHOW_PERSONAL(kind, it); } };
   var coCal = null;
   function plCals() { return [PL_MAIN].concat(coCal && coCal.el.grid.isConnected && !$("coathPane").hidden ? [coCal] : []); }
   function calEl(cal, k) { return cal.el ? cal.el[k] : $(cal.ids[k]); }
@@ -9351,7 +9535,7 @@ function __detabaseMain() {
     if (!nonSkill.length) {
       $("gpTreeInner").innerHTML = '<div class="gp-empty">No goals yet — add one from the planner sidebar.</div>';
     } else {
-      layoutGoalTree($("gpTree"), $("gpTreeInner"));
+      layoutGoalTree($("gpTree"), $("gpTreeInner"), plGoalInSection);   // B243: the open section's goals
     }
 
     wireGoalTree(page);
@@ -9660,6 +9844,16 @@ function __detabaseMain() {
           var tpl = it.templateId ? store.planner.templates.filter(function (t) { return t.id === it.templateId; })[0] : null;
           var bg = (goal && goal.color) || (tpl && tpl.color);
           if (bg) { el.style.setProperty("--pl-block-accent", bg); el.classList.add("tinted"); }
+        }
+        // B243: a business task / meeting carries 💼 and its person's initial (the kind's colour for a plain personal one)
+        if (itemBiz(kind, it)) {
+          var who = plPerson(itemPeople(kind, it)[0]);
+          var tag = document.createElement("span"); tag.className = "pl-biz-tag";
+          tag.textContent = "💼" + (who ? " " + (who.me ? "Me" : who.name.charAt(0)) : ""); if (who) { tag.title = who.name; tag.style.background = who.color; }
+          el.appendChild(tag); el.classList.add("biz");
+        } else if (kind === "session" && !el.classList.contains("tinted")) {
+          var kd = plKind(itemKindId(kind, it));
+          if (kd) { el.style.setProperty("--pl-block-accent", kd.color); el.classList.add("tinted"); }
         }
         col.appendChild(el);
         wirePlannerBlock(el, it, kind, cal);
@@ -10313,10 +10507,12 @@ function __detabaseMain() {
     });
   }
   // planner home sidebar — long-term goals in a row on top, then every current short goal once below
+  // B243: which goals the open section lists (Personal: by its filter; Business: the business plans)
+  function plGoalInSection(g) { return plSection() === "business" ? goalBiz(g) : plGoalShown(g); }
   function renderGoalList() {
     var box = $("plGoalList");
-    var goals = store.planner.goals, byId = {};
-    goals.forEach(function (g) { byId[g.id] = g; });
+    var goals = store.planner.goals.filter(plGoalInSection), byId = {};
+    store.planner.goals.forEach(function (g) { byId[g.id] = g; });
     var longs = goals.filter(function (g) { return goalMode(g) === "long"; });
     var curShorts = goals.filter(function (g) { return goalMode(g) === "short" && g.current; });
     var curLongs = longs.filter(function (g) { return g.current; });
@@ -10655,6 +10851,16 @@ function __detabaseMain() {
     }
   }
 
+  // B243 editor pieces: a kind picker (personal things) and people checkboxes (business plans, business events)
+  function plKindFieldHtml(value, inherit) {
+    return '<div class="pl-field"><label>Kind</label><select id="edKind"><option value="">' + (inherit ? "— its goal's kind —" : "— no kind —") + '</option>' +
+      plKinds().map(function (k) { return '<option value="' + k.id + '"' + (k.id === value ? ' selected' : '') + '>' + escapeHtml(k.name) + '</option>'; }).join('') + '</select></div>';
+  }
+  function plPeopleFieldHtml(label, ids) {
+    return '<div class="pl-field"><label>' + label + '</label><div class="pl-people-pick" id="edPeople">' +
+      plPeople().map(function (p) { return '<label class="pl-pchip" style="--pc:' + p.color + '"><input type="checkbox" value="' + p.id + '"' + ((ids || []).indexOf(p.id) >= 0 ? ' checked' : '') + '>' + escapeHtml(p.name) + '</label>'; }).join('') + '</div></div>';
+  }
+  function plReadPeople() { return Array.prototype.filter.call(document.querySelectorAll("#edPeople input"), function (c) { return c.checked; }).map(function (c) { return c.value; }); }
   function renderPlannerEditor() {
     if (plEd.kind === "day") { renderDayEditorPanel(); return; }
     var box = $("plEditor"), d = plEd.draft, kind = plEd.kind, isNew = !plEd.id;
@@ -10666,8 +10872,11 @@ function __detabaseMain() {
     if (kind === "event") {
       html += '<div class="pl-row2"><div class="pl-field"><label>Date</label><input type="date" id="edDate" value="' + d.date + '"></div>' +
         '<div class="pl-field"><label>Hour</label><input type="time" id="edTime" value="' + d.time + '"></div></div>' +
-        '<div class="pl-field"><label>Description</label><textarea id="edDesc">' + escapeHtml(d.desc || "") + '</textarea></div>';
+        '<div class="pl-field"><label>Description</label><textarea id="edDesc">' + escapeHtml(d.desc || "") + '</textarea></div>' +
+        '<label class="pl-checkbox-row"><input type="checkbox" id="edEvBiz"' + (d.business ? ' checked' : '') + '><span><b>Business</b> <small class="muted">— a meeting, a deadline…</small></span></label>' +
+        (d.business ? plPeopleFieldHtml("Who", d.people && d.people.length ? d.people : [PL_ME]) : plKindFieldHtml(d.kind, false));
     } else if (kind === "session") {
+      var _sg = d.goalId ? goalById(d.goalId) : null, _sbiz = !!(_sg && goalBiz(_sg));
       html += '<div class="pl-field"><label>Session type</label><select id="edType"><option value="">— none —</option>' +
         store.planner.templates.map(function (t) { return '<option value="' + t.id + '"' + (t.id === d.templateId ? ' selected' : '') + '>' + escapeHtml(t.title) + '</option>'; }).join('') +
         '</select></div>' +
@@ -10677,6 +10886,10 @@ function __detabaseMain() {
         '<div class="pl-field"><label>Counts toward goal</label><select id="edGoal"><option value="">— none —</option>' +
         store.planner.goals.map(function (g) { return '<option value="' + g.id + '"' + (g.id === d.goalId ? ' selected' : '') + '>' + escapeHtml(g.title) + '</option>'; }).join('') +
         '</select></div>' +
+        (_sbiz
+          ? '<div class="pl-field"><label>Who does it</label><select id="edPerson"><option value="">— the plan\'s (' + escapeHtml(((plPerson(goalPeople(_sg)[0]) || {}).name) || "nobody") + ') —</option>' +
+            plPeople().map(function (p) { return '<option value="' + p.id + '"' + (p.id === d.person ? ' selected' : '') + '>' + escapeHtml(p.name) + '</option>'; }).join('') + '</select></div>'
+          : plKindFieldHtml(d.kind, !!d.goalId)) +
         '<div class="pl-checkbox-row"><input type="checkbox" id="edDone"' + (d.done ? ' checked' : '') + '><label style="margin:0;text-transform:none;font-weight:600;">Mark done</label></div>' +
         '<div class="pl-field"><label>Checklist</label><div class="pl-checklist" id="edChecklist"></div>' +
         '<div class="pl-add-check"><input type="text" id="edCheckNew" placeholder="Add a task…"><button type="button" id="edCheckAdd">Add</button></div></div>' +
@@ -10718,6 +10931,7 @@ function __detabaseMain() {
             '<div class="pl-field"><label>Description</label><textarea id="edPlanDesc" maxlength="2000">' + escapeHtml(d.desc || "") + '</textarea></div>';
         }
       }
+      if (gm !== "skill") html += biz ? plPeopleFieldHtml("People on this plan", goalPeople(d)) : plKindFieldHtml(d.kind, false);   // B243
       if (gm !== "skill") {
         html += '<div class="pl-row2">' + (biz ? '<div class="pl-field"><label>Start</label><input type="date" id="edPlanStart" value="' + (d.start || "") + '"></div>' : '') +
           '<div class="pl-field"><label>Deadline</label><input type="date" id="edDeadline" value="' + (d.deadline || "") + '"></div>' +
@@ -10840,7 +11054,16 @@ function __detabaseMain() {
       $("edDate").addEventListener("input", function () { d.date = this.value; });
       $("edTime").addEventListener("input", function () { d.time = this.value; });
       $("edDesc").addEventListener("input", function () { d.desc = this.value; });
+      $("edEvBiz").addEventListener("change", function () {           // B243: a business event (who) or a personal one (kind)
+        d.business = this.checked; if (!d.business) delete d.business;
+        if (d.business && !(d.people && d.people.length)) d.people = [PL_ME];
+        renderPlannerEditor();
+      });
+      if ($("edKind")) $("edKind").addEventListener("change", function () { if (this.value) d.kind = this.value; else delete d.kind; });
+      if ($("edPeople")) $("edPeople").addEventListener("change", function () { d.people = plReadPeople(); });
     } else if (kind === "session") {
+      if ($("edKind")) $("edKind").addEventListener("change", function () { if (this.value) d.kind = this.value; else delete d.kind; });   // B243
+      if ($("edPerson")) $("edPerson").addEventListener("change", function () { if (this.value) d.person = this.value; else delete d.person; });
       $("edType").addEventListener("change", function () {
         d.templateId = this.value || null;
         var t = d.templateId ? store.planner.templates.filter(function (x) { return x.id === d.templateId; })[0] : null;
@@ -10859,6 +11082,7 @@ function __detabaseMain() {
           if (noSlots) { goalLimitAlert(val); this.value = d.goalId || ""; return; }
         }
         d.goalId = val;
+        renderPlannerEditor();                       // B243: a business plan's task asks "who", a personal one "kind"
       });
       $("edDone").addEventListener("change", function () { d.done = this.checked; });
       $("edNotes").addEventListener("input", function () { d.notes = this.value; });
@@ -10896,9 +11120,13 @@ function __detabaseMain() {
         bizSet("business", this.checked);
         if (this.checked && !d.category) bizSet("category", "products");
         if (this.checked && !d.start) bizSet("start", toISODate(new Date()));
+        if (this.checked && !(d.people && d.people.length)) bizSet("people", [PL_ME]);   // B243
         renderPlannerEditor(); renderGoalList();
       });
       if ($("edCategory")) $("edCategory").addEventListener("change", function () { bizSet("category", this.value); renderGoalList(); });
+      // B243: a personal goal's kind, a business plan's people (written straight through, like the fields above)
+      if ($("edKind")) $("edKind").addEventListener("change", function () { bizSet("kind", this.value || undefined); renderGoalList(); renderCalendar(); });
+      if ($("edPeople")) $("edPeople").addEventListener("change", function () { var p = plReadPeople(); bizSet("people", p.length ? p : undefined); renderGoalList(); renderCalendar(); });
       if ($("edProduct")) $("edProduct").addEventListener("change", function () { bizSet("product", this.value || undefined); });
       if ($("edPlanStart")) $("edPlanStart").addEventListener("input", function () { bizSet("start", this.value || undefined); });
       if ($("edPlanDesc")) $("edPlanDesc").addEventListener("input", function () { bizSet("desc", this.value || undefined); });
@@ -11454,6 +11682,10 @@ function __detabaseMain() {
     mode = mode || "short";
     var titles = { short: "New goal", long: "New long-term goal", skill: "New skill" };
     var g = { id: uid("pl_"), title: titles[mode], deadline: toISODate(addDays(new Date(), 30)), targetCount: 10, mode: mode, long: mode === "long", parentIds: [], reqSkills: [], reqGoals: [], components: [], reqTotalLevel: 0, current: mode !== "skill", color: PL_COLORS[store.planner.goals.length % PL_COLORS.length] };
+    // B243: in Business a new short goal is a business plan (yours); in Personal it takes the one kind filtered
+    var oneKind = plKindFilter().filter(function (k) { return plKind(k); });
+    if (mode === "short" && plSection() === "business") { g.business = true; g.category = "products"; g.start = toISODate(new Date()); g.people = [PL_ME]; g.pstages = []; g.title = "New plan"; }
+    else if (mode !== "skill" && plSection() === "personal" && oneKind.length === 1) g.kind = oneKind[0];
     store.planner.goals.push(g);
     saveStore(); renderGoalList();
     openPlannerEditor("goal", g.id);
@@ -13121,6 +13353,16 @@ function __detabaseMain() {
     });
     try { window.DBX.put("__pre_s14", { docs: docs, ts: Date.now() }); } catch (e) {}
     store.schema = 14;
+    try { mainWrite(JSON.stringify(mainSnapshot())); } catch (e) {}
+  })();
+  // B243: the Planner gets people and kinds (plan 2026-12-06-planner-sections). People "Me" + the starting kinds
+  // are made (plEnsureLists, fixed ids); every business plan so far is the owner's (people: ["pp_me"]).
+  (function migratePeopleKinds() {
+    if (store.schema >= 15) return;
+    try { window.DBX.put("__pre_s15", { store: JSON.stringify(mainSnapshot()), ts: Date.now() }); } catch (e) {}
+    plEnsureLists();
+    (store.planner.goals || []).forEach(function (g) { if (g.business === true && !Array.isArray(g.people)) g.people = [PL_ME]; });
+    store.schema = 15;
     try { mainWrite(JSON.stringify(mainSnapshot())); } catch (e) {}
   })();
   var LF;                                    // the tables of the libFast that is running (SEARCH, "the library, read fast")
