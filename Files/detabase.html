@@ -3252,7 +3252,7 @@ if (window.PANEL) (function () {
   <div class="em-head">
     <h2>Methods &amp; concepts</h2>
     <button type="button" id="psNewBtn" class="btn-primary">＋ New asset</button>
-    <span id="buildTag" title="build marker — tell Claude what this says">B251</span>
+    <span id="buildTag" title="build marker — tell Claude what this says">B252</span>
   </div>
   <div id="etiMain" class="eti-main"></div>
 </div>
@@ -25628,11 +25628,15 @@ function heHasHe(s) { return /[֐-׿]/.test(s); }
 // TEXT DRAWN OUTSIDE HTML (B215): SVG, canvas and graph labels are left-to-right surfaces, so a name that
 // starts in Hebrew is wrapped as a right-to-left run (mixed names then keep their word order; the anchor
 // stays where it was). The one function for it: every renderer of names or translated labels calls it.
+// Inside that run, each stretch of Latin letters, digits and math between them ("30 cm", "v = 2 m/s") is kept as
+// one left-to-right piece (B252): otherwise the number and its unit come out reversed ("cm 30").
+var BIDI_LTR_RUN = /[A-Za-z0-9][A-Za-z0-9 .,:=≈<>+−·\/²³°%()_-]*[A-Za-z0-9²³°%)]/g;
 function bidiText(s) {
   var t = s == null ? "" : String(s);
   if (t.charAt(0) === "‫" || !/[֐-׿]/.test(t)) return t;
   var first = /[A-Za-z֐-׿]/.exec(t)[0];
-  return /[A-Za-z]/.test(first) ? t : "‫" + t + "‬";
+  if (/[A-Za-z]/.test(first)) return t;
+  return "‫" + t.replace(BIDI_LTR_RUN, function (m) { return /[ =≈<>+−·\/]/.test(m) ? "‪" + m + "‬" : m; }) + "‬";
 }
 // one string, translated: whole, by a pattern, or piece by piece between separators
 function L(s) {
