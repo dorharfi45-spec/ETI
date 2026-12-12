@@ -3252,7 +3252,7 @@ if (window.PANEL) (function () {
   <div class="em-head">
     <h2>Methods &amp; concepts</h2>
     <button type="button" id="psNewBtn" class="btn-primary">＋ New asset</button>
-    <span id="buildTag" title="build marker — tell Claude what this says">B260</span>
+    <span id="buildTag" title="build marker — tell Claude what this says">B261</span>
   </div>
   <div id="etiMain" class="eti-main"></div>
 </div>
@@ -3611,7 +3611,21 @@ window.SYNC = (function () {
     }
     return undefined;
   }
-  return { merge: merge, put: put, same: same, canon: canon, copy: copy, common: common };
+  // Built-in content that differs between two devices (B261) is not a decision for the owner: the app wrote it
+  // from its own build, and the newer build is right. `ver(clash)` → [this side's built-in version, the other's],
+  // or null when the clash is not built-in content. Returns picks for the clashes whose versions differ (the
+  // higher one wins); a clash with equal versions stays a question, since then something was really changed.
+  function builtinPicks(clashes, ver) {
+    var picks = {};
+    clashes.forEach(function (c) {
+      var v = ver(c);
+      if (!v) return;
+      var l = +v[0] || 0, r = +v[1] || 0;
+      if (l !== r) picks[c.key] = l > r ? "l" : "r";
+    });
+    return picks;
+  }
+  return { merge: merge, put: put, same: same, canon: canon, copy: copy, common: common, builtinPicks: builtinPicks };
 })();
 </script>
 <script>
@@ -13826,7 +13840,37 @@ function __detabaseMain() {
     var list = src ? JSON.parse(src.textContent) : [];
     libEnsure(); biEnsure();
     var seed = store.biSeed || { m: {}, ct: {} };
-    var methods = list.filter(function (m) { return !(seed.m[m.id] >= m.v); });
+    // A method's body is built-in content: every device writes it from its own build, and a body carries the
+    // version it was written from (`ps.biV`, with `pg.biV` on the page; B261). That stamp, not the synced
+    // `biSeed.m` (which takes the highest of two devices), says whether THIS device's body is current; and when two
+    // devices' bodies differ, the one from the higher version wins without asking (see `SYNC.builtinPicks`).
+    function ref(r) { return r[0] === "c" ? { lvl: "c", id: r.length === 2 ? r[1] : r[1] + ":" + elKey(r[2]) } : { lvl: r[0], id: r[1] }; }   // a card: ["c", "<its id>"] (B182), or the older ["c", pane, title]
+    function biParts(m) {
+      return m.parts.map(function (p) {
+        var o = { id: p.id, cat: p.cat, name: p.name || "", clip: null, text: p.text, assets: (p.uses || []).map(ref) };
+        if (p.blocks) o.blocks = p.blocks.map(function (b, i) { var c = JSON.parse(JSON.stringify(b)); c.id = p.id + "_b" + i; return c; });   // trees and tables (B135)
+        return o;
+      });
+    }
+    // a body written before the stamp existed: is it exactly what this build writes?
+    function biMatches(ps, m) {
+      function bare(x) { var c = JSON.parse(JSON.stringify(x)); (c.blocks || []).forEach(function (b) { delete b.h; }); return c; }
+      var want = biParts(m), have = ps.parts || [];
+      if (want.length !== have.length) return false;
+      for (var i = 0; i < want.length; i++) if (!window.SYNC.same(bare(want[i]), bare(have[i]))) return false;
+      return window.SYNC.same(JSON.parse(JSON.stringify((m.uses || []).map(ref))), ps.assets || []);
+    }
+    var stampOnly = {};
+    var methods = list.filter(function (m) {
+      if (!(seed.m[m.id] >= m.v)) return true;                         // new, or older than this build
+      var pg = psPageById(m.id);
+      if (!pg || pg.over) return false;                                // deleted by the owner, or the owner's version wins
+      var d = canvasCache[m.id] || window.DBX.get(m.id), ps = d && d.ps;
+      if (!ps) return false;                                           // its body hasn't reached this device yet: it comes with the sync
+      if (ps.biV >= m.v) return false;                                 // current
+      if (ps.biV == null && biMatches(ps, m)) { stampOnly[m.id] = 1; return true; }   // current, just not stamped yet
+      return true;                                                     // written from an older build
+    });
     var typed = Object.keys(BI.cards).filter(function (k) { return !seed.ct[k] && BI.cards[k].nodes[0].getAttribute("data-tags"); });
     var bl = JSON.parse($("biLinks").textContent), done = seed.l = seed.l || {};
     var newLinks = bl.c.map(function (p) { return ["c", p[0], p[1]]; }).concat(bl.m.map(function (p) { return ["m", p[0], p[1]]; }))
@@ -13845,10 +13889,8 @@ function __detabaseMain() {
     try {
       if (!localStorage.getItem("detabase.v1.pre-biseed")) localStorage.setItem("detabase.v1.pre-biseed", mainRead() || "");
     } catch (e) {}
-    // a card: ["c", "<its id>"] (B182), or the older ["c", pane, title]
-    function ref(r) { return r[0] === "c" ? { lvl: "c", id: r.length === 2 ? r[1] : r[1] + ":" + elKey(r[2]) } : { lvl: r[0], id: r[1] }; }
     // B182: the methods about to be rewritten, as they are now (their page and body), in case the owner had changed one
-    var redo = methods.filter(function (m) { var pg = psPageById(m.id); return pg && !pg.over; });
+    var redo = methods.filter(function (m) { var pg = psPageById(m.id); return pg && !pg.over && !stampOnly[m.id]; });
     if (redo.length) try {
       var bk = { ts: Date.now(), pages: {}, docs: {} };
       redo.forEach(function (m) { bk.pages[m.id] = JSON.parse(JSON.stringify(psPageById(m.id))); var d = window.DBX.get(m.id); if (d) bk.docs[m.id] = JSON.parse(JSON.stringify(d.ps || null)); });
@@ -13858,20 +13900,18 @@ function __detabaseMain() {
       var pg = psPageById(m.id);
       if (!pg && seed.m[m.id] != null) { seed.m[m.id] = m.v; return; }   // deleted by the owner
       if (pg && pg.over) { pg.overNew = 1; seed.m[m.id] = m.v; return; }  // the owner's version wins; the page says the original changed
+      if (stampOnly[m.id]) { psBody(m.id).biV = m.v; pg.biV = m.v; saveCanvas(m.id); seed.m[m.id] = m.v; return; }   // already what this build writes
       if (!pg) {
         pg = { id: m.id, tags: [], assets: [], alsoSubjects: [], methodIds: [], created: Date.now() };
         store.ps.pages.push(pg);
       }
-      pg.subject = m.subject; pg.name = m.name; pg.kind = m.kind; pg.description = m.description || ""; pg.builtin = 1;
+      pg.subject = m.subject; pg.name = m.name; pg.kind = m.kind; pg.description = m.description || ""; pg.builtin = 1; pg.biV = m.v;
       if (m.kw && m.kw.length) pg.kw = m.kw; else delete pg.kw;   // starting keywords (B182), see kwBuiltin
       var body = psBody(m.id);
-      body.parts = m.parts.map(function (p) {
-        var o = { id: p.id, cat: p.cat, name: p.name || "", clip: null, text: p.text, assets: (p.uses || []).map(ref) };
-        if (p.blocks) o.blocks = p.blocks.map(function (b, i) { var c = JSON.parse(JSON.stringify(b)); c.id = p.id + "_b" + i; return c; });   // trees and tables (B135)
-        return o;
-      });
+      body.parts = biParts(m);
       body.assets = (m.uses || []).map(ref);
       body.source = null;
+      body.biV = m.v;
       psSyncCache(pg);
       saveCanvas(m.id);
       seed.m[m.id] = m.v;
@@ -25274,6 +25314,8 @@ function __detabaseMain() {
     var rest = diff.filter(function (k) { return k !== "x" && k !== "y" && k !== "id" && !(k === "h" && v.ref); });
     return (moved ? ["position: " + Math.round(v.x) + ", " + Math.round(v.y)] : []).concat(rest.slice(0, 3).map(function (k) { return (SY_FIELD[k] || k) + ": " + short(v[k]); })).join(" · ") || "kept";
   }
+  // is this canvas doc the body of a built-in method the owner hasn't changed? (sync settles those without asking, B261)
+  window.__detabaseBuiltinPage = function (id) { var pg = psPageById(id); return !!(pg && pg.builtin && !pg.over); };
   window.__detabaseAsk = function (doc, clashes) {
     return new Promise(function (done) {
       var picks = {}, rows = [], box = ovOpen("Changed on both devices", { wide: true, onCancel: function () { done(null); } });
@@ -25924,11 +25966,16 @@ async function docStep(id, force) {
     const remote = await decodeCanvas(id, cloudDoc), mine = local && docBody(local);
     let next = remote, clashes = [];
     if (mine && !SYNC.same(mine, remote)) {
+      // A built-in method's body, written from two builds (B261): the newer build's body is right, as a whole
+      // (never mixed part by part), and nothing is asked. What else the doc holds is combined as usual.
+      const win = biWinner(id, mine, remote);
+      const L = win ? Object.assign({}, mine, { ps: win === "l" ? mine.ps : remote.ps }) : mine;
+      const R = win ? Object.assign({}, remote, { ps: win === "l" ? mine.ps : remote.ps }) : remote;
       if (base) {
-        const m = SYNC.merge(docBody(base), mine, remote, picks);
+        const m = SYNC.merge(docBody(base), L, R, picks);
         next = m.value; clashes = m.clashes;
-      } else if (unsent.docs[id]) {                     // changed here, no record of what was shared: combined item by item
-        const m = SYNC.merge(SYNC.common(mine, remote), mine, remote, picks);
+      } else if (unsent.docs[id] || win) {              // changed here, no record of what was shared: combined item by item
+        const m = SYNC.merge(SYNC.common(L, R), L, R, picks);
         next = m.value; clashes = m.clashes;
       } else if (lts > rts) {
         if (await docPush(id, local, cloudDoc)) return;
@@ -25968,6 +26015,13 @@ async function docStep(id, force) {
     unsentDoc(id);
   }
   waitFor(id, again);
+}
+// which copy of a built-in method's body was written from the newer build: "l" (this device), "r" (the cloud), or
+// null (not a built-in body, or both from the same build: then any difference is a real change)
+function biWinner(id, mine, remote) {
+  if (!mine.ps || !remote.ps || typeof window.__detabaseBuiltinPage !== "function" || !window.__detabaseBuiltinPage(id)) return null;
+  const l = +mine.ps.biV || 0, r = +remote.ps.biV || 0;
+  return l === r ? null : l > r ? "l" : "r";
 }
 // this device's doc and the cloud's are one again
 function docShared(id) { window.DBX.del(docBaseKey(id)); sentDoc(id); calm(); }
@@ -26205,6 +26259,12 @@ async function mainStep(force) {
       const m = SYNC.merge(SYNC.common(local, remote.store), local, remote.store, picks);
       next = m.value; clashes = m.clashes;
     }                                                   // (nothing changed here: the cloud's copy; this one is kept first)
+    if (clashes.length) {
+      // a built-in method's page written from two builds: the newer build's is right, nothing to ask (B261)
+      const auto = SYNC.builtinPicks(clashes, (c) => (c.path.length === 3 && c.path[0] === "ps" && c.path[1] === "pages" && c.local && c.remote
+        && c.local.builtin && c.remote.builtin && !c.local.over && !c.remote.over ? [c.local.biV, c.remote.biV] : null));
+      if (Object.keys(auto).length) { Object.assign(picks, auto); continue; }
+    }
     if (clashes.length) {
       if (!force && clashes.every((c) => notNow.has(c.key))) { waitFor("main", syncMain, "☁ which to keep? — tap", "later"); return; }
       if (busy(force)) { waitFor("main", syncMain); return; }
