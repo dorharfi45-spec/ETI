@@ -3252,7 +3252,7 @@ if (window.PANEL) (function () {
   <div class="em-head">
     <h2>Methods &amp; concepts</h2>
     <button type="button" id="psNewBtn" class="btn-primary">＋ New asset</button>
-    <span id="buildTag" title="build marker — tell Claude what this says">B261</span>
+    <span id="buildTag" title="build marker — tell Claude what this says">B262</span>
   </div>
   <div id="etiMain" class="eti-main"></div>
 </div>
@@ -5605,7 +5605,8 @@ function __detabaseMain() {
   var LS_KEY = "detabase.v1";
   function mainRead() { return window.DBX.mainGet(); }
   function mainWrite(str) { return window.DBX.mainSet(str); }
-  var store = { schema: 3, folders: [], groups: [], ui: {}, subjects: [], notes: {}, order: {}, canvases: [], pdfs: [], deadCanvases: [], planner: { events: [], sessions: [], templates: [], goals: [], dayFormats: [], daySettings: { startHour: "06:00" } } };
+  var store = { schema: 3, folders: [], groups: [], ui: {}, subjects: [], notes: {}, order: {}, canvases: [], pdfs: [], deadCanvases: [] };
+  var PL = plEmpty(), oldPlanner = null, oldOrder = null;   // the Planner: see THE PLANNER'S DATA below (B262)
   try {
     var raw = mainRead();
     if (raw) {
@@ -5640,7 +5641,7 @@ function __detabaseMain() {
       if (p.biSeed) store.biSeed = p.biSeed;               // which built-in methods / card types were copied (seedBuiltins)
       // anything else that was saved stays saved (B224): a key missing from this list used to vanish at the next
       // load (builtinGroup did: a built-in subject moved to another folder went back by itself)
-      Object.keys(p).forEach(function (k) { if (store[k] === undefined && k !== "planner" && k !== "__proto__") store[k] = p[k]; });
+      Object.keys(p).forEach(function (k) { if (store[k] === undefined && k !== "__proto__") store[k] = p[k]; });
       if (p.coath) store.coath = p.coath;                  // Coath Inc.: product groups and products (B163)
       // a bench left in the stored metadata by an older build is a stale copy of a board's items:
       // drop it, so the doc binds to the real one again and nothing gets pushed to the cloud
@@ -5649,54 +5650,109 @@ function __detabaseMain() {
       });
       if (p.problems) store.problems = p.problems;   // pre-v3 data, removed by migrateCleanStart
       if (p.bank) store.bank = p.bank;
-      var pl = p.planner || {};
-      var dayFormats = pl.dayFormats || [];
-      if (!pl.dayFormats && pl.dayFormat && pl.dayFormat.length) {
-        // migrate the old flat single-format block list into the new named-formats model
-        dayFormats = [{ id: uid("df_"), title: "My day format", blocks: pl.dayFormat.map(function (b) { return { id: b.id || uid("dfb_"), kind: "session", title: b.title, start: b.start, duration: b.duration }; }) }];
-      }
-      store.planner = { events: pl.events || [], sessions: pl.sessions || [], templates: pl.templates || [], goals: pl.goals || [], dayFormats: dayFormats, daySettings: pl.daySettings || { startHour: "06:00" } };
-      // B243: people and kinds (made by plEnsureLists when missing; listed here so a load never drops them)
-      if (pl.people) store.planner.people = pl.people;
-      if (pl.kinds) store.planner.kinds = pl.kinds;
-      if (pl.kindsSeeded) store.planner.kindsSeeded = pl.kindsSeeded;
-      // one-time cleanup: purge leftover duplicate sessions the old auto-arrange goal feature used to spawn
-      var beforeCount = store.planner.sessions.length;
-      store.planner.sessions = store.planner.sessions.filter(function (s) { return !s.auto; });
-      // one-time normalize: blank goal sessions used to freeze the goal/template name as their title — clear it
-      store.planner.sessions.forEach(function (s) {
-        if (!s.goalId || s.date || s.done) return;
-        if (s.checklist && s.checklist.length) return;
-        if (s.notes && String(s.notes).trim()) return;
-        if (typeof s.pristine !== "undefined") { delete s.pristine; }
-        var title = (s.title || "").trim();
-        if (!title) return;
-        var t = s.templateId ? store.planner.templates.filter(function (x) { return x.id === s.templateId; })[0] : null;
-        var g = store.planner.goals.filter(function (x) { return x.id === s.goalId; })[0];
-        if (title === "Session" || (t && title === (t.title || "").trim()) || (g && title === (g.title || "").trim())) s.title = "";
-      });
-      // every goal carries the long-term fields
-      store.planner.goals.forEach(function (g) {
-        if (!g.parentIds) g.parentIds = [];
-        if (!g.mode) g.mode = g.long ? "long" : "short";
-        if (!g.reqSkills) g.reqSkills = [];
-        if (!g.reqGoals) g.reqGoals = [];
-        if (!g.components) g.components = [];
-        if (typeof g.reqTotalLevel !== "number") g.reqTotalLevel = 0;
-        if (typeof g.current !== "boolean") g.current = goalMode(g) !== "skill";
-        // a goal may now feed at most one skill — keep the first if several slipped in
-        var _skIds = (g.parentIds || []).filter(function (pid) {
-          var p = store.planner.goals.filter(function (x) { return x.id === pid; })[0];
-          return p && p.mode === "skill";
-        });
-        if (_skIds.length > 1) {
-          g.parentIds = (g.parentIds || []).filter(function (pid) { return _skIds.indexOf(pid) < 0 || pid === _skIds[0]; });
-        }
-      });
+      oldPlanner = p.planner || null; oldOrder = p.order || {};     // the Planner: see THE PLANNER'S DATA below
       try { mainWrite(JSON.stringify(store)); } catch (e2) {}
-      void beforeCount;
     }
   } catch (e) {}
+  // ============================================================
+  // THE PLANNER'S DATA (B262) — PL, kept in the Planner's own cloud records (sync/planner + sync/planner_YYYY-MM,
+  // shared with Coath; the bridge is in the Firebase module) and on this device in DBX "planner_local". It is not
+  // part of `store` any more: the old store.planner passes through untouched (read by nothing; the cloud's
+  // sync/main keeps that copy until Coath's Phase 3). Plan: docs/plans/2026-12-15-planner-own-records.md.
+  //   PL = { events, sessions, templates, goals, dayFormats, daySettings, kinds, people, kindsSeeded,
+  //          order: { templates, dayFormats, goals } }   (order was store.order.plTemplates / plFormats / plGoals)
+  // ============================================================
+  function plEmpty() { return { events: [], sessions: [], templates: [], goals: [], dayFormats: [], daySettings: { startHour: "06:00" }, order: {} }; }
+  // any PL-shaped object (kept copy, the records) made whole: every list there, settings and order objects
+  function plNormalize(x) {
+    var out = plEmpty();
+    x = x || {};
+    ["events", "sessions", "templates", "goals", "dayFormats"].forEach(function (k) { if (Array.isArray(x[k])) out[k] = x[k]; });
+    if (Array.isArray(x.kinds)) out.kinds = x.kinds;
+    if (Array.isArray(x.people)) out.people = x.people;
+    if (x.daySettings && typeof x.daySettings === "object") out.daySettings = x.daySettings;
+    if (!out.daySettings.startHour) out.daySettings.startHour = "06:00";
+    if (x.kindsSeeded || out.daySettings.kindsSeeded) out.kindsSeeded = 1;
+    if (x.order && typeof x.order === "object") out.order = x.order;
+    return out;
+  }
+  // a device's first run of B262: PL from its old store.planner, with the clean-ups the loader always made
+  function plFromOld(pl, order) {
+    var dayFormats = pl.dayFormats || [];
+    if (!pl.dayFormats && pl.dayFormat && pl.dayFormat.length) {
+      // migrate the old flat single-format block list into the named-formats model
+      dayFormats = [{ id: uid("df_"), title: "My day format", blocks: pl.dayFormat.map(function (b) { return { id: b.id || uid("dfb_"), kind: "session", title: b.title, start: b.start, duration: b.duration }; }) }];
+    }
+    var P = plNormalize({ events: pl.events, sessions: pl.sessions, templates: pl.templates, goals: pl.goals, dayFormats: dayFormats,
+      daySettings: pl.daySettings, kinds: pl.kinds, people: pl.people, kindsSeeded: pl.kindsSeeded,
+      order: { templates: order.plTemplates, dayFormats: order.plFormats, goals: order.plGoals } });
+    Object.keys(P.order).forEach(function (k) { if (!Array.isArray(P.order[k])) delete P.order[k]; });
+    P = JSON.parse(JSON.stringify(P));             // its own copy: the old one in the store stays as it was
+    // purge leftover duplicate sessions the old auto-arrange goal feature used to spawn
+    P.sessions = P.sessions.filter(function (s) { return !s.auto; });
+    // blank goal sessions used to freeze the goal/template name as their title — clear it
+    P.sessions.forEach(function (s) {
+      if (!s.goalId || s.date || s.done) return;
+      if (s.checklist && s.checklist.length) return;
+      if (s.notes && String(s.notes).trim()) return;
+      if (typeof s.pristine !== "undefined") { delete s.pristine; }
+      var title = (s.title || "").trim();
+      if (!title) return;
+      var t = s.templateId ? P.templates.filter(function (x) { return x.id === s.templateId; })[0] : null;
+      var g = P.goals.filter(function (x) { return x.id === s.goalId; })[0];
+      if (title === "Session" || (t && title === (t.title || "").trim()) || (g && title === (g.title || "").trim())) s.title = "";
+    });
+    // every goal carries the long-term fields
+    P.goals.forEach(function (g) {
+      if (!g.parentIds) g.parentIds = [];
+      if (!g.mode) g.mode = g.long ? "long" : "short";
+      if (!g.reqSkills) g.reqSkills = [];
+      if (!g.reqGoals) g.reqGoals = [];
+      if (!g.components) g.components = [];
+      if (typeof g.reqTotalLevel !== "number") g.reqTotalLevel = 0;
+      if (typeof g.current !== "boolean") g.current = goalMode(g) !== "skill";
+      // a goal may feed at most one skill — keep the first if several slipped in
+      var skIds = (g.parentIds || []).filter(function (pid) {
+        var p = P.goals.filter(function (x) { return x.id === pid; })[0];
+        return p && p.mode === "skill";
+      });
+      if (skIds.length > 1) g.parentIds = g.parentIds.filter(function (pid) { return skIds.indexOf(pid) < 0 || pid === skIds[0]; });
+    });
+    return P;
+  }
+  // where PL starts: this device's kept copy; else (first run of B262) its old store.planner, backed up once
+  // in DBX "__pre_s16_planner" and carried into the records when they arrive (window.__plannerFirst); else empty.
+  (function () {
+    if (window.PANEL) return;                      // panel mode: empty, nothing kept
+    var kept = window.DBX.get("planner_local");
+    if (kept && kept.pl) { PL = plNormalize(kept.pl); return; }
+    if (!oldPlanner) return;
+    PL = plFromOld(oldPlanner, oldOrder || {});
+    // base = the Planner as this device last synced it with the cloud (ETI's __cloud_base), taken now, before the
+    // cloud sync runs: only what differs from it is this device's own unsent change (carried over by the bridge)
+    var b = window.DBX.get("__cloud_base"), base = null;
+    try { base = b && b.store ? JSON.parse(b.store).planner || null : null; } catch (e) {}
+    var o = oldOrder || {};
+    if (!window.DBX.get("__pre_s16_planner")) window.DBX.put("__pre_s16_planner", { at: Date.now(), planner: oldPlanner, base: base, order: { plTemplates: o.plTemplates, plFormats: o.plFormats, plGoals: o.plGoals } });
+  })();
+  // kept on this device: PL (+ what the bridge last synced, `prev`), 300 ms after a change, at once on hide
+  var plKeepT = null;
+  function plKeep(now) {
+    if (window.PANEL) return;
+    clearTimeout(plKeepT); plKeepT = null;
+    var put = function () { plKeepT = null; window.DBX.put("planner_local", { at: Date.now(), pl: JSON.parse(JSON.stringify(PL)) }); };
+    if (now) put(); else plKeepT = setTimeout(put, 300);
+  }
+  // for the bridge in the Firebase module
+  window.__plannerData = function () { return PL; };
+  // the old copy to carry over, until the bridge has done it once (DBX "planner_switched"; survives reloads)
+  window.__plannerFirst = function () { return window.DBX.get("planner_switched") ? null : window.DBX.get("__pre_s16_planner"); };
+  window.__plannerApply = function (next) {          // the records changed (or were laid over this device's unsent changes)
+    PL = plNormalize(next);
+    plKeep();
+    if (!$("topfolder-planner").hidden) renderPlanner();
+    if (activeTop === "coath" && $("coathPane") && !$("coathPane").hidden) { try { applyView(); } catch (e) {} }
+  };
   // ============================================================
   // Canvas storage — a canvas's heavy data (items + ink) lives OUTSIDE the main store: IndexedDB
   // via window.DBX locally, cloud doc "sync/canvas_<id>". The main store only carries metadata.
@@ -5882,6 +5938,8 @@ function __detabaseMain() {
   function saveStore() {
     if (window.__detabaseReplaced) return;             // a newer cloud copy was just saved and the page is reloading (B223)
     srchWarm(1200);
+    plKeep();                                          // the Planner (B262): kept here and handed to its records
+    if (typeof window.plannerChanged === "function") window.plannerChanged();
     store.savedAt = Date.now();
     window.DBX.mainLater(function () { return JSON.stringify(mainSnapshot()); }, function () {
       if (window.__idbErr && window.__lsFull && !saveStore.warned) { saveStore.warned = 1; alert("Saving failed: this device is out of room for Detabase. Make a Backup now (top bar), then free some space."); }
@@ -5894,6 +5952,8 @@ function __detabaseMain() {
   // the page is hidden or closed: whatever waits is saved and sent now (B219)
   function saveNow() {
     window.DBX.mainFlush();
+    if (plKeepT) plKeep(true);
+    if (typeof window.plannerFlush === "function") window.plannerFlush();
     Object.keys(canvasSaveTimers).forEach(canvasPushNow);
     if (typeof window.cloudFlush === "function") window.cloudFlush();
   }
@@ -7465,9 +7525,9 @@ function __detabaseMain() {
     var start = o.start || toISODate(new Date());
     var g = { id: uid("pl_"), title: o.title, mode: "short", long: false, business: true, category: o.category || "products", start: start,
       deadline: o.deadline || toISODate(addDays(fromISODate(start), 13)), targetCount: 0, parentIds: [], reqSkills: [], reqGoals: [], components: [],
-      reqTotalLevel: 0, current: false, pstages: [], color: PL_COLORS[store.planner.goals.length % PL_COLORS.length] };
+      reqTotalLevel: 0, current: false, pstages: [], color: PL_COLORS[PL.goals.length % PL_COLORS.length] };
     if (o.product) g.product = o.product;
-    store.planner.goals.push(g);
+    PL.goals.push(g);
     return g;
   }
   function coLastEnd(list) {                     // the day after the last stage ends (or today)
@@ -7577,7 +7637,7 @@ function __detabaseMain() {
       l.setAttribute("data-stage", stageId || "");
       tasks.forEach(function (s) { l.appendChild(coTaskRow(s, o)); });
       if (page) dndList(l, { type: "ptask", item: ".co-task", onDrop: function (drag, index, target) {   // move a task (also to another stage)
-        var s = store.planner.sessions.filter(function (x) { return x.id === drag.id; })[0]; if (!s) return;
+        var s = PL.sessions.filter(function (x) { return x.id === drag.id; })[0]; if (!s) return;
         var to = target.getAttribute("data-stage") || null;
         libMoved("Moved “" + sessionListLabel(s) + "”", function () {
           var l2 = goalSessions(g.id).filter(function (x) { return (x.stageId || null) === to && x !== s; }).sort(plTaskOrder);
@@ -8949,7 +9009,7 @@ function __detabaseMain() {
   function startOfWeek(d) { var r = new Date(d); r.setDate(r.getDate() - r.getDay()); r.setHours(0, 0, 0, 0); return r; }
   function timeToMin(t) { var pr = (t || "0:0").split(":").map(Number); return pr[0] * 60 + (pr[1] || 0); }
   function minToTime(m) { m = ((Math.round(m) % 1440) + 1440) % 1440; return pad2(Math.floor(m / 60)) + ":" + pad2(m % 60); }
-  function dayStartMin() { return timeToMin(store.planner.daySettings.startHour || "06:00"); }
+  function dayStartMin() { return timeToMin(PL.daySettings.startHour || "06:00"); }
 
   var plWeekStart = startOfWeek(new Date());
   var plSelectedDate = toISODate(new Date());
@@ -8972,13 +9032,13 @@ function __detabaseMain() {
   function newPlannerDraftBase(kind) {
     if (kind === "event") return { title: "", date: plSelectedDate, time: "09:00", desc: "" };
     if (kind === "session") return { title: "", date: plSelectedDate, start: "16:00", duration: 60, checklist: [], notes: "", goalId: null, templateId: null, auto: false, done: false };
-    if (kind === "template") return { title: "", duration: 60, defaultChecklist: [], color: PL_COLORS[store.planner.templates.length % PL_COLORS.length] };
-    if (kind === "goal") return { title: "", deadline: toISODate(addDays(new Date(), 30)), targetCount: 10, mode: "short", parentIds: [], reqSkills: [], reqGoals: [], components: [], reqTotalLevel: 0, current: false, color: PL_COLORS[store.planner.goals.length % PL_COLORS.length] };
+    if (kind === "template") return { title: "", duration: 60, defaultChecklist: [], color: PL_COLORS[PL.templates.length % PL_COLORS.length] };
+    if (kind === "goal") return { title: "", deadline: toISODate(addDays(new Date(), 30)), targetCount: 10, mode: "short", parentIds: [], reqSkills: [], reqGoals: [], components: [], reqTotalLevel: 0, current: false, color: PL_COLORS[PL.goals.length % PL_COLORS.length] };
     if (kind === "format") return { title: "New format", blocks: [] };
   }
   function plannerCollection(kind) {
-    return kind === "event" ? store.planner.events : kind === "session" ? store.planner.sessions :
-      kind === "template" ? store.planner.templates : kind === "goal" ? store.planner.goals : store.planner.dayFormats;
+    return kind === "event" ? PL.events : kind === "session" ? PL.sessions :
+      kind === "template" ? PL.templates : kind === "goal" ? PL.goals : PL.dayFormats;
   }
   // ---- SECTIONS, PEOPLE AND KINDS (B243, plan 2026-12-06-planner-sections) ----
   // Two sections: Personal = the owner's personal things (filtered by kind) + his part of the business; Business =
@@ -8991,14 +9051,14 @@ function __detabaseMain() {
   var PL_KIND_SEED = [{ id: "pk_study", name: "Study", color: "#2563eb" }, { id: "pk_health", name: "Health", color: "#16a34a" },
     { id: "pk_home", name: "Home", color: "#ea580c" }, { id: "pk_other", name: "Other", color: "#7c3aed" }];
   function plEnsureLists() {
-    var pl = store.planner;
+    var pl = PL;
     if (!Array.isArray(pl.people)) pl.people = [];
     if (!pl.people.some(function (p) { return p.id === PL_ME; })) pl.people.unshift({ id: PL_ME, name: "Me", color: PL_BIZ_COLOR, me: true });
     if (!Array.isArray(pl.kinds)) pl.kinds = pl.kindsSeeded ? [] : PL_KIND_SEED.map(function (k) { return { id: k.id, name: k.name, color: k.color }; });
     pl.kindsSeeded = 1;
   }
-  function plPeople() { plEnsureLists(); return store.planner.people; }
-  function plKinds() { plEnsureLists(); return store.planner.kinds; }
+  function plPeople() { plEnsureLists(); return PL.people; }
+  function plKinds() { plEnsureLists(); return PL.kinds; }
   function plPerson(id) { return id ? plPeople().filter(function (p) { return p.id === id; })[0] || null : null; }
   function plKind(id) { return id ? plKinds().filter(function (k) { return k.id === id; })[0] || null : null; }
   function goalPeople(g) { return g && Array.isArray(g.people) && g.people.length ? g.people : (goalBiz(g) ? [PL_ME] : []); }
@@ -9019,9 +9079,11 @@ function __detabaseMain() {
     if (!k && kind === "session" && it.goalId) k = (goalById(it.goalId) || {}).kind;
     return k && plKind(k) ? k : "";
   }
-  function plSection() { return (store.ui && store.ui.plSection) === "business" ? "business" : "personal"; }
+  // B262: the Business section is gone (business work lives in Coath's Task management); the business-plan code that
+  // Coath Inc.'s folder still uses here goes with that folder (Coath stage 8)
+  function plSection() { return "personal"; }
   // the Personal filter: store.ui.plKindFilter = ids of kinds shown, "none", "biz"; empty = everything
-  function plKindFilter() { var f = store.ui && store.ui.plKindFilter; return Array.isArray(f) ? f : []; }
+  function plKindFilter() { var f = store.ui && store.ui.plKindFilter; return Array.isArray(f) ? f.filter(function (k) { return k !== "biz"; }) : []; }   // B262: "biz" (My business) is gone
   function plFilterHas(key) { var f = plKindFilter(); return !f.length || f.indexOf(key) >= 0; }
   function plPersonalShows(kind, it) {
     if (itemBiz(kind, it)) return itemPeople(kind, it).indexOf(PL_ME) >= 0 && plFilterHas("biz");
@@ -9034,17 +9096,17 @@ function __detabaseMain() {
   function PL_SHOW_PERSONAL(kind, it) { return plSection() === "business" ? itemBiz(kind, it) : plPersonalShows(kind, it); }
 
   function applyFormatToDate(formatId, dateStr) {
-    var fmt = store.planner.dayFormats.filter(function (f) { return f.id === formatId; })[0];
+    var fmt = PL.dayFormats.filter(function (f) { return f.id === formatId; })[0];
     if (!fmt) return;
     var cursor = stackCursorMin(dateStr);
     fmt.blocks.forEach(function (b) {
       if (b.kind === "event") {
-        store.planner.events.push({ id: uid("pe_"), date: dateStr, time: b.time || "09:00", title: b.title || "Event", desc: b.desc || "" });
+        PL.events.push({ id: uid("pe_"), date: dateStr, time: b.time || "09:00", title: b.title || "Event", desc: b.desc || "" });
       } else {
         var dur = b.duration || 60;
         var dayOffset = Math.floor(cursor / 1440);
         var targetDate = dayOffset ? toISODate(addDays(fromISODate(dateStr), dayOffset)) : dateStr;
-        store.planner.sessions.push({
+        PL.sessions.push({
           id: uid("ps_"), date: targetDate, start: minToTime(cursor), duration: dur, title: b.title || "",
           checklist: (b.checklist || []).map(function (c) { return { id: uid("chk_"), text: c.text, done: false }; }),
           notes: "", goalId: null, templateId: b.templateId || null, done: false
@@ -9058,29 +9120,16 @@ function __detabaseMain() {
   // the bar above the planner (B243): the section switch; in Personal the kind filter, in Business the people
   function renderSectionBar() {
     var bar = $("plSectionBar"); if (!bar) return;
-    var sec = plSection(), f = plKindFilter();
-    $("topfolder-planner").classList.toggle("pl-biz", sec === "business");
+    var f = plKindFilter();
     var chip = function (key, name, color, on) {
       return '<button type="button" class="pl-fchip' + (on ? ' on' : '') + '" data-f="' + escapeHtml(key) + '" style="--fc:' + (color || "var(--accent)") + '"><span class="pl-fdot"></span>' + escapeHtml(name) + '</button>';
     };
-    var html = '<span class="pl-sections" role="tablist">' +
-      '<button type="button" role="tab" data-sec="personal" class="' + (sec === "personal" ? "on" : "") + '">👤 Personal</button>' +
-      '<button type="button" role="tab" data-sec="business" class="' + (sec === "business" ? "on" : "") + '">💼 Business</button></span>';
-    if (sec === "personal") {
-      html += '<span class="pl-filter" title="Show only some kinds (none ticked = everything)">' +
+    var html = '<span class="pl-filter" title="Show only some kinds (none ticked = everything)">' +
         plKinds().map(function (k) { return chip(k.id, k.name, k.color, f.indexOf(k.id) >= 0); }).join("") +
         chip("none", "No kind", "#94a3b8", f.indexOf("none") >= 0) +
-        chip("biz", "💼 My business", PL_BIZ_COLOR, f.indexOf("biz") >= 0) +
         (f.length ? '<button type="button" class="pl-fclear" title="show everything">✕ All</button>' : '') + '</span>' +
         '<button type="button" class="tool-btn small pl-manage" data-manage="kinds">🏷 Kinds</button>';
-    } else {
-      html += '<span class="pl-filter muted">Everyone\'s plans and tasks — choose people below.</span>' +
-        '<button type="button" class="tool-btn small pl-manage" data-manage="people">👥 People</button>';
-    }
     bar.innerHTML = html;
-    Array.prototype.forEach.call(bar.querySelectorAll("[data-sec]"), function (b) {
-      b.addEventListener("click", function () { store.ui.plSection = b.getAttribute("data-sec"); saveStore(); renderPlanner(); });
-    });
     Array.prototype.forEach.call(bar.querySelectorAll("[data-f]"), function (b) {
       b.addEventListener("click", function () {
         var k = b.getAttribute("data-f"), cur = plKindFilter().slice(), i = cur.indexOf(k);
@@ -9115,7 +9164,7 @@ function __detabaseMain() {
         if (del) del.addEventListener("click", function () {
           if (!confirmDelete(x.name)) return;
           libMoved((people ? "Removed " : "Deleted the kind ") + "“" + x.name + "”", function () {
-            var pl = store.planner;
+            var pl = PL;
             if (people) {
               pl.people = pl.people.filter(function (p) { return p !== x; });
               pl.goals.forEach(function (g) { if (Array.isArray(g.people)) g.people = g.people.filter(function (id) { return id !== x.id; }); });
@@ -9335,9 +9384,9 @@ function __detabaseMain() {
   function orbSvg(pct) { return ringSvg(pct).replace('class="rt"', 'class="orb-track"').replace('class="rp"', 'class="orb-prog"'); }
 
   // ---- skills: horizontal strip above the calendar ----
-  function skillsList() { return store.planner.goals.filter(function (g) { return goalMode(g) === "skill"; }); }
+  function skillsList() { return PL.goals.filter(function (g) { return goalMode(g) === "skill"; }); }
   function skillKids(skillId) {
-    return store.planner.goals.filter(function (x) { return goalMode(x) === "short" && (x.parentIds || []).indexOf(skillId) >= 0; });
+    return PL.goals.filter(function (x) { return goalMode(x) === "short" && (x.parentIds || []).indexOf(skillId) >= 0; });
   }
   // big "total level" bar above the skill strip
   function renderTotalSkillBar() {
@@ -9380,13 +9429,13 @@ function __detabaseMain() {
   // ---- skill detail page ----
   function renderSkillPage() {
     var page = $("plSkillPage");
-    var g = store.planner.goals.filter(function (x) { return x.id === plSkillId; })[0];
+    var g = PL.goals.filter(function (x) { return x.id === plSkillId; })[0];
     if (!g || goalMode(g) !== "skill") { setPlView(plPrevMainView || "calendar"); return; }
     var pr = skillProgress(g), c = g.color || "var(--accent)";
     var kids = skillKids(g.id);
     var rows = kids.map(function (k) {
       var mins = 0, pend = 0, doneN = 0, totN = 0;
-      store.planner.sessions.forEach(function (s) {
+      PL.sessions.forEach(function (s) {
         if (s.goalId !== k.id) return;
         totN++;
         if (s.done) { doneN++; mins += (s.duration || 0); }
@@ -9395,9 +9444,9 @@ function __detabaseMain() {
       return { goal: k, mins: mins, pend: pend, done: doneN, total: totN, pct: goalProgress(k).pct };
     });
     var doneSessions = 0;
-    store.planner.sessions.forEach(function (s) {
+    PL.sessions.forEach(function (s) {
       if (!s.done || !s.goalId) return;
-      var sg = store.planner.goals.filter(function (x) { return x.id === s.goalId; })[0];
+      var sg = PL.goals.filter(function (x) { return x.id === s.goalId; })[0];
       if (sg && ((sg.parentIds || []).indexOf(g.id) >= 0 || sg.id === g.id)) doneSessions++;
     });
     function stat(v, l) { return '<div class="skp-stat"><b>' + v + '</b><span>' + l + '</span></div>'; }
@@ -9423,7 +9472,7 @@ function __detabaseMain() {
     '</div>';
     if ((g.components || []).length) {
       var _cbits = g.components.filter(function (c) { return c.weight; }).map(function (c) {
-        var cs = store.planner.goals.filter(function (x) { return x.id === c.skillId; })[0];
+        var cs = PL.goals.filter(function (x) { return x.id === c.skillId; })[0];
         return cs ? (c.weight + '% ' + escapeHtml(cs.title) + ' (Lv ' + skillLevel(cs.id) + ')') : '';
       }).filter(Boolean);
       if (_cbits.length) {
@@ -9432,7 +9481,7 @@ function __detabaseMain() {
           '<br>own ' + fmtXp(_bi.direct) + ' + borrowed ' + fmtXp(_bi.borrowedUsed) + (_bi.capped ? ' (capped at ' + PL_BORROW_CAP + '× own; wanted ' + fmtXp(_bi.borrowedRaw) + ')' : '') + '</p>';
       }
     }
-    var unlinked = store.planner.goals.filter(function (x) {
+    var unlinked = PL.goals.filter(function (x) {
       return goalMode(x) === "short" && (x.parentIds || []).indexOf(g.id) < 0;
     });
     html += '<div class="skp-sec-head"><p class="skp-sec-h" style="margin:0;">Goals feeding this skill</p>' +
@@ -9471,15 +9520,15 @@ function __detabaseMain() {
       var sg = {
         id: uid("pl_"), title: "New goal", deadline: g.deadline || toISODate(addDays(new Date(), 30)),
         targetCount: 10, mode: "short", long: false, parentIds: [g.id], reqSkills: [], reqGoals: [], components: [], reqTotalLevel: 0, current: true,
-        color: g.color || PL_COLORS[store.planner.goals.length % PL_COLORS.length]
+        color: g.color || PL_COLORS[PL.goals.length % PL_COLORS.length]
       };
-      store.planner.goals.push(sg);
+      PL.goals.push(sg);
       saveStore(); renderGoalList(); renderSkillStrip();
       openPlannerEditor("goal", sg.id);
     });
     if ($("skpLinkPick")) $("skpLinkPick").addEventListener("change", function () {
       var id = this.value; if (!id) return;
-      var sg = store.planner.goals.filter(function (x) { return x.id === id; })[0];
+      var sg = PL.goals.filter(function (x) { return x.id === id; })[0];
       if (sg) { sg.parentIds = sg.parentIds || []; if (sg.parentIds.indexOf(g.id) < 0) sg.parentIds.push(g.id); saveStore(); }
       renderSkillPage(); renderGoalList(); renderSkillStrip();
     });
@@ -9520,9 +9569,9 @@ function __detabaseMain() {
       var pr = skillProgress(g), c = g.color || "var(--accent)";
       var kids = skillKids(g.id);
       var mins = 0, doneN = 0;
-      store.planner.sessions.forEach(function (s) {
+      PL.sessions.forEach(function (s) {
         if (!s.done || !s.goalId) return;
-        var sg = store.planner.goals.filter(function (x) { return x.id === s.goalId; })[0];
+        var sg = PL.goals.filter(function (x) { return x.id === s.goalId; })[0];
         if (sg && ((sg.parentIds || []).indexOf(g.id) >= 0 || sg.id === g.id)) { doneN++; mins += (s.duration || 0); }
       });
       html += '<div class="skl-card" data-id="' + g.id + '" style="--sk-color:' + c + '">' +
@@ -9567,7 +9616,7 @@ function __detabaseMain() {
   // ---- goals overview: compact skills rail + goals grouped by "current" then required total level ----
   function renderGoalsPage() {
     var page = $("plGoalsPage");
-    var nonSkill = store.planner.goals.filter(function (g) { return goalMode(g) !== "skill"; });
+    var nonSkill = PL.goals.filter(function (g) { return goalMode(g) !== "skill"; });
     var skills = skillsList();
 
     if (!nonSkill.length && !skills.length) {
@@ -9651,7 +9700,7 @@ function __detabaseMain() {
   // progression-ring tree: long-term goals on top, short goals in rows by required total level
   // keep(g): which goals to draw (Coath's Planning page keeps business plans only)
   function layoutGoalTree(scroll, inner, keep) {
-    var all = store.planner.goals.filter(function (g) { return goalMode(g) !== "skill" && (!keep || keep(g)); });
+    var all = PL.goals.filter(function (g) { return goalMode(g) !== "skill" && (!keep || keep(g)); });
     var longs = all.filter(function (g) { return goalMode(g) === "long"; });
     var shorts = all.filter(function (g) { return goalMode(g) === "short"; });
     var byId = {}; all.forEach(function (g) { byId[g.id] = g; });
@@ -9760,7 +9809,7 @@ function __detabaseMain() {
   // (a goal sits one column right of the latest goal it needs), arrows between them; goals with no link
   // to any other drawn goal stand apart in a last column. keep(g) as for layoutGoalTree.
   function layoutGoalFlow(scroll, inner, keep) {
-    var all = store.planner.goals.filter(function (g) { return goalMode(g) === "short" && (!keep || keep(g)); });
+    var all = PL.goals.filter(function (g) { return goalMode(g) === "short" && (!keep || keep(g)); });
     var byId = {}; all.forEach(function (g) { byId[g.id] = g; });
     function reqs(g) { return (g.reqGoals || []).filter(function (r) { return byId[r] && r !== g.id; }); }
     var needed = {}; all.forEach(function (g) { reqs(g).forEach(function (r) { needed[r] = 1; }); });
@@ -9831,13 +9880,13 @@ function __detabaseMain() {
     for (var i = 0; i < weeks * 7; i++) {
       var d = addDays(gridStart, i), iso = toISODate(d);
       var items = [];
-      store.planner.events.filter(function (e) { return e.date === iso && calShows(cal, "event", e); }).forEach(function (e) { items.push({ kind: "event", t: e.time, item: e }); });
-      store.planner.sessions.filter(function (s) { return s.date === iso && calShows(cal, "session", s); }).forEach(function (s) { items.push({ kind: "session", t: s.start, item: s }); });
+      PL.events.filter(function (e) { return e.date === iso && calShows(cal, "event", e); }).forEach(function (e) { items.push({ kind: "event", t: e.time, item: e }); });
+      PL.sessions.filter(function (s) { return s.date === iso && calShows(cal, "session", s); }).forEach(function (s) { items.push({ kind: "session", t: s.start, item: s }); });
       items.sort(function (a, b) { return timeToMin(a.t) - timeToMin(b.t); });
       var shown = items.slice(0, 3).map(function (x) {
         if (x.kind === "event") return '<div class="pl-mitem event">' + escapeHtml(x.t + " " + (x.item.title || "Event")) + '</div>';
-        var goal = x.item.goalId ? store.planner.goals.filter(function (g) { return g.id === x.item.goalId; })[0] : null;
-        var tpl = x.item.templateId ? store.planner.templates.filter(function (t) { return t.id === x.item.templateId; })[0] : null;
+        var goal = x.item.goalId ? PL.goals.filter(function (g) { return g.id === x.item.goalId; })[0] : null;
+        var tpl = x.item.templateId ? PL.templates.filter(function (t) { return t.id === x.item.templateId; })[0] : null;
         var col = (goal && goal.color) || (tpl && tpl.color) || "var(--accent)";
         var nm = (x.item.title || "").trim() || sessionTypeName(x.item) || sessionDisplayTitle(x.item);
         return '<div class="pl-mitem' + (x.item.done ? ' done' : '') + '" style="--mi-accent:' + col + '">' + escapeHtml(x.t + " " + nm) + '</div>';
@@ -9859,7 +9908,7 @@ function __detabaseMain() {
     });
   }
   function persistCalMode() {
-    store.planner.daySettings.calMode = plCalMode;
+    PL.daySettings.calMode = plCalMode;
     saveStore();
   }
 
@@ -9904,8 +9953,8 @@ function __detabaseMain() {
     Array.prototype.slice.call(grid.querySelectorAll(".pl-day-col")).forEach(function (col) {
       var date = col.getAttribute("data-date");
       var entries = [];
-      store.planner.events.filter(function (e) { return e.date === date && calShows(cal, "event", e); }).forEach(function (e) { entries.push({ kind: "event", item: e }); });
-      store.planner.sessions.filter(function (s) { return s.date === date && calShows(cal, "session", s); }).forEach(function (s) { entries.push({ kind: "session", item: s }); });
+      PL.events.filter(function (e) { return e.date === date && calShows(cal, "event", e); }).forEach(function (e) { entries.push({ kind: "event", item: e }); });
+      PL.sessions.filter(function (s) { return s.date === date && calShows(cal, "session", s); }).forEach(function (s) { entries.push({ kind: "session", item: s }); });
       entries.forEach(function (entry) {
         var kind = entry.kind, it = entry.item;
         var startMin = timeToMin(kind === "event" ? it.time : it.start);
@@ -9928,8 +9977,8 @@ function __detabaseMain() {
             '<div class="pl-block-resize"></div>';
         }
         if (kind === "session") {
-          var goal = it.goalId ? store.planner.goals.filter(function (g) { return g.id === it.goalId; })[0] : null;
-          var tpl = it.templateId ? store.planner.templates.filter(function (t) { return t.id === it.templateId; })[0] : null;
+          var goal = it.goalId ? PL.goals.filter(function (g) { return g.id === it.goalId; })[0] : null;
+          var tpl = it.templateId ? PL.templates.filter(function (t) { return t.id === it.templateId; })[0] : null;
           var bg = (goal && goal.color) || (tpl && tpl.color);
           if (bg) { el.style.setProperty("--pl-block-accent", bg); el.classList.add("tinted"); }
         }
@@ -9955,7 +10004,7 @@ function __detabaseMain() {
   // DRAG TO SCHEDULE (B175): a task lifted from a side panel (drag type "ptask") dropped on a day column (at the
   // time under the finger, 15-minute steps) or a month day (after that day's last session); a session dragged
   // off the calendar onto a side panel ([data-unsched]) becomes a to-do again. Undo for each.
-  function plSessionById(id) { return store.planner.sessions.filter(function (x) { return x.id === id; })[0] || null; }
+  function plSessionById(id) { return PL.sessions.filter(function (x) { return x.id === id; })[0] || null; }
   function plScheduleTask(id, date, min) {
     var s = plSessionById(id); if (!s) return;
     if (min == null) min = Math.min(PL_DAY_END - 15, stackCursorMin(date));
@@ -10037,9 +10086,9 @@ function __detabaseMain() {
 
   function renderTemplateList() {
     var box = $("plTemplateList");
-    if (!store.planner.templates.length) { box.innerHTML = '<div class="pl-empty-hint">No session types yet.</div>'; return; }
+    if (!PL.templates.length) { box.innerHTML = '<div class="pl-empty-hint">No session types yet.</div>'; return; }
     var html = "";
-    store.planner.templates.forEach(function (t) {
+    PL.templates.forEach(function (t) {
       html += '<div class="pl-tpl-item" data-id="' + t.id + '">' +
         '<span class="pl-swatch" style="background:' + (t.color || "var(--accent)") + '"></span>' +
         '<span class="pl-t-name">' + escapeHtml(t.title) + '</span>' +
@@ -10049,13 +10098,13 @@ function __detabaseMain() {
         '</span></div>';
     });
     box.innerHTML = html;
-    applySavedOrder(box, "> .pl-tpl-item", function (el) { return el.getAttribute("data-id"); }, store.order.plTemplates);
+    applySavedOrder(box, "> .pl-tpl-item", function (el) { return el.getAttribute("data-id"); }, PL.order.templates);
     Array.prototype.slice.call(box.querySelectorAll(".pl-tpl-add")).forEach(function (b) { b.addEventListener("click", function () { addTemplateInstance(b.getAttribute("data-id")); }); });
     Array.prototype.slice.call(box.querySelectorAll(".pl-tpl-edit")).forEach(function (b) { b.addEventListener("click", function () { openPlannerEditor("template", b.getAttribute("data-id")); }); });
   }
   function stackCursorMin(dateStr) {
     var latest = dayStartMin();
-    store.planner.sessions.filter(function (s) { return s.date === dateStr; }).forEach(function (s) {
+    PL.sessions.filter(function (s) { return s.date === dateStr; }).forEach(function (s) {
       var end = timeToMin(s.start) + (s.duration || 30);
       if (end > latest) latest = end;
     });
@@ -10065,13 +10114,13 @@ function __detabaseMain() {
     return minToTime(Math.min(stackCursorMin(dateStr), PL_DAY_END - 15));
   }
   function scheduleSession(sessionId, dateStr) {
-    var s = store.planner.sessions.filter(function (x) { return x.id === sessionId; })[0];
+    var s = PL.sessions.filter(function (x) { return x.id === sessionId; })[0];
     if (!s) return;
     s.date = dateStr; s.start = nextStackStart(dateStr);
     // bake in a real title + copy the template's checklist now that it's a concrete session
     if (!s.title || !String(s.title).trim()) s.title = sessionDisplayTitle(s);
     if (s.templateId && (!s.checklist || !s.checklist.length)) {
-      var t = store.planner.templates.filter(function (x) { return x.id === s.templateId; })[0];
+      var t = PL.templates.filter(function (x) { return x.id === s.templateId; })[0];
       if (t) s.checklist = (t.defaultChecklist || []).map(function (c) { return { id: uid("chk_"), text: c.text, done: false }; });
     }
     saveStore(); renderPlanner();
@@ -10080,8 +10129,8 @@ function __detabaseMain() {
   // schedule + merges in the session's tasks & notes; the standalone session is removed.
   // A snapshot is kept on the slot so the merge can be fully undone later.
   function mergeSessionIntoSlot(scheduledId, slotId) {
-    var src = store.planner.sessions.filter(function (x) { return x.id === scheduledId; })[0];
-    var slot = store.planner.sessions.filter(function (x) { return x.id === slotId; })[0];
+    var src = PL.sessions.filter(function (x) { return x.id === scheduledId; })[0];
+    var slot = PL.sessions.filter(function (x) { return x.id === slotId; })[0];
     if (!src || !slot || slot.id === src.id || slot._merge) return;
     var otherGoal = (src.goalId && src.goalId !== slot.goalId) ? src.goalId : null;
     slot._merge = {
@@ -10107,14 +10156,14 @@ function __detabaseMain() {
     var sn = (slot.notes || ""), xn = (src.notes || "").trim();
     slot.notes = (sn.trim() && xn) ? (sn + "\n" + xn) : (sn.trim() || xn);
     if (!slot.title || !String(slot.title).trim()) slot.title = sessionDisplayTitle(slot);
-    store.planner.sessions = store.planner.sessions.filter(function (x) { return x.id !== scheduledId; });
+    PL.sessions = PL.sessions.filter(function (x) { return x.id !== scheduledId; });
     saveStore();
     if (otherGoal) renderGoalList();
   }
   // undo a merge: the slot reverts to its pre-merge state (blank, still in the goal) and the
   // session that was absorbed comes back as a standalone session on the calendar.
   function unmergeSlot(slotId) {
-    var slot = store.planner.sessions.filter(function (x) { return x.id === slotId; })[0];
+    var slot = PL.sessions.filter(function (x) { return x.id === slotId; })[0];
     if (!slot || !slot._merge) return false;
     var m = slot._merge;
     var restored = m.absorbed || {};
@@ -10122,7 +10171,7 @@ function __detabaseMain() {
     restored.goalId = null;
     (restored.checklist || []).forEach(function (c) { delete c._abs; });
     delete restored._merge;
-    store.planner.sessions.push(restored);
+    PL.sessions.push(restored);
     slot.checklist = (slot.checklist || []).filter(function (c) { return !c._abs; });
     slot.notes = (slot.notes || "").slice(0, m.origNotesLen);
     slot.title = m.origTitle;
@@ -10135,9 +10184,9 @@ function __detabaseMain() {
     return true;
   }
   function addTemplateInstance(id, goalId) {
-    var t = store.planner.templates.filter(function (x) { return x.id === id; })[0];
+    var t = PL.templates.filter(function (x) { return x.id === id; })[0];
     if (!t) return;
-    store.planner.sessions.push({
+    PL.sessions.push({
       id: uid("ps_"), date: plSelectedDate, start: nextStackStart(plSelectedDate), duration: t.duration || 60,
       title: "", checklist: (t.defaultChecklist || []).map(function (c) { return { id: uid("chk_"), text: c.text, done: false }; }),
       notes: "", goalId: goalId || null, templateId: t.id, done: false
@@ -10147,9 +10196,9 @@ function __detabaseMain() {
 
   function renderFormatList() {
     var box = $("plFormatList");
-    if (!store.planner.dayFormats.length) { box.innerHTML = '<div class="pl-empty-hint">No day formats yet.</div>'; return; }
+    if (!PL.dayFormats.length) { box.innerHTML = '<div class="pl-empty-hint">No day formats yet.</div>'; return; }
     var html = "";
-    store.planner.dayFormats.forEach(function (f) {
+    PL.dayFormats.forEach(function (f) {
       html += '<div class="pl-tpl-item" data-id="' + f.id + '">' +
         '<span class="pl-t-name">' + escapeHtml(f.title) + '</span>' +
         '<span class="pl-tpl-actions">' +
@@ -10158,13 +10207,13 @@ function __detabaseMain() {
         '</span></div>';
     });
     box.innerHTML = html;
-    applySavedOrder(box, "> .pl-tpl-item", function (el) { return el.getAttribute("data-id"); }, store.order.plFormats);
+    applySavedOrder(box, "> .pl-tpl-item", function (el) { return el.getAttribute("data-id"); }, PL.order.dayFormats);
     Array.prototype.slice.call(box.querySelectorAll(".pl-fmt-apply")).forEach(function (b) { b.addEventListener("click", function () { applyFormatToDate(b.getAttribute("data-id"), plSelectedDate); }); });
     Array.prototype.slice.call(box.querySelectorAll(".pl-fmt-edit")).forEach(function (b) { b.addEventListener("click", function () { openPlannerEditor("format", b.getAttribute("data-id")); }); });
   }
 
   function goalSessions(goalId) {
-    return store.planner.sessions.filter(function (s) { return s.goalId === goalId; });
+    return PL.sessions.filter(function (s) { return s.goalId === goalId; });
   }
   // a session is "edited" (protected from bulk target-removal) once it has real content:
   // scheduled, marked done, has tasks/notes, or a title different from its goal/template default
@@ -10174,9 +10223,9 @@ function __detabaseMain() {
     if (s.notes && String(s.notes).trim()) return true;
     var title = (s.title || "").trim();
     if (!title || title === "Session") return false;
-    var t = s.templateId ? store.planner.templates.filter(function (x) { return x.id === s.templateId; })[0] : null;
+    var t = s.templateId ? PL.templates.filter(function (x) { return x.id === s.templateId; })[0] : null;
     if (t && title === (t.title || "").trim()) return false;
-    var g = s.goalId ? store.planner.goals.filter(function (x) { return x.id === s.goalId; })[0] : null;
+    var g = s.goalId ? PL.goals.filter(function (x) { return x.id === s.goalId; })[0] : null;
     if (g && title === (g.title || "").trim()) return false;
     return true;
   }
@@ -10187,7 +10236,7 @@ function __detabaseMain() {
     if (ty) return ty;
     if (s.goalId) {
       if (plEd && plEd.kind === "goal" && plEd.id === s.goalId && plEd.draft.title) return plEd.draft.title;
-      var g = store.planner.goals.filter(function (x) { return x.id === s.goalId; })[0];
+      var g = PL.goals.filter(function (x) { return x.id === s.goalId; })[0];
       if (g && g.title) return g.title;
     }
     return "Session";
@@ -10195,7 +10244,7 @@ function __detabaseMain() {
   // the session's type (its "session type" / saved-session name), or "" if it has none
   function sessionTypeName(s) {
     if (!s || !s.templateId) return "";
-    var t = store.planner.templates.filter(function (x) { return x.id === s.templateId; })[0];
+    var t = PL.templates.filter(function (x) { return x.id === s.templateId; })[0];
     return t ? (t.title || "") : "";
   }
   // "Type · Title" for compact one-line displays (lists, options)
@@ -10207,14 +10256,14 @@ function __detabaseMain() {
   function goalMode(g) { return g.mode || (g.long ? "long" : "short"); }
   function isParentGoal(g) { return goalMode(g) !== "short"; }
   function shortGoalsOf(parentId) {
-    return store.planner.goals.filter(function (x) { return goalMode(x) === "short" && (x.parentIds || []).indexOf(parentId) >= 0; });
+    return PL.goals.filter(function (x) { return goalMode(x) === "short" && (x.parentIds || []).indexOf(parentId) >= 0; });
   }
   // "direct" XP for a skill = total minutes of DONE sessions in goals linked straight to it
   function skillDirectXp(skillId) {
     var total = 0;
-    store.planner.sessions.forEach(function (s) {
+    PL.sessions.forEach(function (s) {
       if (!s.done || !s.goalId) return;
-      var g = store.planner.goals.filter(function (x) { return x.id === s.goalId; })[0];
+      var g = PL.goals.filter(function (x) { return x.id === s.goalId; })[0];
       if (!g) return;
       if (g.id === skillId || (g.parentIds || []).indexOf(skillId) >= 0) total += (s.duration || 0);
     });
@@ -10227,7 +10276,7 @@ function __detabaseMain() {
     if (_seen[skillId]) return 0;
     _seen[skillId] = 1;
     var direct = skillDirectXp(skillId);
-    var sk = store.planner.goals.filter(function (x) { return x.id === skillId; })[0];
+    var sk = PL.goals.filter(function (x) { return x.id === skillId; })[0];
     var borrowed = 0;
     if (sk && sk.components) sk.components.forEach(function (c) {
       if (!c || !c.weight || !c.skillId) return;
@@ -10260,12 +10309,12 @@ function __detabaseMain() {
   // minutes a goal would still add to its skill(s) if every not-yet-done session in it were completed
   function goalPendingXp(goalId) {
     var mins = 0;
-    store.planner.sessions.forEach(function (s) { if (s.goalId === goalId && !s.done) mins += (s.duration || 0); });
+    PL.sessions.forEach(function (s) { if (s.goalId === goalId && !s.done) mins += (s.duration || 0); });
     return mins;
   }
   // which skills a goal feeds (a short goal linked to a skill via parentIds)
   function goalSkills(g) {
-    return store.planner.goals.filter(function (sk) { return goalMode(sk) === "skill" && (g.parentIds || []).indexOf(sk.id) >= 0; });
+    return PL.goals.filter(function (sk) { return goalMode(sk) === "skill" && (g.parentIds || []).indexOf(sk.id) >= 0; });
   }
   // what level each fed skill (and the total) would be at if this goal were finished now
   function goalCompletionProjection(g) {
@@ -10309,7 +10358,7 @@ function __detabaseMain() {
   function goalWeightMin(g) {
     if (!g) return 0;
     if (goalMode(g) === "long") return shortGoalsOf(g.id).reduce(function (t, k) { return t + goalWeightMin(k); }, 0);
-    var ss = store.planner.sessions.filter(function (s) { return s.goalId === g.id; });
+    var ss = PL.sessions.filter(function (s) { return s.goalId === g.id; });
     if (ss.length) return ss.reduce(function (t, s) { return t + (s.duration || 0); }, 0);
     return (g.targetCount || 0) * PL_EST_SESSION_MIN;
   }
@@ -10319,7 +10368,7 @@ function __detabaseMain() {
     while (stack.length) {
       var gid = stack.pop();
       if (set[gid] || gid === g.id) continue;
-      var pg = store.planner.goals.filter(function (x) { return x.id === gid; })[0];
+      var pg = PL.goals.filter(function (x) { return x.id === gid; })[0];
       if (!pg || goalMode(pg) === "skill") continue;
       set[gid] = pg;
       (pg.reqGoals || []).forEach(function (id2) { if (!set[id2]) stack.push(id2); });
@@ -10332,7 +10381,7 @@ function __detabaseMain() {
     if (!g || seen[g.id]) return 0;
     seen[g.id] = 1;
     var reqs = (g.reqGoals || []).map(function (id) {
-      return store.planner.goals.filter(function (x) { return x.id === id; })[0];
+      return PL.goals.filter(function (x) { return x.id === id; })[0];
     }).filter(function (x) { return x && goalMode(x) !== "skill"; });
     var d = reqs.length ? 1 + Math.max.apply(null, reqs.map(function (r) { return goalDepth(r, seen); })) : 0;
     delete seen[g.id];
@@ -10345,7 +10394,7 @@ function __detabaseMain() {
     if (!g || seen[g.id]) return 0;
     seen[g.id] = 1;
     var reqs = (g.reqGoals || []).map(function (id) {
-      return store.planner.goals.filter(function (x) { return x.id === id; })[0];
+      return PL.goals.filter(function (x) { return x.id === id; })[0];
     }).filter(function (x) { return x && goalMode(x) !== "skill" && !goalIsComplete(x); });
     var d = reqs.length ? 1 + Math.max.apply(null, reqs.map(function (r) { return goalDepthOpen(r, seen); })) : 0;
     delete seen[g.id];
@@ -10355,7 +10404,7 @@ function __detabaseMain() {
   function goalReqStatus(g) {
     var reqs = [];
     (g.reqGoals || []).forEach(function (rid) {
-      var rg = store.planner.goals.filter(function (x) { return x.id === rid; })[0];
+      var rg = PL.goals.filter(function (x) { return x.id === rid; })[0];
       if (!rg || goalMode(rg) === "skill") return;
       reqs.push({
         goal: true, id: rid, name: rg.title, label: escapeHtml(rg.title),
@@ -10418,7 +10467,7 @@ function __detabaseMain() {
   // undated = a to-do. No session cap (targetCount is ignored), no slot merging.
   function bizCats() { return COATH_FOLDERS.filter(function (f) { return f.cat; }); }
   function goalBiz(g) { return !!(g && g.business === true && goalMode(g) === "short"); }
-  function goalById(id) { return id ? store.planner.goals.filter(function (x) { return x.id === id; })[0] || null : null; }
+  function goalById(id) { return id ? PL.goals.filter(function (x) { return x.id === id; })[0] || null : null; }
   function bizCat(g) { var c = g && g.category; return bizCats().filter(function (x) { return x.id === c; })[0] || bizCats()[0]; }
   function bizChipHtml(g) {
     if (!goalBiz(g)) return "";
@@ -10459,10 +10508,10 @@ function __detabaseMain() {
     var t = { id: uid("ps_"), date: null, start: null, duration: 60, title: title, checklist: [], notes: "", goalId: g.id, templateId: null, done: false };
     var sid = stageId === undefined ? plStageForNew(g) : stageId;
     if (sid) { t.stageId = sid; t.torder = goalSessions(g.id).filter(function (x) { return x.stageId === sid; }).length; }
-    store.planner.sessions.push(t);
+    PL.sessions.push(t);
     return t;
   }
-  function bizPlans() { return store.planner.goals.filter(goalBiz); }
+  function bizPlans() { return PL.goals.filter(goalBiz); }
   function bizPlansOf(pid) { return bizPlans().filter(function (g) { return g.product === pid; }); }
   // sessions changed — refresh the sidebar card, but NEVER touch the goal's target count.
   // only the user, typing in the "Target sessions" field, changes that number.
@@ -10471,7 +10520,7 @@ function __detabaseMain() {
     return goalSessions(goalId).length;
   }
   function setGoalTarget(goalId, n) {
-    var g = store.planner.goals.filter(function (x) { return x.id === goalId; })[0];
+    var g = PL.goals.filter(function (x) { return x.id === goalId; })[0];
     if (g) g.targetCount = n;
     if (plEd && plEd.kind === "goal" && plEd.id === goalId) {
       plEd.draft.targetCount = n;
@@ -10480,12 +10529,12 @@ function __detabaseMain() {
   }
   // how many more sessions this goal can hold before hitting its limit
   function goalRoom(goalId) {
-    var g = store.planner.goals.filter(function (x) { return x.id === goalId; })[0];
+    var g = PL.goals.filter(function (x) { return x.id === goalId; })[0];
     if (goalBiz(g)) return 1e9;                    // a business plan has no session cap
     return Math.max(0, (g ? (g.targetCount || 0) : 0) - goalSessions(goalId).length);
   }
   function goalLimitAlert(goalId) {
-    var g = store.planner.goals.filter(function (x) { return x.id === goalId; })[0];
+    var g = PL.goals.filter(function (x) { return x.id === goalId; })[0];
     alert('"' + (g ? g.title : "This goal") + '" is at its limit of ' + (g ? (g.targetCount || 0) : 0) +
       ' session' + ((g && g.targetCount === 1) ? '' : 's') + '. Raise "Target sessions" first to add more.');
   }
@@ -10505,7 +10554,7 @@ function __detabaseMain() {
     var blank = linked.filter(function (s) { return !isSessionEdited(s); });
     if (blank.length >= toRemove) {
       var killIds = blank.slice(0, toRemove).map(function (s) { return s.id; });
-      store.planner.sessions = store.planner.sessions.filter(function (s) { return killIds.indexOf(s.id) < 0; });
+      PL.sessions = PL.sessions.filter(function (s) { return killIds.indexOf(s.id) < 0; });
       setGoalTarget(goalId, newN);
       saveStore(); refreshGoalEditorSessions(); renderGoalList();
       return;
@@ -10544,7 +10593,7 @@ function __detabaseMain() {
       var picked = Array.prototype.slice.call(box.querySelectorAll(".trp-cb:checked")).map(function (c) { return c.value; });
       if (picked.length !== stillNeed) return;
       var killIds = blank.map(function (s) { return s.id; }).concat(picked);
-      store.planner.sessions = store.planner.sessions.filter(function (s) { return killIds.indexOf(s.id) < 0; });
+      PL.sessions = PL.sessions.filter(function (s) { return killIds.indexOf(s.id) < 0; });
       setGoalTarget(plEd.id, newLimit);
       saveStore(); renderGoalList(); renderPlanner();
       renderPlannerEditor();
@@ -10584,7 +10633,7 @@ function __detabaseMain() {
     Array.prototype.slice.call(scope.querySelectorAll("[data-star]")).forEach(function (b) {
       b.addEventListener("click", function (e) {
         e.stopPropagation();
-        var gg = store.planner.goals.filter(function (x) { return x.id === b.getAttribute("data-star"); })[0];
+        var gg = PL.goals.filter(function (x) { return x.id === b.getAttribute("data-star"); })[0];
         if (!gg) return;
         gg.current = !gg.current;
         saveStore();
@@ -10599,8 +10648,8 @@ function __detabaseMain() {
   function plGoalInSection(g) { return plSection() === "business" ? goalBiz(g) : plGoalShown(g); }
   function renderGoalList() {
     var box = $("plGoalList");
-    var goals = store.planner.goals.filter(plGoalInSection), byId = {};
-    store.planner.goals.forEach(function (g) { byId[g.id] = g; });
+    var goals = PL.goals.filter(plGoalInSection), byId = {};
+    PL.goals.forEach(function (g) { byId[g.id] = g; });
     var longs = goals.filter(function (g) { return goalMode(g) === "long"; });
     var curShorts = goals.filter(function (g) { return goalMode(g) === "short" && g.current; });
     var curLongs = longs.filter(function (g) { return g.current; });
@@ -10643,7 +10692,7 @@ function __detabaseMain() {
     });
 
     box.innerHTML = html;
-    applySavedOrder(box, "> .pl-goal-group", function (el) { return el.getAttribute("data-id"); }, store.order.plGoals);
+    applySavedOrder(box, "> .pl-goal-group", function (el) { return el.getAttribute("data-id"); }, PL.order.goals);
     wireGoalCards(box);
     wireTaskExpand(box);
   }
@@ -10690,13 +10739,13 @@ function __detabaseMain() {
         var id = row.getAttribute("data-id");
         row.querySelector(".ltk-edit").addEventListener("click", function () { openPlannerEditor("goal", id); });
         row.querySelector(".ltk-unlink").addEventListener("click", function () {
-          var sg = store.planner.goals.filter(function (x) { return x.id === id; })[0];
+          var sg = PL.goals.filter(function (x) { return x.id === id; })[0];
           if (sg && sg.parentIds) { var i = sg.parentIds.indexOf(lgId); if (i >= 0) sg.parentIds.splice(i, 1); }
           saveStore(); renderLtKids(); renderGoalList();
         });
       });
     }
-    var avail = store.planner.goals.filter(function (g) { return goalMode(g) === "short" && (g.parentIds || []).indexOf(lgId) < 0; });
+    var avail = PL.goals.filter(function (g) { return goalMode(g) === "short" && (g.parentIds || []).indexOf(lgId) < 0; });
     pick.innerHTML = '<option value="">— pick a short-term goal —</option>' +
       avail.map(function (g) { return '<option value="' + g.id + '">' + escapeHtml(g.title) + '</option>'; }).join('');
   }
@@ -10705,7 +10754,7 @@ function __detabaseMain() {
     var goalId = plEd.id;
     var listBox = $("edGoalSessions");
     if (!listBox) return;
-    var linked = store.planner.sessions.filter(function (s) { return s.goalId === goalId; })
+    var linked = PL.sessions.filter(function (s) { return s.goalId === goalId; })
       .sort(function (a, b) {
         var ae = isSessionEdited(a) ? 0 : 1, be = isSessionEdited(b) ? 0 : 1;   // edited sessions float to the top
         if (ae !== be) return ae - be;
@@ -10728,15 +10777,15 @@ function __detabaseMain() {
       Array.prototype.slice.call(listBox.children).forEach(function (row) {
         var id = row.getAttribute("data-id");
         row.querySelector(".gs-done").addEventListener("change", function () {
-          var s = store.planner.sessions.filter(function (x) { return x.id === id; })[0];
+          var s = PL.sessions.filter(function (x) { return x.id === id; })[0];
           s.done = this.checked; saveStore(); row.classList.toggle("checked", this.checked); row.classList.toggle("not-edited", !isSessionEdited(s)); renderGoalList();
         });
         row.querySelector(".gs-edit").addEventListener("click", function () { openPlannerEditor("session", id); });
         row.querySelector(".gs-unlink").addEventListener("click", function () {
-          var s = store.planner.sessions.filter(function (x) { return x.id === id; })[0];
+          var s = PL.sessions.filter(function (x) { return x.id === id; })[0];
           if (s) {
             if (s._merge) unmergeSlot(id);                 // revert the slot, spin the absorbed session back out
-            else if (!isSessionEdited(s)) store.planner.sessions = store.planner.sessions.filter(function (x) { return x.id !== id; });
+            else if (!isSessionEdited(s)) PL.sessions = PL.sessions.filter(function (x) { return x.id !== id; });
             else s.goalId = null;
           }
           saveStore(); refreshGoalEditorSessions(); renderGoalList(); renderPlanner();
@@ -10818,7 +10867,7 @@ function __detabaseMain() {
           '<button type="button" class="fb-del">✕</button></div>';
       } else {
         var dayTag = cursor >= 1440 ? (' +' + Math.floor(cursor / 1440) + 'd') : '';
-        var tyName = b.templateId ? ((store.planner.templates.filter(function (x) { return x.id === b.templateId; })[0] || {}).title || "") : "";
+        var tyName = b.templateId ? ((PL.templates.filter(function (x) { return x.id === b.templateId; })[0] || {}).title || "") : "";
         html += '<div class="pl-fmt-block-row" data-id="' + b.id + '">' +
           '<span class="pl-fmt-kind session">▮</span>' +
           '<span class="fb-time-preview" title="computed start once applied">' + minToTime(cursor) + dayTag + '</span>' +
@@ -10851,26 +10900,26 @@ function __detabaseMain() {
 
     var html = '<div class="pl-ed-head"><h3>' + pretty + '</h3><button type="button" class="pl-ed-close" id="plEdClose">✕</button></div>';
 
-    html += '<div class="pl-field"><label>Day starts at</label><input type="time" id="dayDayStart" value="' + (store.planner.daySettings.startHour || "06:00") + '"></div>';
+    html += '<div class="pl-field"><label>Day starts at</label><input type="time" id="dayDayStart" value="' + (PL.daySettings.startHour || "06:00") + '"></div>';
 
     html += '<div class="pl-field"><label>Turn this day into a saved format</label><div class="pl-row2">' +
       '<select id="dayFmtPick"><option value="">— pick a format —</option>' +
-      store.planner.dayFormats.map(function (f) { return '<option value="' + f.id + '">' + escapeHtml(f.title) + ' (' + f.blocks.length + ' blocks)</option>'; }).join('') +
+      PL.dayFormats.map(function (f) { return '<option value="' + f.id + '">' + escapeHtml(f.title) + ' (' + f.blocks.length + ' blocks)</option>'; }).join('') +
       '</select><button type="button" id="dayFmtApply" class="tool-btn">Apply</button></div></div>';
 
     html += '<div class="pl-field"><label>Add a session by type</label><div class="pl-row2">' +
       '<select id="daySessPick"><option value="">— pick a session type —</option>' +
-      store.planner.templates.map(function (t) { return '<option value="' + t.id + '">' + escapeHtml(t.title) + '</option>'; }).join('') +
+      PL.templates.map(function (t) { return '<option value="' + t.id + '">' + escapeHtml(t.title) + '</option>'; }).join('') +
       '</select><button type="button" id="daySessAdd" class="tool-btn">Add</button></div></div>';
 
     html += '<div class="pl-field"><label>Quick add</label><div class="pl-row2"><button type="button" id="dayAddEvent" class="tool-btn">＋ Event</button><button type="button" id="dayAddSession" class="tool-btn">＋ Session</button></div></div>';
 
-    var unscheduled = store.planner.sessions.filter(function (s) { return !s.date; });
+    var unscheduled = PL.sessions.filter(function (s) { return !s.date; });
     if (unscheduled.length) {
       html += '<div class="pl-field"><label>Schedule a goal session</label><div class="pl-row2">' +
         '<select id="dayUnschedPick"><option value="">— pick an unscheduled session —</option>' +
         unscheduled.map(function (s) {
-          var g = s.goalId ? store.planner.goals.filter(function (x) { return x.id === s.goalId; })[0] : null;
+          var g = s.goalId ? PL.goals.filter(function (x) { return x.id === s.goalId; })[0] : null;
           var label = (g && !s.title) ? escapeHtml(g.title) : ((g ? escapeHtml(g.title) + ' — ' : '') + escapeHtml(sessionListLabel(s)));
           return '<option value="' + s.id + '">' + label + '</option>';
         }).join('') +
@@ -10885,10 +10934,10 @@ function __detabaseMain() {
 
     $("plEdClose").addEventListener("click", closePlannerEditor);
     $("edCancel").addEventListener("click", closePlannerEditor);
-    $("dayDayStart").addEventListener("input", function () { store.planner.daySettings.startHour = this.value; saveStore(); });
+    $("dayDayStart").addEventListener("input", function () { PL.daySettings.startHour = this.value; saveStore(); });
     $("dayDayStart").addEventListener("change", function () {
       renderPlanner();
-      if ($("plDayStart")) $("plDayStart").value = store.planner.daySettings.startHour;
+      if ($("plDayStart")) $("plDayStart").value = PL.daySettings.startHour;
       var scrollWrap = $("plWeekGrid").closest(".pl-week-scroll");
       if (scrollWrap) scrollWrap.scrollTop = Math.max(0, (dayStartMin() / 60 * PL_PXH) - 22);
     });
@@ -10912,8 +10961,8 @@ function __detabaseMain() {
 
     function renderDayItemList() {
       var listBox = $("dayItemList");
-      var ev = store.planner.events.filter(function (e) { return e.date === dateStr; }).sort(function (a, b) { return timeToMin(a.time) - timeToMin(b.time); });
-      var se = store.planner.sessions.filter(function (s) { return s.date === dateStr; }).sort(function (a, b) { return timeToMin(a.start) - timeToMin(b.start); });
+      var ev = PL.events.filter(function (e) { return e.date === dateStr; }).sort(function (a, b) { return timeToMin(a.time) - timeToMin(b.time); });
+      var se = PL.sessions.filter(function (s) { return s.date === dateStr; }).sort(function (a, b) { return timeToMin(a.start) - timeToMin(b.start); });
       if (!ev.length && !se.length) { listBox.innerHTML = '<div class="pl-empty-hint">Nothing on this day yet.</div>'; return; }
       var html2 = "";
       ev.forEach(function (e) {
@@ -10927,10 +10976,10 @@ function __detabaseMain() {
         var kind = row.getAttribute("data-kind"), id = row.getAttribute("data-id");
         row.querySelector(".di-edit").addEventListener("click", function () { openPlannerEditor(kind, id); });
         row.querySelector(".di-del").addEventListener("click", function () {
-          if (kind === "event") store.planner.events = store.planner.events.filter(function (x) { return x.id !== id; });
+          if (kind === "event") PL.events = PL.events.filter(function (x) { return x.id !== id; });
           else {
-            var gid = (store.planner.sessions.filter(function (x) { return x.id === id; })[0] || {}).goalId;
-            store.planner.sessions = store.planner.sessions.filter(function (x) { return x.id !== id; });
+            var gid = (PL.sessions.filter(function (x) { return x.id === id; })[0] || {}).goalId;
+            PL.sessions = PL.sessions.filter(function (x) { return x.id !== id; });
             if (gid) syncGoalTarget(gid);
           }
           saveStore(); renderDayItemList(); renderPlanner();
@@ -10961,18 +11010,17 @@ function __detabaseMain() {
       html += '<div class="pl-row2"><div class="pl-field"><label>Date</label><input type="date" id="edDate" value="' + d.date + '"></div>' +
         '<div class="pl-field"><label>Hour</label><input type="time" id="edTime" value="' + d.time + '"></div></div>' +
         '<div class="pl-field"><label>Description</label><textarea id="edDesc">' + escapeHtml(d.desc || "") + '</textarea></div>' +
-        '<label class="pl-checkbox-row"><input type="checkbox" id="edEvBiz"' + (d.business ? ' checked' : '') + '><span><b>Business</b> <small class="muted">— a meeting, a deadline…</small></span></label>' +
-        (d.business ? plPeopleFieldHtml("Who", d.people && d.people.length ? d.people : [PL_ME]) : plKindFieldHtml(d.kind, false));
+        plKindFieldHtml(d.kind, false);
     } else if (kind === "session") {
       var _sg = d.goalId ? goalById(d.goalId) : null, _sbiz = !!(_sg && goalBiz(_sg));
       html += '<div class="pl-field"><label>Session type</label><select id="edType"><option value="">— none —</option>' +
-        store.planner.templates.map(function (t) { return '<option value="' + t.id + '"' + (t.id === d.templateId ? ' selected' : '') + '>' + escapeHtml(t.title) + '</option>'; }).join('') +
+        PL.templates.map(function (t) { return '<option value="' + t.id + '"' + (t.id === d.templateId ? ' selected' : '') + '>' + escapeHtml(t.title) + '</option>'; }).join('') +
         '</select></div>' +
         '<div class="pl-row2"><div class="pl-field"><label>Date</label><input type="date" id="edDate" value="' + (d.date || "") + '"></div>' +
         '<div class="pl-field"><label>Start</label><input type="time" id="edStart" value="' + (d.start || "") + '"></div></div>' +
         '<div class="pl-field"><label>Duration (minutes)</label><input type="number" id="edDuration" min="5" step="5" value="' + d.duration + '"></div>' +
         '<div class="pl-field"><label>Counts toward goal</label><select id="edGoal"><option value="">— none —</option>' +
-        store.planner.goals.map(function (g) { return '<option value="' + g.id + '"' + (g.id === d.goalId ? ' selected' : '') + '>' + escapeHtml(g.title) + '</option>'; }).join('') +
+        PL.goals.map(function (g) { return '<option value="' + g.id + '"' + (g.id === d.goalId ? ' selected' : '') + '>' + escapeHtml(g.title) + '</option>'; }).join('') +
         '</select></div>' +
         (_sbiz
           ? '<div class="pl-field"><label>Who does it</label><select id="edPerson"><option value="">— the plan\'s (' + escapeHtml(((plPerson(goalPeople(_sg)[0]) || {}).name) || "nobody") + ') —</option>' +
@@ -10989,7 +11037,7 @@ function __detabaseMain() {
         '<div class="pl-add-check"><input type="text" id="edCheckNew" placeholder="Add a task…"><button type="button" id="edCheckAdd">Add</button></div></div>';
     } else if (kind === "goal") {
       var gm = goalMode(d);
-      var longGoals = store.planner.goals.filter(function (x) { return isParentGoal(x) && x.id !== plEd.id; });
+      var longGoals = PL.goals.filter(function (x) { return isParentGoal(x) && x.id !== plEd.id; });
       if (gm !== "skill") {
         html += '<label class="ed-current-toggle' + (d.current ? ' on' : '') + '"><input type="checkbox" id="edCurrent"' + (d.current ? ' checked' : '') + '>' +
           '<span class="star">' + (d.current ? '★' : '☆') + '</span>' +
@@ -11001,7 +11049,7 @@ function __detabaseMain() {
         '<option value="skill"' + (gm === "skill" ? " selected" : "") + '>Skill — levels up, never finishes</option>' +
         '</select></div>';
       var biz = gm === "short" && d.business === true;
-      if (gm === "short") {                        // business plan: Coath Inc. shows it; category, product, start date
+      if (biz) {                                   // an old business plan (B262: none can be made any more): category, product, start
         html += '<label class="pl-checkbox-row ed-biz"><input type="checkbox" id="edBusiness"' + (biz ? ' checked' : '') + '>' +
           '<span><b>Business plan</b> <small class="muted">— shows in Coath Inc. too; its sessions are its tasks</small></span></label>';
         if (biz) {
@@ -11058,13 +11106,13 @@ function __detabaseMain() {
           '<div id="edGoalSessions"' + (plGoalSessionsOpen ? '' : ' hidden') + '></div></div>' +
           (biz ? '<div class="pl-field"><label>Add a task (a to-do; give it a date to put it on the calendar)</label><div class="pl-add-check"><input type="text" id="edTaskNew" maxlength="80" placeholder="Task…"><button type="button" id="edTaskAdd">Add</button></div></div>' : '') +
           '<div class="pl-field"><label>Add a session</label><div class="pl-row2"><button type="button" id="edGoalAddSession" class="tool-btn">＋ New session</button><button type="button" id="edGoalAddEvent" class="tool-btn">＋ Event</button></div></div>' +
-          (store.planner.templates.length
+          (PL.templates.length
             ? '<div class="pl-field"><div class="pl-collapse-head" id="goalBulkHead"><label>Add sessions by type (unscheduled — set the day later)</label><button type="button" class="pl-collapse-toggle" id="goalBulkToggle">' + (plGoalBulkOpen ? '▾' : '▸') + '</button></div>' +
               '<div id="edGoalBulkWrap"' + (plGoalBulkOpen ? '' : ' hidden') + '><div id="edGoalBulk"></div>' +
               '<button type="button" id="edGoalBulkCreate" class="tool-btn" style="margin-top:8px;">Create sessions</button></div></div>'
             : '') +
           (function () {
-            var _lts = store.planner.goals.filter(function (x) { return goalMode(x) === "long" && x.id !== plEd.id; });
+            var _lts = PL.goals.filter(function (x) { return goalMode(x) === "long" && x.id !== plEd.id; });
             var _sks = skillsList();
             var _curSkill = (d.parentIds || []).filter(function (pid) { return _sks.some(function (s) { return s.id === pid; }); })[0] || "";
             var h = "";
@@ -11082,11 +11130,11 @@ function __detabaseMain() {
       }
       if (gm !== "skill") {
         var _rst = goalReqStatus(d);
-        var _prereqCandidates = store.planner.goals.filter(function (x) { return goalMode(x) !== "skill" && x.id !== plEd.id; });
+        var _prereqCandidates = PL.goals.filter(function (x) { return goalMode(x) !== "skill" && x.id !== plEd.id; });
         // which candidates are pulled in transitively, and by which direct pick
         var _inheritedVia = {};
         (d.reqGoals || []).forEach(function (pid) {
-          var p = store.planner.goals.filter(function (x) { return x.id === pid; })[0];
+          var p = PL.goals.filter(function (x) { return x.id === pid; })[0];
           if (!p) return;
           goalReqClosure(p).forEach(function (cg) {
             if ((d.reqGoals || []).indexOf(cg.id) < 0 && !_inheritedVia[cg.id]) _inheritedVia[cg.id] = p.title;
@@ -11115,9 +11163,9 @@ function __detabaseMain() {
     } else if (kind === "format") {
       html += '<div class="pl-field"><label>Blocks in this day</label><div class="pl-fmt-blocks" id="edFmtBlocks"></div>' +
         '<div class="pl-fmt-addrow"><button type="button" id="edAddEventBlk" class="tool-btn small">＋ Event block</button><button type="button" id="edAddSessionBlk" class="tool-btn small">＋ Session block</button></div>' +
-        (store.planner.templates.length
+        (PL.templates.length
           ? '<div class="pl-row2" style="margin-top:8px;"><select id="edAddFromTpl"><option value="">— add a session of type —</option>' +
-            store.planner.templates.map(function (t) { return '<option value="' + t.id + '">' + escapeHtml(t.title) + '</option>'; }).join('') +
+            PL.templates.map(function (t) { return '<option value="' + t.id + '">' + escapeHtml(t.title) + '</option>'; }).join('') +
             '</select><button type="button" id="edAddFromTplBtn" class="tool-btn">Add</button></div>'
           : '') +
         '</div>';
@@ -11142,11 +11190,6 @@ function __detabaseMain() {
       $("edDate").addEventListener("input", function () { d.date = this.value; });
       $("edTime").addEventListener("input", function () { d.time = this.value; });
       $("edDesc").addEventListener("input", function () { d.desc = this.value; });
-      $("edEvBiz").addEventListener("change", function () {           // B243: a business event (who) or a personal one (kind)
-        d.business = this.checked; if (!d.business) delete d.business;
-        if (d.business && !(d.people && d.people.length)) d.people = [PL_ME];
-        renderPlannerEditor();
-      });
       if ($("edKind")) $("edKind").addEventListener("change", function () { if (this.value) d.kind = this.value; else delete d.kind; });
       if ($("edPeople")) $("edPeople").addEventListener("change", function () { d.people = plReadPeople(); });
     } else if (kind === "session") {
@@ -11154,7 +11197,7 @@ function __detabaseMain() {
       if ($("edPerson")) $("edPerson").addEventListener("change", function () { if (this.value) d.person = this.value; else delete d.person; });
       $("edType").addEventListener("change", function () {
         d.templateId = this.value || null;
-        var t = d.templateId ? store.planner.templates.filter(function (x) { return x.id === d.templateId; })[0] : null;
+        var t = d.templateId ? PL.templates.filter(function (x) { return x.id === d.templateId; })[0] : null;
         if (t) {
           if (!d.checklist || !d.checklist.length) { d.checklist = (t.defaultChecklist || []).map(function (c) { return { id: uid("chk_"), text: c.text, done: false }; }); renderEdChecklist(); }
         }
@@ -11166,7 +11209,7 @@ function __detabaseMain() {
         var val = this.value || null;
         // joining a goal that's already at its session limit? block it (merging into a slot is still fine via Save)
         if (val && val !== d.goalId && goalRoom(val) <= 0) {
-          var noSlots = !store.planner.sessions.some(function (s) { return s.goalId === val && !s.date; });
+          var noSlots = !PL.sessions.some(function (s) { return s.goalId === val && !s.date; });
           if (noSlots) { goalLimitAlert(val); this.value = d.goalId || ""; return; }
         }
         d.goalId = val;
@@ -11186,7 +11229,7 @@ function __detabaseMain() {
     } else if (kind === "goal") {
       // the goal already exists in the store — write field edits straight through so the
       // sidebar card and blank-session names stay in sync live
-      function storedGoal() { return store.planner.goals.filter(function (x) { return x.id === plEd.id; })[0]; }
+      function storedGoal() { return PL.goals.filter(function (x) { return x.id === plEd.id; })[0]; }
       $("edMode").addEventListener("change", function () {
         d.mode = this.value;
         d.long = (d.mode === "long"); // keep legacy flag roughly in sync
@@ -11237,7 +11280,7 @@ function __detabaseMain() {
         if (g) {
           var old = (g.title || "").trim();
           g.title = nv;
-          store.planner.sessions.forEach(function (s) { if (s.goalId === plEd.id && (s.title || "").trim() === old) s.title = ""; });
+          PL.sessions.forEach(function (s) { if (s.goalId === plEd.id && (s.title || "").trim() === old) s.title = ""; });
           saveStore();
         }
         if ($("edGoalSessions")) refreshGoalEditorSessions();
@@ -11276,13 +11319,13 @@ function __detabaseMain() {
         $("edLtAdd").addEventListener("click", function () {
           var sid = $("edLtPick").value;
           if (!sid) return;
-          var sg = store.planner.goals.filter(function (x) { return x.id === sid; })[0];
+          var sg = PL.goals.filter(function (x) { return x.id === sid; })[0];
           if (sg) { sg.parentIds = sg.parentIds || []; if (sg.parentIds.indexOf(plEd.id) < 0) sg.parentIds.push(plEd.id); saveStore(); }
           renderLtKids(); renderGoalList(); renderSkillStrip();
         });
         $("edLtNew").addEventListener("click", function () {
           var sg = { id: uid("pl_"), title: "New goal", deadline: d.deadline || toISODate(addDays(new Date(), 30)), targetCount: 10, mode: "short", long: false, parentIds: [plEd.id], reqSkills: [], reqGoals: [], components: [], reqTotalLevel: 0, current: true, color: d.color };
-          store.planner.goals.push(sg);
+          PL.goals.push(sg);
           saveStore(); renderGoalList(); renderSkillStrip();
           openPlannerEditor("goal", sg.id);
         });
@@ -11341,7 +11384,7 @@ function __detabaseMain() {
       });
       var bulkBox = $("edGoalBulk");
       if (bulkBox) {
-        bulkBox.innerHTML = store.planner.templates.map(function (t) {
+        bulkBox.innerHTML = PL.templates.map(function (t) {
           return '<div class="pl-fmt-block-row" data-tpl="' + t.id + '"><span class="fb-title" style="flex:1;">' + escapeHtml(t.title) + '</span>' +
             '<input type="number" class="bulk-qty" min="0" step="1" value="0"></div>';
         }).join('');
@@ -11356,10 +11399,10 @@ function __detabaseMain() {
           Array.prototype.slice.call(bulkBox.querySelectorAll(".pl-fmt-block-row")).forEach(function (row) {
             var tid = row.getAttribute("data-tpl");
             var qty = parseInt(row.querySelector(".bulk-qty").value, 10) || 0;
-            var t = store.planner.templates.filter(function (x) { return x.id === tid; })[0];
+            var t = PL.templates.filter(function (x) { return x.id === tid; })[0];
             var n = Math.min(qty, budget);
             for (var i = 0; i < n; i++) {
-              store.planner.sessions.push({
+              PL.sessions.push({
                 id: uid("ps_"), date: null, start: null, duration: t.duration || 60, title: "",
                 checklist: [], notes: "", goalId: goalId, templateId: t.id, done: false
               });
@@ -11399,7 +11442,7 @@ function __detabaseMain() {
       var tplBtn = $("edAddFromTplBtn");
       if (tplBtn) tplBtn.addEventListener("click", function () {
         var tid = $("edAddFromTpl").value;
-        var t = store.planner.templates.filter(function (x) { return x.id === tid; })[0];
+        var t = PL.templates.filter(function (x) { return x.id === tid; })[0];
         if (!t) return;
         d.blocks.push({
           id: uid("dfb_"), kind: "session", title: "", duration: t.duration || 60,
@@ -11437,7 +11480,7 @@ function __detabaseMain() {
     }
     // joining a goal: enforce its session limit (a merge into an open slot doesn't count)
     if (kind === "session" && d.goalId && d.goalId !== priorGoal) {
-      var jSlots = store.planner.sessions.filter(function (s) { return s.goalId === d.goalId && !s.date && s.id !== plEd.id; });
+      var jSlots = PL.sessions.filter(function (s) { return s.goalId === d.goalId && !s.date && s.id !== plEd.id; });
       if (goalRoom(d.goalId) <= 0 && !jSlots.length) {
         goalLimitAlert(d.goalId);
         d.goalId = priorGoal || null;
@@ -11446,7 +11489,7 @@ function __detabaseMain() {
     }
     var saved = upsertPlanner(plannerCollection(kind), plEd.id, d);
     if (kind === "session" && saved && saved.goalId) {
-      var slots = store.planner.sessions.filter(function (s) { return s.goalId === saved.goalId && !s.date && s.id !== saved.id; });
+      var slots = PL.sessions.filter(function (s) { return s.goalId === saved.goalId && !s.date && s.id !== saved.id; });
       // newly joined a goal that has open slots → offer to turn this session into one of them
       if (saved.goalId !== priorGoal && slots.length && !saved._merge && !goalBiz(goalById(saved.goalId))) {   // a plan's undated tasks are to-dos, not slots
         saveStore();
@@ -11459,8 +11502,8 @@ function __detabaseMain() {
   }
   function showSessionToSlotPicker(sessionId, goalId) {
     var box = $("plEditor");
-    var g = store.planner.goals.filter(function (x) { return x.id === goalId; })[0];
-    var slots = store.planner.sessions.filter(function (s) { return s.goalId === goalId && !s.date && s.id !== sessionId; })
+    var g = PL.goals.filter(function (x) { return x.id === goalId; })[0];
+    var slots = PL.sessions.filter(function (s) { return s.goalId === goalId && !s.date && s.id !== sessionId; })
       .sort(function (a, b) { return (b.checklist ? b.checklist.length : 0) - (a.checklist ? a.checklist.length : 0); });
     var overLimit = goalSessions(goalId).length > ((g && g.targetCount) || 0);   // keeping it as new would exceed the limit
     var html = '<div class="pl-ed-head"><h3>Add to ' + escapeHtml(g ? g.title : "goal") + '</h3><button type="button" class="pl-ed-close" id="s2sClose">✕</button></div>';
@@ -11477,7 +11520,7 @@ function __detabaseMain() {
     box.innerHTML = html;
     function finish() { closePlannerEditor(); renderPlanner(); renderGoalList(); }
     function cancelJoin() {
-      var s = store.planner.sessions.filter(function (x) { return x.id === sessionId; })[0];
+      var s = PL.sessions.filter(function (x) { return x.id === sessionId; })[0];
       if (s) s.goalId = null;
       saveStore(); finish();
     }
@@ -11497,9 +11540,9 @@ function __detabaseMain() {
     var t = {
       id: uid("pt_"), title: (d.title || "").trim() || "New type", duration: d.duration || 60,
       defaultChecklist: (d.checklist || []).map(function (c) { return { id: uid("chk_"), text: c.text }; }),
-      color: PL_COLORS[store.planner.templates.length % PL_COLORS.length]
+      color: PL_COLORS[PL.templates.length % PL_COLORS.length]
     };
-    store.planner.templates.push(t);
+    PL.templates.push(t);
     d.templateId = t.id;          // this session is now of that type
     saveStore(); renderTemplateList();
     renderPlannerEditor();        // refresh so the new type shows selected in the dropdown
@@ -11507,10 +11550,10 @@ function __detabaseMain() {
   // removing a goal: its sessions stay (unlinked) — or, with dropUndated, its undated ones go (they would be
   // invisible anywhere else); it leaves every other goal's parents, requirements and components
   function plDeleteGoal(id, dropUndated) {
-    store.planner.goals = store.planner.goals.filter(function (x) { return x.id !== id; });
-    if (dropUndated) store.planner.sessions = store.planner.sessions.filter(function (s) { return !(s.goalId === id && !s.date); });
-    store.planner.sessions.forEach(function (s) { if (s.goalId === id) s.goalId = null; });
-    store.planner.goals.forEach(function (g) {
+    PL.goals = PL.goals.filter(function (x) { return x.id !== id; });
+    if (dropUndated) PL.sessions = PL.sessions.filter(function (s) { return !(s.goalId === id && !s.date); });
+    PL.sessions.forEach(function (s) { if (s.goalId === id) s.goalId = null; });
+    PL.goals.forEach(function (g) {
       if (g.parentIds) { var i = g.parentIds.indexOf(id); if (i >= 0) g.parentIds.splice(i, 1); }
       if (g.reqGoals) { var j = g.reqGoals.indexOf(id); if (j >= 0) g.reqGoals.splice(j, 1); }
       if (g.components) g.components = g.components.filter(function (c) { return c.skillId !== id; });
@@ -11553,16 +11596,16 @@ function __detabaseMain() {
   // the ink layer is sized to the visible canvas, so it has to be re-projected whenever that
   // changes: rotating the iPad, the keyboard opening, entering or leaving the full-screen board
   window.addEventListener("resize", function () { if (inkMode || !$("problemPane").hidden) { applyNav(); inkProject(); } });
-  $("plDayStart").value = store.planner.daySettings.startHour || "06:00";
-  if (["day", "week", "month"].indexOf(store.planner.daySettings.calMode) >= 0) plCalMode = store.planner.daySettings.calMode;
-  $("plDayStart").addEventListener("input", function () { store.planner.daySettings.startHour = this.value; saveStore(); });
+  $("plDayStart").value = PL.daySettings.startHour || "06:00";
+  if (["day", "week", "month"].indexOf(PL.daySettings.calMode) >= 0) plCalMode = PL.daySettings.calMode;
+  $("plDayStart").addEventListener("input", function () { PL.daySettings.startHour = this.value; saveStore(); });
   $("plDayStart").addEventListener("change", function () {
     renderPlanner();
     var scrollWrap = $("plWeekGrid").closest(".pl-week-scroll");
     if (scrollWrap) scrollWrap.scrollTop = Math.max(0, (dayStartMin() / 60 * PL_PXH) - 22);
   });
   $("plExport").addEventListener("click", function () {
-    var payload = JSON.stringify({ _detabase: LS_KEY, exportedAt: new Date().toISOString(), store: mainSnapshot(), canvases: allCanvasesObj(), beforeCloud: cloudKeptCopies() }, null, 2);
+    var payload = JSON.stringify({ _detabase: LS_KEY, exportedAt: new Date().toISOString(), store: mainSnapshot(), planner: PL, canvases: allCanvasesObj(), beforeCloud: cloudKeptCopies() }, null, 2);   // planner: the Planner (B262: not in the store)
     var blob = new Blob([payload], { type: "application/json" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -11581,7 +11624,7 @@ function __detabaseMain() {
       if (!incoming || typeof incoming !== "object" || (!incoming.planner && !incoming.folders && !incoming.notes)) {
         alert("That doesn't look like a Detabase backup."); return;
       }
-      if (!confirm("Replace ALL data on this computer with the backup? A copy of what is here now goes into your next Backup file.")) return;
+      if (!confirm("Replace ALL data on this computer with the backup? A copy of what is here now goes into your next Backup file.\n\nThe Planner is not replaced: it has its own records and backups.")) return;
       restoreAll(incoming, data && data.canvases, "backup restore");
     };
     reader.readAsText(f);
@@ -11769,12 +11812,12 @@ function __detabaseMain() {
   function createGoal(mode) {
     mode = mode || "short";
     var titles = { short: "New goal", long: "New long-term goal", skill: "New skill" };
-    var g = { id: uid("pl_"), title: titles[mode], deadline: toISODate(addDays(new Date(), 30)), targetCount: 10, mode: mode, long: mode === "long", parentIds: [], reqSkills: [], reqGoals: [], components: [], reqTotalLevel: 0, current: mode !== "skill", color: PL_COLORS[store.planner.goals.length % PL_COLORS.length] };
+    var g = { id: uid("pl_"), title: titles[mode], deadline: toISODate(addDays(new Date(), 30)), targetCount: 10, mode: mode, long: mode === "long", parentIds: [], reqSkills: [], reqGoals: [], components: [], reqTotalLevel: 0, current: mode !== "skill", color: PL_COLORS[PL.goals.length % PL_COLORS.length] };
     // B243: in Business a new short goal is a business plan (yours); in Personal it takes the one kind filtered
     var oneKind = plKindFilter().filter(function (k) { return plKind(k); });
     if (mode === "short" && plSection() === "business") { g.business = true; g.category = "products"; g.start = toISODate(new Date()); g.people = [PL_ME]; g.pstages = []; g.title = "New plan"; }
     else if (mode !== "skill" && plSection() === "personal" && oneKind.length === 1) g.kind = oneKind[0];
-    store.planner.goals.push(g);
+    PL.goals.push(g);
     saveStore(); renderGoalList();
     openPlannerEditor("goal", g.id);
   }
@@ -13404,7 +13447,7 @@ function __detabaseMain() {
   (function migrateBusinessPlans() {
     if (store.schema >= 12) return;
     try { window.DBX.put("__pre_s12", { store: JSON.stringify(mainSnapshot()), ts: Date.now() }); } catch (e) {}
-    ((store.planner && store.planner.goals) || []).forEach(function (g) { if (typeof g.business !== "boolean") g.business = false; });
+    ((PL && PL.goals) || []).forEach(function (g) { if (typeof g.business !== "boolean") g.business = false; });
     store.schema = 12;
     try { mainWrite(JSON.stringify(mainSnapshot())); } catch (e) {}
   })();
@@ -13413,7 +13456,7 @@ function __detabaseMain() {
   (function migratePlanStages() {
     if (store.schema >= 13) return;
     try { window.DBX.put("__pre_s13", { store: JSON.stringify(mainSnapshot()), ts: Date.now() }); } catch (e) {}
-    var pl = store.planner || {}, sess = pl.sessions || [];
+    var pl = PL || {}, sess = pl.sessions || [];
     (pl.goals || []).forEach(function (g) {
       if (g.stage != null && g.porder == null) g.porder = g.stage;
       delete g.stage;
@@ -13449,7 +13492,7 @@ function __detabaseMain() {
     if (store.schema >= 15) return;
     try { window.DBX.put("__pre_s15", { store: JSON.stringify(mainSnapshot()), ts: Date.now() }); } catch (e) {}
     plEnsureLists();
-    (store.planner.goals || []).forEach(function (g) { if (g.business === true && !Array.isArray(g.people)) g.people = [PL_ME]; });
+    (PL.goals || []).forEach(function (g) { if (g.business === true && !Array.isArray(g.people)) g.people = [PL_ME]; });
     store.schema = 15;
     try { mainWrite(JSON.stringify(mainSnapshot())); } catch (e) {}
   })();
@@ -16022,12 +16065,18 @@ function __detabaseMain() {
   var UNDO_KEYS = ["place", "tabs", "cards", "elements", "methodFolders", "order", "subjects", "builtinGroup", "groupParent", "summaries", "coath"];
   function shapeSnap(more) {                     // more: extra store keys this one change also touches (e.g. "planner")
     var s = { keys: UNDO_KEYS.concat(more || []) };
-    s.keys.forEach(function (k) { s[k] = store[k] === undefined ? undefined : JSON.stringify(store[k]); });
+    s.keys.forEach(function (k) {                // "planner" = PL (B262: the Planner is not in the store)
+      var v = k === "planner" ? PL : store[k];
+      s[k] = v === undefined ? undefined : JSON.stringify(v);
+    });
     s.pages = JSON.stringify((store.ps.pages || []).map(function (pg) { return { id: pg.id, subject: pg.subject, folder: pg.folder, order: pg.order, also: (pg.alsoSubjects || []).slice() }; }));   // the fields a move changes
     return s;
   }
   function shapeRestore(s) {
-    s.keys.forEach(function (k) { if (s[k] === undefined) delete store[k]; else store[k] = JSON.parse(s[k]); });
+    s.keys.forEach(function (k) {
+      if (k === "planner") { if (s[k] !== undefined) PL = plNormalize(JSON.parse(s[k])); return; }
+      if (s[k] === undefined) delete store[k]; else store[k] = JSON.parse(s[k]);
+    });
     JSON.parse(s.pages).forEach(function (x) {
       var pg = psPageById(x.id); if (!pg) return;
       pg.subject = x.subject;
@@ -25155,9 +25204,9 @@ function __detabaseMain() {
 
   // each of these is optional polish — never let one failure block navigation
   try {
-    makeSortable($("plTemplateList"), { itemSel: "> .pl-tpl-item", axis: "y", keyOf: function (it) { return it.getAttribute("data-id"); }, onDrop: function (ids) { store.order.plTemplates = ids; saveStore(); } });
-    makeSortable($("plFormatList"), { itemSel: "> .pl-tpl-item", axis: "y", keyOf: function (it) { return it.getAttribute("data-id"); }, onDrop: function (ids) { store.order.plFormats = ids; saveStore(); } });
-    makeSortable($("plGoalList"), { itemSel: "> .pl-goal-group", axis: "y", keyOf: function (it) { return it.getAttribute("data-id"); }, onDrop: function (ids) { store.order.plGoals = ids; saveStore(); } });
+    makeSortable($("plTemplateList"), { itemSel: "> .pl-tpl-item", axis: "y", keyOf: function (it) { return it.getAttribute("data-id"); }, onDrop: function (ids) { PL.order.templates = ids; saveStore(); } });
+    makeSortable($("plFormatList"), { itemSel: "> .pl-tpl-item", axis: "y", keyOf: function (it) { return it.getAttribute("data-id"); }, onDrop: function (ids) { PL.order.dayFormats = ids; saveStore(); } });
+    makeSortable($("plGoalList"), { itemSel: "> .pl-goal-group", axis: "y", keyOf: function (it) { return it.getAttribute("data-id"); }, onDrop: function (ids) { PL.order.goals = ids; saveStore(); } });
   } catch (e) { if (window.console) console.error("planner sortables:", e); }
   // anything that read the built-in cards before they had their ids (a filtered sidebar does) is read again
   try { tagBuiltinElements(); biPartsBuild(); BI = null; } catch (e) { if (window.console) console.error("tagBuiltinElements:", e); }
@@ -25272,7 +25321,7 @@ function __detabaseMain() {
     (store.deadCanvases || []).forEach(function (id) { if (canvasCache[id]) { canvasPushDrop(id); delete canvasCache[id]; } });
     var box = pageBox(), y = box ? box.scrollTop : window.scrollY;
     applyEtiEdits(); heOwnerNames(); renderTopbar(); renderSubjectList(); renderEtiTree(); renderHiddenBtn();
-    $("plDayStart").value = store.planner.daySettings.startHour || "06:00";
+    $("plDayStart").value = PL.daySettings.startHour || "06:00";
     applyView();
     pageTo(y);                                       // applyView goes to the top: stay where the owner was
     return wrote.then(function (ok) { return ok || !window.__lsFull; });
@@ -25789,8 +25838,11 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/fireba
 import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence,
          onAuthStateChanged, signInWithEmailAndPassword, signOut }
   from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, deleteField, onSnapshot, runTransaction }
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, deleteField, onSnapshot, runTransaction, writeBatch }
   from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+// the Planner's own records (B262): an exact copy of Coath/shared (Coath's test run checks the copies match)
+import { createPlanner } from "./planner-shared/planner-data.js";
+import { planMove } from "./planner-shared/planner-move.js";
 
 // Panel mode (B241, see the top of the page): no cloud at all. The whole module body below sits in this block
 // (not re-indented); in a module, its functions and consts are block-scoped, which changes nothing for them.
@@ -26386,8 +26438,149 @@ function onSignedIn(u) {
   setBadge("☁ " + shortName(), "good");
   hideSignin();
   if (cloud === undefined) pull();      // iOS can report the same sign-in more than once
+  plStart();                            // the Planner's records (B262)
 }
 
+// ---- the Planner's own records (B262; plan docs/plans/2026-12-15-planner-own-records.md) ----
+// PL (the classic script) <-> sync/planner + sync/planner_YYYY-MM, through Coath's shared planner-data.js.
+//   local change: PL compared item by item with plPrev (what was last synced or applied) -> the outbox (DBX
+//     "planner_outbox": the latest put / delete per item, day settings, order), kept until the cloud confirms it,
+//     so a change made offline survives closing the app;
+//   cloud change: the records, with every outbox entry laid over them, become PL (only when the app isn't busy).
+//   plPrev is kept in DBX "planner_prev", so a change made just before the app closed is still found next time.
+// First run on a device (window.__plannerFirst): what this device changed in its old copy and never sent (it
+// differs from its last synced base) goes into the outbox, business items left out like the move did.
+const PL_LISTS = ["sessions", "events", "templates", "dayFormats", "goals", "kinds"];
+const PL_OUTBOX = "planner_outbox", PL_PREV = "planner_prev";
+let planner = null, plPrev = window.DBX.get(PL_PREV), plDiffT = null, plApplyT = null;
+const plInflight = new Map();                          // outbox key -> the JSON being sent now
+const plSorted = (v) => Array.isArray(v) ? v.map(plSorted) : v && typeof v === "object"
+  ? Object.keys(v).sort().reduce((o, k) => { o[k] = plSorted(v[k]); return o; }, {}) : v;
+const plJson = (v) => JSON.stringify(plSorted(v === undefined ? null : v));
+const plSettings = (P) => Object.assign({}, P.daySettings, P.kindsSeeded ? { kindsSeeded: 1 } : {});
+function plSnap(P) {                                   // "list/id" -> item JSON, plus "_settings", "_order"
+  const m = {};
+  PL_LISTS.forEach((l) => (P[l] || []).forEach((x) => { if (x && x.id) m[l + "/" + x.id] = plJson(x); }));
+  m._settings = plJson(plSettings(P)); m._order = plJson(P.order || {});
+  return m;
+}
+function plOutbox() { return window.DBX.get(PL_OUTBOX) || { items: {}, settings: null, order: null }; }
+function plSetPrev(p) { plPrev = p; window.DBX.put(PL_PREV, p); }
+// local change -> outbox -> send (400 ms after the last saveStore)
+window.plannerChanged = function () { clearTimeout(plDiffT); plDiffT = setTimeout(plDiff, 400); };
+window.plannerFlush = function () { if (plDiffT) plDiff(); };
+function plDiff() {
+  clearTimeout(plDiffT); plDiffT = null;
+  const P = window.__plannerData(), now = plSnap(P);
+  if (!plPrev) { plSetPrev(now); return; }               // nothing to compare with yet: this is the starting point
+  const ob = plOutbox(), byKey = {};
+  PL_LISTS.forEach((l) => (P[l] || []).forEach((x) => { byKey[l + "/" + x.id] = x; }));
+  let n = 0;
+  Object.keys(now).forEach((k) => {
+    if (now[k] === plPrev[k]) return;
+    n++;
+    if (k === "_settings") ob.settings = plSettings(P);
+    else if (k === "_order") ob.order = JSON.parse(JSON.stringify(P.order || {}));
+    else { const i = k.indexOf("/"); ob.items[k] = { list: k.slice(0, i), id: k.slice(i + 1), item: JSON.parse(JSON.stringify(byKey[k])) }; }
+  });
+  Object.keys(plPrev).forEach((k) => {
+    if (k in now || k[0] === "_") return;
+    n++; const i = k.indexOf("/"); ob.items[k] = { list: k.slice(0, i), id: k.slice(i + 1), item: null };
+  });
+  plSetPrev(now);
+  if (n) window.DBX.put(PL_OUTBOX, ob).then(plSend);
+}
+// send every outbox entry that isn't on its way already; an entry leaves the outbox once the cloud confirms it
+function plSend() {
+  if (!planner) return;
+  const ob = plOutbox();
+  const done = (key, json) => (ok) => {
+    plInflight.delete(key);
+    if (!ok) return;                                   // refused: kept, tried again next time (the badge says why)
+    const cur = plOutbox();
+    if (key === "_settings") { if (plJson(cur.settings) === json) cur.settings = null; }
+    else if (key === "_order") { if (plJson(cur.order) === json) cur.order = null; }
+    else if (cur.items[key] && plJson(cur.items[key].item) === json) delete cur.items[key];
+    window.DBX.put(PL_OUTBOX, cur);
+  };
+  const go = (key, value, send) => {
+    const json = plJson(value);
+    if (plInflight.get(key) === json) return;
+    plInflight.set(key, json);
+    let p;
+    try { p = send(); } catch (e) { noteCloudErr("planner " + key, e); plInflight.delete(key); return; }
+    Promise.resolve(p).then(done(key, json));
+  };
+  Object.keys(ob.items).forEach((k) => {
+    const e = ob.items[k];
+    go(k, e.item, () => e.item ? planner.put(e.list, e.item).saved : (planner.remove(e.list, e.id) || true));
+  });
+  if (ob.settings) go("_settings", ob.settings, () => planner.setSettings(ob.settings));
+  if (ob.order) go("_order", ob.order, () => Promise.all(["templates", "dayFormats", "goals"]
+    .filter((l) => Array.isArray(ob.order[l])).map((l) => planner.setOrder(l, ob.order[l]))).then((r) => r.every(Boolean)));
+}
+// the records + what this device hasn't sent yet = what the Planner shows
+function plFromRecords() {
+  const d = planner.data(), ob = plOutbox(), cur = window.__plannerData();
+  const P = JSON.parse(JSON.stringify({ sessions: d.sessions, events: d.events, templates: d.templates, dayFormats: d.dayFormats,
+    goals: d.goals, kinds: d.kinds, daySettings: d.daySettings, order: d.order }));
+  Object.keys(ob.items).forEach((k) => {
+    const e = ob.items[k];
+    P[e.list] = (P[e.list] || []).filter((x) => x.id !== e.id);
+    if (e.item) P[e.list].push(e.item);
+  });
+  if (ob.settings) P.daySettings = Object.assign({}, ob.settings);
+  if (ob.order) P.order = ob.order;
+  if (P.daySettings.kindsSeeded) P.kindsSeeded = 1;
+  if (cur.people) P.people = cur.people;               // only on this device (the business people list is gone)
+  return P;
+}
+function plApply() {
+  clearTimeout(plApplyT); plApplyT = null;
+  if (!planner) return;
+  if (plDiffT || window.__detabaseBusy({})) { plApplyT = setTimeout(plApply, 1500); return; }   // a local change first; never mid-gesture
+  const P = plFromRecords(), next = plSnap(P), here = plSnap(window.__plannerData());
+  const same = Object.keys(next).length === Object.keys(here).length && Object.keys(next).every((k) => next[k] === here[k]);
+  if (!same) window.__plannerApply(P);
+  plSetPrev(plSnap(window.__plannerData()));
+}
+// the first run of B262 on this device: its own unsent changes go into the outbox
+function plCarryOver(first) {
+  const ob = plOutbox(), d = planner.data();
+  const toEti = (pl) => ({ events: pl.events, sessions: pl.sessions, templates: pl.templates, goals: pl.goals, dayFormats: pl.dayFormats,
+    daySettings: pl.daySettings, kinds: pl.kinds, people: pl.people, kindsSeeded: pl.kindsSeeded });
+  const mine = planMove(toEti(first.planner || {}), first.order || {}).lists;          // personal items only
+  if (!mine) return 0;
+  const base = new Map();
+  PL_LISTS.forEach((l) => ((first.base || {})[l] || []).forEach((x) => base.set(l + "/" + x.id, plJson(x))));
+  const inRecords = new Map();
+  PL_LISTS.forEach((l) => (d[l] || []).forEach((x) => { const c = Object.assign({}, x); delete c.u; inRecords.set(l + "/" + x.id, plJson(c)); }));
+  let n = 0;
+  PL_LISTS.forEach((l) => (mine[l] || []).forEach((x) => {
+    const k = l + "/" + x.id, j = plJson(x);
+    if (inRecords.get(k) === j) return;                // already there as it is here
+    // with a base: only what this device changed since it last synced; without one: only what the records lack
+    const changedHere = first.base ? base.get(k) !== j : !inRecords.has(k);
+    if (!changedHere) return;
+    ob.items[k] = { list: l, id: x.id, item: x }; n++;
+  }));
+  return window.DBX.put(PL_OUTBOX, ob).then(() => n);
+}
+async function plStart() {
+  if (planner) return;
+  planner = createPlanner({ fs: { doc, onSnapshot, writeBatch, deleteField }, db });
+  planner.onError((e, what) => { noteCloudErr("planner " + what, e); setBadge("☁ planner not saved — tap", "bad"); });
+  await planner.ready;
+  const first = window.__plannerFirst();
+  if (first) {
+    const n = await plCarryOver(first);
+    await window.DBX.put("planner_switched", { at: Date.now(), carried: n });
+  }
+  if (plDiffT || !plPrev) plDiff();                    // a change made before the records arrived goes in the outbox first
+  plApply();
+  planner.onChange(() => { clearTimeout(plApplyT); plApplyT = setTimeout(plApply, 50); });
+  plSend();
+}
 onAuthStateChanged(auth, (u) => {
   if (u) onSignedIn(u);
   else { user = null; setBadge("☁ sign in", ""); }
