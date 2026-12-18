@@ -186,6 +186,16 @@ if (window.PANEL) (function () {
   .dk-danger { color: var(--danger); }
   .side-scrim[hidden], .side-panel[hidden], .set-row[hidden] { display: none; }
   .side-scrim { position: fixed; inset: 0; z-index: 45; background: color-mix(in srgb, var(--ink) 18%, transparent); }
+  /* motion (B272, stage 7): the panels and their scrim fade and slide in; closing runs the exit first (closeSidePanel) */
+  .side-scrim { animation: scrimIn .2s ease-out; }
+  .side-panel { animation: sidePanelIn .22s cubic-bezier(.2, .8, .2, 1); }
+  .side-scrim.leaving { animation: scrimOut .16s ease-in forwards; }
+  .side-panel.leaving { animation: sidePanelOut .16s ease-in forwards; }
+  @keyframes scrimIn { from { opacity: 0; } }
+  @keyframes scrimOut { to { opacity: 0; } }
+  @keyframes sidePanelIn { from { opacity: 0; transform: translateX(16px) scale(.98); } }
+  @keyframes sidePanelOut { to { opacity: 0; transform: translateX(16px) scale(.98); } }
+  @media (prefers-reduced-motion: reduce) { .side-scrim, .side-panel, .side-scrim.leaving, .side-panel.leaving { animation: none; } }
   .side-panel { position: fixed; right: 16px; top: 16px; bottom: 94px; z-index: 50; width: 430px; max-width: calc(100vw - 32px); box-sizing: border-box;
     display: flex; flex-direction: column; gap: 14px; padding: 20px 18px; background: var(--bg); border-radius: 24px; box-shadow: 0 24px 60px color-mix(in srgb, var(--ink) 28%, transparent); }
   .side-head { display: flex; align-items: center; gap: 8px; }
@@ -2385,7 +2395,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B271</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B272</span>
     </div>
   </div>
 </div>
@@ -7398,20 +7408,29 @@ function __detabaseMain() {
   // Account and Settings (B268): side panels opened from the bottom bar. Their controls stay the same elements (the
   // cloud code and the sync file find them by id): the open panel holds them, else they wait in #setHold.
   var sidePanelKind = null;
-  function closeSidePanel() {
+  // closing plays the exit first and then puts the controls back (now = no exit: when another panel opens)
+  function closeSidePanel(now) {
     if (!sidePanelKind) return;
     sidePanelKind = null;
-    $("setHold").appendChild($("acctBox")); $("setHold").appendChild($("setPanelBox"));
-    $("sidePanel").hidden = true; $("sideScrim").hidden = true;
-    dockSync();
+    var p = $("sidePanel"), sc = $("sideScrim");
+    function done() {
+      if (sidePanelKind) return;                     // another panel opened meanwhile: it owns the controls now
+      $("setHold").appendChild($("acctBox")); $("setHold").appendChild($("setPanelBox"));
+      p.hidden = true; sc.hidden = true; p.classList.remove("leaving"); sc.classList.remove("leaving");
+      dockSync();
+    }
+    if (now) { done(); return; }
+    p.classList.add("leaving"); sc.classList.add("leaving");
+    setTimeout(done, 170);
   }
   function openSidePanel(kind) {
     if (sidePanelKind === kind) { closeSidePanel(); return; }
-    closeSidePanel();
+    closeSidePanel(true);
     sidePanelKind = kind;
     $("sideTitle").textContent = kind === "account" ? "Account" : "Settings";
     $("sideBody").appendChild(kind === "account" ? $("acctBox") : $("setPanelBox"));
     if (kind === "account") renderFreeUp();
+    $("sidePanel").classList.remove("leaving"); $("sideScrim").classList.remove("leaving");
     $("sidePanel").hidden = false; $("sideScrim").hidden = false;
     dockSync();
   }
@@ -7447,8 +7466,8 @@ function __detabaseMain() {
   });
   $("dockSettings").addEventListener("click", function () { openSidePanel("settings"); });
   $("dockAccount").addEventListener("click", function () { openSidePanel("account"); });
-  $("sideClose").addEventListener("click", closeSidePanel);
-  $("sideScrim").addEventListener("click", closeSidePanel);
+  $("sideClose").addEventListener("click", function () { closeSidePanel(); });
+  $("sideScrim").addEventListener("click", function () { closeSidePanel(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSidePanel(); });
   $("setNaming").addEventListener("click", function () { closeSidePanel(); openNamingCheck(); });
   $("acctFiles").addEventListener("click", function () { closeSidePanel(); selectTop("notebook"); });
