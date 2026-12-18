@@ -1234,6 +1234,7 @@ if (window.PANEL) (function () {
   .cp-part::before { content: attr(data-label); display: block; margin-bottom: 4px; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
   .cd-tags { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
   .cd-tag { padding: 1px 7px; border: 1px solid var(--border); border-radius: 999px; font-size: .68rem; font-weight: 600; font-family: inherit; color: var(--text-secondary); white-space: nowrap; }
+  .ed-pill { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .8rem; font-weight: 600; }
   .cd-top .cd-tags { overflow: hidden; flex-wrap: nowrap; }
   .ps-actions .cd-tagbtn { min-height: 36px; }
   .cd-flat .ue-name { font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
@@ -2384,7 +2385,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B270</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B271</span>
     </div>
   </div>
 </div>
@@ -10091,34 +10092,44 @@ function __detabaseMain() {
   // ---- the card page: the card as one sheet, its type, the methods connected to it ----
   function renderCardPage(host) {
     var ref = { lvl: "c", id: activeSub.id }, pl = libPlace(ref);
+    var editing = cardEditing === ref.id, over = biOverOf(ref.id);
     var acts = subHeadEl(host, { label: "‹ " + tabLabel(pl.p), title: "back to the concept", run: function () { openConceptPage(pl.p, ref.id); } }, cardLabel(ref.id));
     acts.appendChild(cardTagsEl(ref.id, true));
     acts.appendChild(courseCtlEl(ref));
-    var editing = cardEditing === ref.id, over = biOverOf(ref.id);
-    acts.appendChild(actBtn(editing ? "✓ Done" : "✎ Edit", editing ? "stop editing" : "change this card", function () {
-      if (editing) { edFinish(); return; }
+    if (over && over.h !== biPrint(ref.id)) host.insertAdjacentHTML("beforeend", '<p class="muted">The original of this card changed in a newer build. Your version is kept; “Reset to original” shows the new one.</p>');
+    if (editing) {
+      // while editing, the head holds the editing tools (stage 5c): a pill, Undo, Redo and Done
+      acts.insertAdjacentHTML("beforeend", '<span class="ed-pill">Editing</span>');
+      var u = actBtn("↶", "undo", function () { edRestore(ref.id, edHist.undo, edHist.redo); });
+      var r = actBtn("↷", "redo", function () { edRestore(ref.id, edHist.redo, edHist.undo); });
+      u.disabled = !edHist.undo.length; r.disabled = !edHist.redo.length;
+      acts.appendChild(u); acts.appendChild(r);
+      acts.appendChild(actBtn("✓ Done", "stop editing", function () { edFinish(); }, "btn-primary"));
+      host.appendChild(cardEditorEl(ref));
+      return;
+    }
+    // reading: ✓ Practiced, ✎ Edit and the quiet buttons; everything else (Properties, Rename, Summary,
+    // Add to a study sheet, Delete…) is in ⋯ (openMgmtMenu)
+    acts.appendChild(frPracticeEl(ref, renderSubPage));
+    acts.appendChild(actBtn("✎ Edit", "change this card", function () {
       if (isBuiltinRef(ref) && !over) biOverride(ref.id);
       cardEditing = ref.id; edOpen = {}; edGone = {}; edHist = { undo: [], redo: [] };
       renderSubPage();
-    }, editing ? "btn-primary" : ""));
-    if (over) {
-      acts.insertAdjacentHTML("beforeend", '<span class="cd-tag" title="you changed this built-in card">✎ edited</span>');
-      acts.appendChild(actBtn("↺ Reset to original", "delete your changes to this card", function () { biReset(ref.id); }));
-    }
-    var bd = usedBadge(ref); if (bd) acts.appendChild(bd);
-    if (!editing) acts.appendChild(frPracticeEl(ref, renderSubPage));
-    acts.appendChild(actBtn("✎ Properties", "everything about this card", function () { assetWindow(ref); }));
-    acts.appendChild(dotsBtn(ref));
+    }));
     var spec = { mem: "k|" + ref.id, title: cardLabel(ref.id), redraw: renderSubPage, filters: [cardPartFilter()] };
     var off = lsumState(spec).off.part, nOff = Object.keys(off).length;
-    acts.appendChild(actBtn("Filters" + (nOff ? " · " + nOff : ""), "which parts of this card show", function () { lsumFilters(spec); }));
+    acts.appendChild(actBtn("Filters" + (nOff ? " · " + nOff : ""), "which parts of this card show", function () { lsumFilters(spec); }, "btn-quiet"));
+    if (over) {
+      acts.insertAdjacentHTML("beforeend", '<span class="cd-tag" title="you changed this built-in card">✎ edited</span>');
+      acts.appendChild(actBtn("↺ Reset to original", "delete your changes to this card", function () { biReset(ref.id); }, "btn-quiet"));
+    }
+    var bd = usedBadge(ref); if (bd) acts.appendChild(bd);
     if (bldSheet()) acts.appendChild(actBtn("＋ Add to sheet", "add this card, as it shows here, to the sheet you are making", function () {
       var r = { lvl: "c", id: ref.id };
       if (Object.keys(off).length) r.off = off;
       bldAdd([r], "Card: " + cardLabel(ref.id) + bldShowLabel(off));
     }, "btn-primary"));
-    if (over && over.h !== biPrint(ref.id)) host.insertAdjacentHTML("beforeend", '<p class="muted">The original of this card changed in a newer build. Your version is kept; “Reset to original” shows the new one.</p>');
-    if (editing) { host.appendChild(cardEditorEl(ref)); return; }
+    acts.appendChild(dotsBtn(ref));
     var sheet = document.createElement("div");
     sheet.className = "cd-sheet cd-flat";
     if (cardShows(ref.id, off)) sheet.appendChild(cardFlatEl(ref));
@@ -10313,11 +10324,9 @@ function __detabaseMain() {
     var firstLetter = (tabLabel(tref.id) || "").match(/\p{L}/u);
     letter.textContent = firstLetter ? firstLetter[0] : "";
     acts.parentNode.insertBefore(letter, acts.parentNode.querySelector("h2"));
-    acts.appendChild(actBtn("📋 Summary", "every card of this concept on one page", function () { openSub("csummary", tref.id); }));
     if (cards.length) acts.appendChild(selectBtn("t|" + tref.id, "cards to give them a type"));
     acts.appendChild(actBtn("＋ New asset", "a card in this concept, or anything else", function () { newAssetHere("c", { lvl: "t", id: tref.id }); }, "btn-primary"));
     acts.appendChild(frPracticeEl(tref, renderSubPage));
-    acts.appendChild(actBtn("✎ Properties", "everything about this concept", function () { assetWindow(tref); }));
     var bd = usedBadge(tref); if (bd) acts.appendChild(bd);
     acts.appendChild(dotsBtn(tref));
     var grid = cardGridEl(tref.id, cards, { sel: sel, methods: cardMethodsMap(), empty: "No cards yet." });
@@ -12129,6 +12138,10 @@ function __detabaseMain() {
     sel.addEventListener("change", function () { psSetPartCat(pg, part, this.value); });
     head.appendChild(sel);
     head.appendChild(actBtn("✎ Edit content", "change this part's text or picture", function () { partEdit(pg, part); }, "btn-quiet ps-mini"));
+    var at = psParts(pg.id).indexOf(part);
+    head.appendChild(actBtn("▲", "move this part up", function () { psMovePart(pg, at, -1); }, "btn-quiet ps-mini"));
+    head.appendChild(actBtn("▼", "move this part down", function () { psMovePart(pg, at, 1); }, "btn-quiet ps-mini"));
+    head.appendChild(actBtn("🗑", "delete this part", function () { psDeletePart(pg, part); }, "btn-quiet ps-mini"));
     shown.appendChild(head);
     function tapForConcepts(el) {
       el.classList.add("ps-tap");
@@ -18702,12 +18715,6 @@ function __detabaseMain() {
   function cardEditorEl(ref) {
     var id = ref.id, box = document.createElement("div");
     box.className = "cd-sheet cd-flat ed-on";
-    var bar = document.createElement("div");
-    bar.className = "cc-bar";
-    var u = actBtn("↶", "undo", function () { edRestore(id, edHist.undo, edHist.redo); }), r = actBtn("↷", "redo", function () { edRestore(id, edHist.redo, edHist.undo); });
-    u.disabled = !edHist.undo.length; r.disabled = !edHist.redo.length;
-    bar.appendChild(u); bar.appendChild(r);
-    box.appendChild(bar);
     var els = libElements(id);
     CARD_PARTS.forEach(function (p) {
       var sec = cardPartEl(box, p.id);
