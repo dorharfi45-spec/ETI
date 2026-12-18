@@ -163,23 +163,19 @@ if (window.PANEL) (function () {
   }
   .tool-btn:hover { color: var(--accent); border-color: var(--accent); }
 
-  /* global data bar — cloud sync + backup/restore, visible on every folder */
-  #dataBar {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-    margin: 0 0 20px; padding-bottom: 14px;
-    border-bottom: 1px solid var(--border);
-  }
-  #dataBar .databar-spacer { flex: 1 1 0; min-width: 0; }
-  #dataBar #cloudBox, #dataBar #syncFileBox { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  #dataBar #cloudEmail, #dataBar #cloudPass {
+  /* ⚙ Settings (B264): cloud sync, the sync file, Backup / Restore and the build tag in one dialog.
+     The controls live in the hidden #setHold and move into the dialog while it is open (openSettings). */
+  .set-box { display: flex; flex-direction: column; }
+  .set-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: var(--tap); padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .set-row:last-child { border-bottom: 0; }
+  .set-lbl { flex: 0 0 6.5rem; font-size: .8rem; font-weight: 700; color: var(--text-muted); }
+  .set-row .tool-btn { min-height: var(--tap); }
+  #cloudEmail, #cloudPass {
     font-family: inherit; font-size: .82rem; padding: 6px 9px; border-radius: 8px;
     border: 1px solid var(--border-strong); background: var(--bg); color: var(--text-primary);
     min-width: 0; width: 9.5rem;
   }
-  #dataBar #cloudErr { font-size: .74rem; color: #c0392b; }
-  @media (max-width: 620px) {
-    #dataBar .databar-spacer { flex-basis: 100%; height: 0; }
-  }
+  #cloudErr { font-size: .74rem; color: #c0392b; }
 
   .pp-results-drop {
     position: absolute; left: 0; right: 0; top: calc(100% + 5px); z-index: 200;
@@ -316,7 +312,6 @@ if (window.PANEL) (function () {
 
   body.ink-full { overflow: hidden; }
   body.ink-full header.page,
-  body.ink-full #dataBar,
   body.ink-full .sidebar { display: none !important; }
   body.ink-full #problemPane {
     position: fixed; inset: 0; z-index: 800; margin: 0;
@@ -557,7 +552,6 @@ if (window.PANEL) (function () {
     background: var(--surface-1); color: var(--text-secondary); font-size: .9rem; }
   #itemBar button:hover { color: var(--accent); border-color: var(--accent); }
   #itemBar button[data-ib="del"]:hover { color: #dc2626; border-color: #dc2626; }
-  #itemBar .ib-hint { align-self: center; font-size: .7rem; color: var(--text-muted); padding: 0 4px; }
   /* shape recognition: ring that fills while the pencil rests at the end of a stroke */
   .shape-ring { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; z-index: 4900; pointer-events: none; }
   .shape-ring circle { fill: none; stroke: var(--accent); stroke-width: 3; stroke-dasharray: 82; stroke-dashoffset: 82; animation: shapeRing .4s linear forwards; }
@@ -740,7 +734,7 @@ if (window.PANEL) (function () {
   .em-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .em-head h2 { margin: 0; }
   /* five taps on the build tag open the speed log, so it takes a finger without looking like a button */
-  #buildTag { font-size: .65rem; color: var(--text-muted); opacity: .6; margin-left: auto; min-width: var(--tap); min-height: var(--tap); display: inline-flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  #buildTag { font-size: .8rem; color: var(--text-muted); min-width: var(--tap); min-height: var(--tap); display: inline-flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   .spd-scroll { overflow-x: auto; }
   .spd-why { margin: 0; padding-inline-start: 18px; max-height: 180px; overflow-y: auto; font-size: .76rem; color: var(--text-secondary); }
   /* the same item changed on two devices: which to keep */
@@ -832,7 +826,6 @@ if (window.PANEL) (function () {
   #sumPane .cp-head h2 { font-size: 1.45rem; flex: 1 1 260px; min-width: 0; border-top: 0; padding-top: 0; margin: 0; cursor: pointer; }
   #sumPane .cp-head h2:hover { color: var(--accent); }
   #sumPane .ps-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .sum-hint { font-size: .84rem; margin: 6px 0 12px; }
   .sum-list { display: flex; flex-direction: column; gap: 12px; max-width: 980px; }
   .sum-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
   .sum-list .ls-body { max-width: 980px; }
@@ -939,31 +932,16 @@ if (window.PANEL) (function () {
   .ls-subj:first-child > .ls-shead, .ls-body > .ls-shead:first-child { margin-top: 0; }
   .ls-shead:hover { color: var(--accent); }
   .em-libbar { margin: 0 0 12px; }
-  /* freshness (B234–B236): the ✓ Practiced control and the main page's Needs review strip */
+  /* freshness (B234–B236): the ✓ Practiced control and its line (the main page's Needs review strip went in B264) */
   .fr-ctl { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .fr-ctl .fr-rate { min-height: var(--tap); padding: 0 12px; }
   .fr-ctl .fr-rate.on { border-color: var(--accent); color: var(--accent); font-weight: 700; }
   .fr-line { font-size: .78rem; color: var(--text-muted); white-space: nowrap; }
-  .fr-line.fr-fresh, .fr-score.fr-fresh { --fr: var(--tan); }
-  .fr-line.fr-fading, .fr-score.fr-fading { --fr: #b45309; }
-  .fr-line.fr-faded, .fr-score.fr-faded { --fr: var(--danger); }
+  .fr-line.fr-fresh { --fr: var(--tan); }
+  .fr-line.fr-fading { --fr: #b45309; }
+  .fr-line.fr-faded { --fr: var(--danger); }
   .fr-line[class*="fr-f"] { color: var(--fr); font-weight: 600; }
-  @media (prefers-color-scheme: dark) { .fr-line.fr-fading, .fr-score.fr-fading { --fr: #fbbf24; } }
-  .em-fresh:empty { display: none; }
-  .fr-strip { margin: 0 0 14px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-1); }
-  .fr-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-  .fr-head .btn-quiet { min-height: var(--tap); }
-  .fr-empty, .fr-more { margin: 4px 0 0; font-size: .85rem; }
-  .fr-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; }
-  .fr-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--tap); padding: 6px 10px; text-align: start; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--bg); color: var(--text-primary); font: inherit; cursor: pointer; }
-  .fr-row:hover { border-color: var(--border-strong); }
-  .fr-score { flex: none; display: inline-grid; place-items: center; min-width: 34px; height: 34px; border-radius: 999px; border: 2px solid var(--fr); color: var(--fr); font-weight: 700; font-size: .85rem; }
-  .fr-what { display: flex; flex-direction: column; min-width: 0; }
-  .fr-what b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .fr-what small { color: var(--text-muted); font-size: .74rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .fr-sub { margin: 0 0 16px; display: grid; gap: 6px; }
-  .fr-subhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .fr-cards { display: grid; gap: 6px; padding-inline-start: 22px; }
+  @media (prefers-color-scheme: dark) { .fr-line.fr-fading { --fr: #fbbf24; } }
   .sl-head { margin: 22px 0 0; font-size: 1.1rem; }
   .cc-credit { margin-top: 18px; font-size: .74rem; }
   .aw .lw-box { max-width: 620px; }
@@ -1485,7 +1463,6 @@ if (window.PANEL) (function () {
   .bd-etab b, .bd-estrip b { writing-mode: vertical-rl; font-size: .84rem; font-weight: 700; white-space: nowrap; }
   .bd-edge.m-hide[data-press] .bd-etab, .bd-edge.m-full[data-press] .bd-estrip, .bd-edge:focus-visible .bd-etab, .bd-edge:focus-visible .bd-estrip { background: color-mix(in srgb, var(--accent) 28%, var(--surface-1)); }
   @media (prefers-reduced-motion: reduce) { .bd-side.snap { transition: none; } }
-  .bd-tree .ct-hint { display: none; }
   /* the Filters button and window (B220) */
   .bd-qrow { display: flex; gap: 6px; }
   .bd-qrow .bd-q { flex: 1; min-width: 0; }
@@ -1514,7 +1491,6 @@ if (window.PANEL) (function () {
   .ct-ctrl button { width: var(--tap); height: var(--tap); border-radius: var(--r-md); border: 1px solid var(--border);
     background: var(--bg); color: var(--text-secondary); font-size: 1.15rem; box-shadow: var(--shadow); cursor: pointer; }
   .ct-ctrl button:hover { color: var(--accent); border-color: var(--accent); }
-  .ct-hint { position: absolute; left: 12px; bottom: 9px; right: 64px; font-size: .74rem; color: var(--text-muted); pointer-events: none; }
 
   /* ---- a method's page ---- */
   #psPane .cp-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 2px; }
@@ -1683,7 +1659,12 @@ if (window.PANEL) (function () {
   @keyframes flashbg { from { background: color-mix(in srgb, var(--accent) 30%, transparent); } to { background: transparent; } }
   .flash { animation: flashbg 1.1s ease; }
 
-  header.page { margin-bottom: 8px; }
+  header.page { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 12px; margin-bottom: 20px; }
+  header.page h1 { flex: 1 1 auto; min-width: 0; margin: 0; }
+  header.page .subtitle { flex-basis: 100%; margin: 0; }
+  header.page .subtitle:empty { display: none; }
+  #settingsBtn { position: relative; min-height: var(--tap); }
+  #settingsBtn.sync-bad::after { content: ""; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }   /* sync trouble: the cloud badge inside is red */
   h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 6px; letter-spacing: -.02em; }
   .subtitle { color: var(--text-secondary); font-size: .95rem; margin: 0 0 22px; }
 
@@ -1885,6 +1866,7 @@ if (window.PANEL) (function () {
   .folderbar button {
     display: flex; align-items: center; gap: 10px;
     width: 100%;
+    overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto;   /* a long one-word name (Thermodynamics) wraps instead of widening the side list (B264) */
     text-align: start;
     padding: 11px 14px;
     border-radius: 10px;
@@ -2300,12 +2282,15 @@ if (window.PANEL) (function () {
 
 <div class="content">
 <header class="page">
-  <h1 id="pageTitle">Math Base — High-School Reference</h1>
-  <p class="subtitle" id="pageSubtitle">An interactive companion to the <span class="mono">Math/base</span> notes. Pick a subject folder, then a topic.</p>
+  <h1 id="pageTitle">ETI</h1>
+  <button id="settingsBtn" type="button" class="tool-btn" title="cloud sync, backup and restore">⚙ Settings</button>
+  <p class="subtitle" id="pageSubtitle"></p>
 </header>
 
-<div id="dataBar">
-  <span id="cloudBox">
+<div id="setHold" hidden>
+<div id="setBox" class="set-box">
+  <div id="cloudBox" class="set-row">
+    <span class="set-lbl">Cloud</span>
     <button id="cloudBadge" type="button" class="tool-btn" title="cloud sync across your devices — click to sign in">☁ sign in</button>
     <span id="cloudSignin" style="display:none;align-items:center;gap:6px;flex-wrap:wrap;">
       <input id="cloudEmail" type="email" autocomplete="username" placeholder="email">
@@ -2314,9 +2299,9 @@ if (window.PANEL) (function () {
       <button id="cloudSigninClose" type="button" class="tool-btn" title="cancel">✕</button>
       <span id="cloudErr"></span>
     </span>
-  </span>
-  <span class="databar-spacer"></span>
-  <span id="syncFileBox">
+  </div>
+  <div id="syncFileBox" class="set-row">
+    <span class="set-lbl">Sync file</span>
     <button id="plSyncSetup" type="button" class="tool-btn" title="pick one file on this computer to keep a copy of your data in">🔗 Sync file…</button>
     <button id="plSyncSave" type="button" class="tool-btn" title="save your data into the sync file now" hidden>⤓ Save</button>
     <button id="plSyncLoad" type="button" class="tool-btn" title="load data from the sync file (replaces what's on this device)" hidden>⤒ Load</button>
@@ -2324,10 +2309,18 @@ if (window.PANEL) (function () {
       <input type="checkbox" id="plSyncAuto"> auto
     </label>
     <span id="plSyncStatus" style="font-size:.74rem;color:var(--text-muted);"></span>
-  </span>
-  <button id="plExport" type="button" class="tool-btn" title="download all your data as a file">⤓ Backup</button>
-  <button id="plImport" type="button" class="tool-btn" title="load data from a backup file (replaces everything here)">⤒ Restore</button>
-  <input id="plImportFile" type="file" accept="application/json,.json" hidden>
+  </div>
+  <div class="set-row">
+    <span class="set-lbl">Backup</span>
+    <button id="plExport" type="button" class="tool-btn" title="download all your data as a file">⤓ Backup</button>
+    <button id="plImport" type="button" class="tool-btn" title="load data from a backup file (replaces everything here)">⤒ Restore</button>
+    <input id="plImportFile" type="file" accept="application/json,.json" hidden>
+  </div>
+  <div class="set-row">
+    <span class="set-lbl">Build</span>
+    <span id="buildTag" title="build marker — tell Claude what this says">B264</span>
+  </div>
+</div>
 </div>
 
 
@@ -2587,7 +2580,6 @@ if (window.PANEL) (function () {
   <div class="em-head">
     <h2>Methods &amp; concepts</h2>
     <button type="button" id="psNewBtn" class="btn-primary">＋ New asset</button>
-    <span id="buildTag" title="build marker — tell Claude what this says">B263</span>
   </div>
   <div id="etiMain" class="eti-main"></div>
 </div>
@@ -2632,15 +2624,13 @@ if (window.PANEL) (function () {
     </span>
   </div>
   <div id="sumBar" class="ps-actions sum-bar"></div>
-  <p id="sumHint" class="muted sum-hint" hidden></p>
   <div id="sumList" class="sum-list"></div>
 </div>
 
 <div id="emptyPane" hidden>
   <div class="empty-note">
     <span class="big">📂</span>
-    <b id="epName">–</b> — nothing here yet.<br>
-    <span style="font-size:.9rem">Use <b>+ Subject</b> in the sidebar to add one.</span>
+    <b id="epName">–</b> — nothing here yet.
   </div>
 </div>
 
@@ -2700,7 +2690,6 @@ if (window.PANEL) (function () {
 
 </main>
 
-<p class="muted page-foot" style="margin-top:40px;">Generated from the <span class="mono">ETI/Math/base</span> notes — Trig, Basic Algebra, Geometry, Powers &amp; Logs, and Precalc. Fully offline &amp; self-contained.</p>
 
 </div><!-- /content -->
 
@@ -4823,15 +4812,15 @@ function __detabaseMain() {
   };
   var folderMeta = {
     trig: { title: "Trigonometry — High-School Reference",
-      sub: 'From <span class="mono">Trig base.md</span> — trig equations, the unit circle, and identities.' },
+      sub: 'Trig equations, the unit circle, and identities.' },
     algebra: { title: "Basic Algebra — High-School Reference",
-      sub: 'From <span class="mono">Basic Algebra.md</span> — absolute value, inequalities, and the AND/OR rule.' },
+      sub: 'Absolute value, inequalities, and the AND/OR rule.' },
     geo: { title: "Geometry — High-School Reference",
-      sub: 'From <span class="mono">Geometry base.md</span> — lines, triangles, quadrilaterals, circles, Thales, trig geometry.' },
+      sub: 'Lines, triangles, quadrilaterals, circles, Thales, trig geometry.' },
     powlog: { title: "Powers & Logs — High-School Reference",
-      sub: 'From <span class="mono">Powers and Logs base.md</span> — exponent &amp; log rules, equations, inequalities.' },
+      sub: 'Exponent &amp; log rules, equations, inequalities.' },
     precalc: { title: "Precalculus — Derivatives & Integrals",
-      sub: 'From <span class="mono">Precalc.md</span> — domain, derivatives, integrals, trig &amp; exp/log calculus.' },
+      sub: 'Domain, derivatives, integrals, trig &amp; exp/log calculus.' },
     la: { title: "Linear algebra base — vectors",
       sub: "Geometric vectors: addition, scalar multiples, collinear vectors, a basis, vectors in shapes; algebraic vectors: components, magnitude, the dot product and angles." },
     fn: { title: "Functions — for Calculus 1",
@@ -5115,7 +5104,7 @@ function __detabaseMain() {
     srchWarm(1200);
     store.savedAt = Date.now();
     window.DBX.mainLater(function () { return JSON.stringify(mainSnapshot()); }, function () {
-      if (window.__idbErr && window.__lsFull && !saveStore.warned) { saveStore.warned = 1; alert("Saving failed: this device is out of room for Detabase. Make a Backup now (top bar), then free some space."); }
+      if (window.__idbErr && window.__lsFull && !saveStore.warned) { saveStore.warned = 1; alert("Saving failed: this device is out of room for Detabase. Make a Backup now (⚙ Settings), then free some space."); }
     });
     if (activeProblem && canvasCache[activeProblem]) saveCanvas(activeProblem);
     if (typeof syncFileAutoSave === "function") syncFileAutoSave();
@@ -5434,7 +5423,7 @@ function __detabaseMain() {
     if (!keys.length && !subs.length) {
       var em = document.createElement("div");
       em.className = "tree-empty";
-      em.textContent = "Empty — drag a subject or a folder here";
+      em.textContent = "Empty";
       kids.appendChild(em);
     }
     var add = document.createElement("button");
@@ -5567,7 +5556,7 @@ function __detabaseMain() {
     host.insertAdjacentHTML("beforeend", '<h3 class="fp-h">Subjects <span class="side-count">' + keys.length + '</span></h3>');
     var sg = document.createElement("div");
     sg.className = "sums-grid fp-grid";
-    if (!keys.length) sg.innerHTML = '<div class="side-empty sums-empty"><b>No subjects here yet.</b> Tap “＋ Subject”, or drag one onto this folder in the sidebar.</div>';
+    if (!keys.length) sg.innerHTML = '<div class="side-empty sums-empty"><b>No subjects here yet.</b></div>';
     keys.forEach(function (k) {
       var nc = libKids({ lvl: "s", id: k }).length, nm = psPagesOf(k).length;
       var b = actBtn("", "open the subject", function () { openSubjectRef(k); }, "sum-card fp-tile");
@@ -5736,7 +5725,7 @@ function __detabaseMain() {
     }
     if (onMining) {
       $("pageTitle").textContent = "ETI";
-      $("pageSubtitle").innerHTML = 'Look a method up by the concepts it uses — or search for a method, a concept, or what a method involves.';
+      $("pageSubtitle").innerHTML = "";
       history.replaceState(null, "", "#mining");
       renderMiningScreen();
     } else if (onBoard) {
@@ -5811,12 +5800,12 @@ function __detabaseMain() {
     } else if (activeTop === "eti") {
       $("epName").textContent = groupName(activeGroup);
       $("pageTitle").textContent = groupName(activeGroup);
-      $("pageSubtitle").innerHTML = 'An empty group in <b>ETI</b> — add a subject from the sidebar.';
+      $("pageSubtitle").innerHTML = 'An empty group in <b>ETI</b>';
       history.replaceState(null, "", "#" + activeGroup);
     } else {
       $("epName").textContent = topName(activeTop);
       $("pageTitle").textContent = topName(activeTop);
-      $("pageSubtitle").innerHTML = 'An empty folder — add a subject from the sidebar.';
+      $("pageSubtitle").innerHTML = 'An empty folder';
       history.replaceState(null, "", "#" + activeTop);
     }
     pageTo(0, true);
@@ -7340,6 +7329,17 @@ function __detabaseMain() {
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   });
   $("plImport").addEventListener("click", function () { $("plImportFile").click(); });
+  // ⚙ Settings (B264): cloud sync, the sync file, Backup / Restore and the build tag in one dialog. They stay the
+  // same elements (the cloud code and the sync file find them by id): in the dialog while it is open, else in #setHold.
+  function openSettings() {
+    var set = $("setBox"), btn = $("settingsBtn");
+    function back() { $("setHold").appendChild(set); btn.classList.remove("on"); }
+    var box = ovOpen("Settings", { onCancel: back });
+    box.body.appendChild(set);
+    btn.classList.add("on");
+    box.buttons([{ label: "Done", primary: true, right: true, run: function () { box.close(); } }]);
+  }
+  $("settingsBtn").addEventListener("click", openSettings);
   $("plImportFile").addEventListener("change", function () {
     var f = this.files && this.files[0]; if (!f) return;
     var reader = new FileReader();
@@ -7850,7 +7850,7 @@ function __detabaseMain() {
       .sort(function (a, b) { return (b.added || 0) - (a.added || 0); });
     grid.innerHTML = "";
     if (!store.pdfs.length) {
-      grid.innerHTML = '<p class="muted">No PDFs yet — write in Notability, share the page as a PDF, then tap “＋ Import PDF”.</p>';
+      grid.innerHTML = '<p class="muted">No PDFs yet.</p>';
       return;
     }
     if (!list.length) { grid.innerHTML = '<p class="muted">Nothing matches “' + escapeHtml(q) + '”.</p>'; return; }
@@ -8596,7 +8596,7 @@ function __detabaseMain() {
     var box = ovOpen(title || "Pick a document", { onCancel: onCancel });
     var list = (store.pdfs || []).slice().sort(function (a, b) { return (b.added || 0) - (a.added || 0); });
     if (!list.length) {
-      box.body.innerHTML = '<p class="muted">Nothing to cut from yet — bring a PDF or a picture in from the Notebook first.</p>';
+      box.body.innerHTML = '<p class="muted">No PDFs or pictures yet.</p>';
       box.buttons([{ label: "Close", run: function () { box.close(); } }]);
       return box;
     }
@@ -9957,7 +9957,7 @@ function __detabaseMain() {
     bar.appendChild(clearB);
     sel.paint = function () {
       var n = Object.keys(sel.ids).length;
-      bar.querySelector(".cd-selcount").textContent = n ? n + " selected" : "Tap tiles to select them";
+      bar.querySelector(".cd-selcount").textContent = n ? n + " selected" : "Nothing selected";
       btns.concat([clearB]).forEach(function (b) { b.disabled = !n; });
       (sel.allPaints || []).forEach(function (f) { f(); });
     };
@@ -10186,7 +10186,7 @@ function __detabaseMain() {
     acts.appendChild(actBtn("✎ Properties", "everything about this concept", function () { assetWindow(tref); }));
     var bd = usedBadge(tref); if (bd) acts.appendChild(bd);
     acts.appendChild(dotsBtn(tref));
-    var grid = cardGridEl(tref.id, cards, { sel: sel, methods: cardMethodsMap(), empty: "No cards yet — tap “＋ Card” to crop one out of your notes, or type one in." });
+    var grid = cardGridEl(tref.id, cards, { sel: sel, methods: cardMethodsMap(), empty: "No cards yet." });
     grid.classList.add("cc-page-grid");
     if (sel) {
       var bar = selBarEl(cardSelActions());
@@ -10945,7 +10945,7 @@ function __detabaseMain() {
       return refs;
     }, function () { return subjectName(key) + " › Merged" + bldShowLabel(pOff); }));
     host.appendChild(mbar);
-    if (!tabs.length) body.innerHTML = '<p class="muted sp-empty">No concepts yet — tap “＋ Card” to crop the first card out of a document.</p>';
+    if (!tabs.length) body.innerHTML = '<p class="muted sp-empty">No concepts yet.</p>';
     tabs.forEach(function (t) {
       if (spTabState(st, t.id) === "off") return;
       var cards = libKids(t).filter(function (c) { return spCardOn(st, c) && courseIs(c); });
@@ -11015,7 +11015,7 @@ function __detabaseMain() {
     if (sel) host.appendChild(selBarEl(cardSelActions()));
     var list = document.createElement("div");
     list.className = "cc-list";
-    if (!tabs.length) list.innerHTML = '<div class="side-empty"><b>No concepts yet.</b> Tap “＋ Concept”, or “＋ Card” to crop the first card out of your notes.</div>';
+    if (!tabs.length) list.innerHTML = '<div class="side-empty"><b>No concepts yet.</b></div>';
     tabs.forEach(function (t) {
       var cards = libKids(t).filter(function (c) { return spCardOn(st, c) && courseIs(c); });
       if (filtering && !cards.length) return;           // filtering: only the concepts that still have cards
@@ -11045,7 +11045,7 @@ function __detabaseMain() {
       head.appendChild(dotsBtn(t));
       list.appendChild(sec);
     });
-    if (tabs.length && !list.children.length) list.innerHTML = '<div class="side-empty"><b>Nothing here with these filters.</b> Tap ✕ on a chip above, or “Show all”.</div>';
+    if (tabs.length && !list.children.length) list.innerHTML = '<div class="side-empty"><b>Nothing here with these filters.</b></div>';
     dndList(list, { type: "tab", item: ".cc-sec", handle: ".cc-name", id: function (x) { return x.getAttribute("data-tab"); },
       onDrop: function (drag, index) { tabTo(drag, key, index); } });
     host.appendChild(list);
@@ -11083,11 +11083,11 @@ function __detabaseMain() {
       { label: "🎓 Set course…", run: function (ids, b) { courseMenu(b, ids.map(function (id) { return { lvl: "p", id: id }; })); } }
     ]));
     if (!all.length && !mfOf(key).length) {
-      host.insertAdjacentHTML("beforeend", '<div class="side-empty cc-list"><b>No methods yet.</b> Tap “＋ Method” to crop one out of a document, cut it into parts and attach the concepts it uses.</div>');
+      host.insertAdjacentHTML("beforeend", '<div class="side-empty cc-list"><b>No methods yet.</b></div>');
     } else {
       var need = st.need ? needs[st.need].test : null, cw = courseSw() !== "all";
       var keep = need || cw ? function (pg) { return (!need || need(pg)) && courseIs({ lvl: "p", id: pg.id }); } : null;
-      if (keep && !all.some(keep)) host.insertAdjacentHTML("beforeend", '<div class="side-empty cc-list"><b>' + (st.need === "kind" ? "Every method here has a kind." : "Every method here has a description.") + '</b> Tap “' + needs[st.need].label + '” again to see them all.</div>');
+      if (keep && !all.some(keep)) host.insertAdjacentHTML("beforeend", '<div class="side-empty cc-list"><b>' + (st.need === "kind" ? "Every method here has a kind." : "Every method here has a description.") + '</b></div>');
       else host.appendChild(methodsByFolderEl(key, { keep: keep, sel: sel }));
     }
     if (sel) sel.paint();
@@ -11258,7 +11258,7 @@ function __detabaseMain() {
   // the concept picker: the Mining component in material-only mode, with this page's own subject first
   function openAssetPicker(opts) {
     var box = ovOpen(opts.title || "Attach a concept", { wide: true });
-    box.body.innerHTML = '<p class="lw-hint">' + escapeHtml(opts.hint || "Tick the concepts this uses. Anything in the library can be attached, whichever subject it is in.") + '</p>';
+    box.body.innerHTML = opts.hint ? '<p class="lw-hint">' + escapeHtml(opts.hint) + '</p>' : "";
     var host = document.createElement("div");
     host.className = "ap-host";
     box.body.appendChild(host);
@@ -11361,7 +11361,7 @@ function __detabaseMain() {
   function psAddPart(pg) {
     var body = psBody(pg.id);
     var box = ovOpen("Add a part · " + pg.name);
-    box.body.innerHTML = '<p class="lw-hint">A part is a picture, text, or both. New ones go at the end — drag ⠿ to move them.</p><div class="lw-opts"></div>';
+    box.body.innerHTML = '<div class="lw-opts"></div>';
     var list = box.body.querySelector(".lw-opts");
     function add(part, what) { body.parts.push(part); psSaveBody(pg); psRender(); libToast("Added " + what); }
     if (body.source) list.appendChild(actBtn("✂ Cut it from the source picture  ›", "", function () { box.close(true); psCutParts(pg); }, "lw-opt"));
@@ -11932,7 +11932,7 @@ function __detabaseMain() {
     b.type = "button"; b.className = "ps-uses";
     b.innerHTML = '<span class="ps-clabel">' + escapeHtml(label) + '</span>' +
       (list.length ? '<span class="ps-uses-names">' + escapeHtml(list.map(refLabel).join(", ")) + '</span>'
-                   : '<span class="muted">nothing yet — tap to attach</span>');
+                   : '<span class="muted">nothing yet</span>');
     b.addEventListener("click", function () { openConceptsPopup(ref); });
     return b;
   }
@@ -11982,7 +11982,7 @@ function __detabaseMain() {
     subj.appendChild(actBtn("＋", "connect another subject — it shows the method in the tree only", function () { methodPickAlso(pg); }, "btn-quiet ps-mini"));
     head.appendChild(subj);
     var desc = actBtn("", "tap to write the description", function () { psEditDescription(pg); }, "ps-desc" + (pg.description ? "" : " empty"));
-    desc.textContent = pg.description || "No description yet — tap to write what this method is for.";
+    desc.textContent = pg.description || "No description yet";
     head.appendChild(desc);
     head.appendChild(psUsesLine({ lvl: "p", id: pg.id }, "this method uses"));
     var vine = vineOf(pg.id);
@@ -12027,7 +12027,7 @@ function __detabaseMain() {
     });
     psPartsDnd(docEl, pg);
     if (!body.parts.length && !legacy) {
-      docEl.insertAdjacentHTML("beforeend", '<p class="muted ps-hint">No parts yet — tap “＋ Part”.</p>');
+      docEl.insertAdjacentHTML("beforeend", '<p class="muted ps-hint">No parts yet.</p>');
     }
     // Hand-written content is shown whether or not the page has crops: a page from before the crop
     // tool keeps everything it had, and giving it parts must never hide what was already on it.
@@ -12038,7 +12038,7 @@ function __detabaseMain() {
     }
     if (legacy) {
       docEl.insertAdjacentHTML("beforeend", doc
-        ? '<p class="muted ps-hint">Tap “＋ Part” to give this method parts — a picture from a document, or text.</p>'
+        ? '<p class="muted ps-hint">No parts yet.</p>'
         : '<div class="doc-empty">Syncing this method…</div>');
     }
     var cs = $("psCards");
@@ -12376,7 +12376,7 @@ function __detabaseMain() {
         pickSubject("Which subject?", "Which subject is this method for?", function (k) { draft.subject = k; draw(); });
       });
       b.querySelector(".md-kind").appendChild(kindSwitchEl(draft.kind, function (k) { draft.kind = k; draw(); }));
-      if (!draft.kind) b.querySelector(".md-kind").insertAdjacentHTML("beforeend", '<span class="ps-needs">Pick one — or decide later</span>');
+      if (!draft.kind) b.querySelector(".md-kind").insertAdjacentHTML("beforeend", '<span class="ps-needs">Needs a kind</span>');
       var descIn = b.querySelector(".md-desc");
       descIn.value = draft.description;
       descIn.addEventListener("input", function () { draft.description = descIn.value; });
@@ -12634,7 +12634,7 @@ function __detabaseMain() {
     if (!p.bench.length && !ink.length) {
       var em = document.createElement("div");
       em.className = "canvas-empty";
-      em.innerHTML = "Blank page.<br>Write with the pencil · pinch to zoom · <b>press &amp; hold</b> for a shape or graph · two-finger double tap = undo, three-finger = redo.";
+      em.textContent = "Blank page";
       canvas.appendChild(em);
     }
     var maxX = canvas.clientWidth || 900, maxY = canvas.clientHeight || 600;
@@ -13709,7 +13709,7 @@ function __detabaseMain() {
         '<div class="sp-lbl">Type</div><div class="sp-row">' +
         Object.keys(items).map(function (t) { return '<button data-type="' + t + '"' + (t === clip.type ? ' class="on"' : '') + '>' + escapeHtml(items[t].label) + '</button>'; }).join("") + '</div>' +
         (it.slider && !clip.poly ? '<div class="sp-lbl">' + escapeHtml(it.slider.label) + '</div><input type="range" min="' + it.slider.min + '" max="' + it.slider.max + '" value="' + (clip.slider != null ? clip.slider : it.slider.val) + '">' : '') +
-        '<div class="sp-row">' + (clip.poly ? '<button data-restore>↺ reset shape</button>' : '<span class="sp-lbl" style="font-weight:400;text-transform:none;">tip: drag the corners</span>') + '<button data-close style="margin-left:auto;">done</button></div>';
+        '<div class="sp-row">' + (clip.poly ? '<button data-restore>↺ reset shape</button>' : '') + '<button data-close style="margin-left:auto;">done</button></div>';
       box.querySelectorAll("[data-fam]").forEach(function (b) { b.addEventListener("click", function () {
         clip.fam = b.getAttribute("data-fam"); clip.type = Object.keys(shapeItemsFor(clip.fam))[0]; clip.slider = null; clip.poly = null;
         saveStore(); build(); refresh();
@@ -14172,11 +14172,9 @@ function __detabaseMain() {
       if (clip.kind === "asset" && clip.ref) btns.push({ id: "open", label: "↗", title: "open it in ETI", run: function () { var r = clip.ref; if (r.lvl === "p") selectPsPage(r.id); else openRef(r); } });
       else if (clip.cardId) btns.push({ id: "open", label: "↗", title: "open the source in ETI", run: function () { openRef({ lvl: "c", id: String(clip.cardId) }); } });
       btns.push({ id: "del", label: "🗑", title: "delete", run: function () { selItemId = null; useItemId = null; hideItemBar(); clipRemove(clip.id); } });
-      if (um) btns.push({ hint: "hold to use" });
     }
     bar.innerHTML = "";
     btns.forEach(function (b) {
-      if (b.hint) { var s = document.createElement("span"); s.className = "ib-hint"; s.textContent = b.hint; bar.appendChild(s); return; }
       var x = document.createElement("button");
       x.type = "button"; x.dataset.ib = b.id; x.textContent = b.label; if (b.title) x.title = b.title;
       x.addEventListener("click", function (e) { e.stopPropagation(); b.run(el, clip, p, x); });
@@ -16229,8 +16227,7 @@ function __detabaseMain() {
       '<g class="ct-dots">' + Object.keys(dots).map(function (c) { return dots[c].length ? '<path class="' + c + '" d="' + dots[c].join("") + '"/>' : ""; }).join("") + '</g>' +
       '<g class="ct-leaves">' + leaves.join("") + '</g><g class="ct-methods">' + squares.join("") + '</g><g class="ct-lbls"></g><g class="ct-nums"></g></g></svg>' +
       '<div class="ct-ctrl"><button type="button" data-z="in" title="zoom in">＋</button><button type="button" data-z="out" title="zoom out">−</button>' +
-      '<button type="button" data-z="all" title="the whole tree">⤢</button></div>' +
-      '<div class="ct-hint">' + (T.opts.hint || "Tap: select · tap it again or double-tap: mark · hold: Mark connected") + '</div></div><div class="ct-legend"></div>';
+      '<button type="button" data-z="all" title="the whole tree">⤢</button></div></div><div class="ct-legend"></div>';
     var svg = box.querySelector("svg"), byKey = {};
     function keep(el, key) { el.__base = el.getAttribute("class"); (byKey[key] = byKey[key] || []).push(el); }
     Array.prototype.forEach.call(svg.querySelectorAll("circle[data-k]"), function (el) { keep(el, el.getAttribute("data-k")); });
@@ -16319,8 +16316,6 @@ function __detabaseMain() {
     if (!host.querySelector(".em-tree")) etiMainMake(host);
     var input = host.querySelector(".em-search");
     if (document.activeElement !== input) input.value = mainQ;
-    var fr = host.querySelector(".em-fresh");
-    try { fr.replaceChildren(frStripEl()); } catch (e) { if (window.console) console.error("frStripEl:", e); }
     mainResults(host.querySelector(".em-results"));
     mainTreeHits();
     ctUpdate(mainTree, host.querySelector(".em-tree"));
@@ -16328,7 +16323,7 @@ function __detabaseMain() {
   }
   function etiMainMake(host) {
     host.innerHTML =
-      '<div class="cc-bar em-libbar"></div><div class="em-fresh"></div>' +
+      '<div class="cc-bar em-libbar"></div>' +
       '<div class="em-searchrow"><input type="search" class="em-search" placeholder="Search by name — subjects, concepts, cards, methods, study sheets, strategies" autocomplete="off">' +
       '<button type="button" class="em-clear" title="clear">✕</button></div>' +
       '<div class="em-res"><div class="em-results"></div></div><div class="em-tree"></div>';
@@ -16572,7 +16567,7 @@ function __detabaseMain() {
     if (!closed) {
       var grid = document.createElement("div");
       grid.className = "cd-grid";
-      if (!pages.length) grid.innerHTML = '<p class="muted sp-empty">' + (f ? "Empty — drag methods in here." : "Drag a method here to take it out of its folder.") + '</p>';
+      if (!pages.length) grid.innerHTML = '<p class="muted sp-empty">' + (f ? "Empty" : "No methods outside folders") + '</p>';
       pages.forEach(function (pg) { grid.appendChild(methodTileEl(pg, { sel: sel })); });
       var ours = function (drag) { var pg = psPageById(drag.id); return !!pg && pg.subject === key; };
       var into = function (drag, index) {
@@ -16715,7 +16710,7 @@ function __detabaseMain() {
   // ---- a top-level folder's "Study sheets and strategies" ----
   function studySheetsSection(gid) {
     var sec = sheetsSectionEl("Study sheets and strategies", summariesOf(gid)), st = stratsOf(gid);
-    if (!sec.querySelector(".sum-card") && !st.length) sec.querySelector(".sums-grid").innerHTML = '<div class="side-empty sums-empty"><b>Nothing filed here yet.</b> Tap “＋ New study sheet” and file it under this folder.</div>';
+    if (!sec.querySelector(".sum-card") && !st.length) sec.querySelector(".sums-grid").innerHTML = '<div class="side-empty sums-empty"><b>Nothing filed here yet.</b></div>';
     if (st.length) sec.appendChild(stratsSectionEl(st, "Strategies"));
     return sec;
   }  // a titled grid of sheet tiles, newest first
@@ -16766,7 +16761,7 @@ function __detabaseMain() {
       any = true;
       host.appendChild(sheetsSectionEl(g ? groupName(g) : "No group", mine));
     });
-    if (!any) host.insertAdjacentHTML("beforeend", '<div class="side-empty sums-empty"><b>No study sheets yet.</b> Tap “＋ New study sheet”, or “💾 Save to study sheet” on any summary.</div>');
+    if (!any) host.insertAdjacentHTML("beforeend", '<div class="side-empty sums-empty"><b>No study sheets yet.</b></div>');
     host.insertAdjacentHTML("beforeend", '<h3 class="sl-head">Strategies</h3>');
     var noneS = true;
     topGroups().concat([null]).forEach(function (g) {
@@ -16775,7 +16770,7 @@ function __detabaseMain() {
       noneS = false;
       host.appendChild(stratsSectionEl(mine, g ? groupName(g) : "No group"));
     });
-    if (noneS) host.insertAdjacentHTML("beforeend", '<div class="side-empty sums-empty"><b>No strategies yet.</b> On the Clipboard, join things with lines, press a line, and save the branch.</div>');
+    if (noneS) host.insertAdjacentHTML("beforeend", '<div class="side-empty sums-empty"><b>No strategies yet.</b></div>');
   }
 
   // ---- the builder: making or changing a sheet while browsing the library ----
@@ -16907,7 +16902,7 @@ function __detabaseMain() {
     if (activeSubject == null && miningScreen) p.appendChild(actBtn("📋 Whole library", "every subject on one page, with filters", function () { openScopeSummary("lib"); }));
     var list = document.createElement("div");
     list.className = "bld-list";
-    if (!sm.bld.adds.length) list.innerHTML = '<p class="muted">Open any subject, folder or summary, set its filters, and tap “＋ Add to sheet”.</p>';
+    if (!sm.bld.adds.length) list.innerHTML = '<p class="muted">Nothing added yet.</p>';
     sm.bld.adds.forEach(function (a) {
       var row = document.createElement("div");
       row.className = "bld-add";
@@ -17067,7 +17062,7 @@ function __detabaseMain() {
   function sheetSumSpec(sm) {
     return {
       mem: "sh|" + sm.id, where: sm.name, title: sm.name, redraw: renderSumPane,
-      empty: "This study sheet is empty. Tap “✎ Add / remove” to add to it.",
+      empty: "This study sheet is empty.",
       filters: kindFilters(sheetSubjectKeys(sm)),
       groups: function (off, w) {
         var out = [], g = null, lastSubj = null, lastPg = null;
@@ -17257,14 +17252,12 @@ function __detabaseMain() {
     $("sumGroup").textContent = "📁 " + (sheetGroupOf(sm) ? groupName(sheetGroupOf(sm)) : "No group");
     $("sumTitle").textContent = sm.name;
     $("pageSubtitle").innerHTML = sheetSubtitle(sm);
-    var list = $("sumList"), bar = $("sumBar"), hint = $("sumHint"), edit = sheetMode === "edit";
+    var list = $("sumList"), bar = $("sumBar"), edit = sheetMode === "edit";
     parkSumPane();
     bar.innerHTML = "";
     list.classList.toggle("sh-editing", edit);
     bar.appendChild(actBtn(edit ? "✓ Done" : "✂ Edit", edit ? "stop editing" : "rearrange anything by dragging, take things off the sheet, or hide single elements of a card on this sheet only",
       function () { sheetMode = edit ? null : "edit"; renderSumPane(); }, edit ? "btn-primary" : ""));
-    hint.textContent = edit ? "Drag ⠿ to move a card, a part, a subject (by its title) or an element inside its card. ✕ next to a title takes it off this sheet; the switches under a title turn its parts on and off; ✕ on an element hides it here only — the card in the library keeps it." : "";
-    hint.hidden = !edit;
     lsumRender(list, sheetSumSpec(sm), bar);
     if (edit) sheetEditDnd(sm, list);
     fillAllIn(list);
@@ -17606,7 +17599,6 @@ function __detabaseMain() {
       ks.appendChild(row);
       if (choices) { var why = Object.keys(choices).filter(function (k) { return choices[k].why && k !== "sm" && k !== "sg"; }).map(function (k) { return byId(AW_KINDS, k).name + ": " + choices[k].why; }); if (why.length) ks.insertAdjacentHTML("beforeend", '<p class="muted aw-why">' + escapeHtml(why.join(" · ")) + '</p>'); }
       if (create && d.kind === "sg") {
-        ks.insertAdjacentHTML("beforeend", '<p class="lw-hint">A strategy is saved from the Clipboard: lay things out, join them with lines, press a line and “Save branch as strategy”.</p>');
         ks.appendChild(actBtn("🧷 Open the Clipboard", "", function () { box.close(true); openBoard(); }, "btn-primary"));
         return;
       }
@@ -17752,7 +17744,7 @@ function __detabaseMain() {
   //   score after t days = 100 / (1 + t / (9·S)) — 100 just after, 90 after S days, 50 after 9·S days
   //   first practice: S = FR.s0[r]; later: Hard → S·FR.hard, OK / Easy → S·(1 + FR.grow·g·(1 − R))
   // ============================================================
-  var FR = { s0: { 1: 1, 2: 3, 3: 6 }, g: { 2: 1, 3: 1.4 }, grow: 9, hard: 0.5, minS: 1, maxS: 365, fresh: 85, fade: 60, strip: 6 };
+  var FR = { s0: { 1: 1, 2: 3, 3: 6 }, g: { 2: 1, 3: 1.4 }, grow: 9, hard: 0.5, minS: 1, maxS: 365, fresh: 85, fade: 60 };
   var FR_RATE = { 1: "Hard", 2: "OK", 3: "Easy" };
   var frDev = (function () {
     var k = "detabase.device", v = null;
@@ -17888,111 +17880,6 @@ function __detabaseMain() {
     }
     box.appendChild(line);
     return box;
-  }
-  // ---- what needs review (B236): the main page's strip and the full list ----
-  // Every subject → concepts → cards on the course switch. A concept where at least half of its practiced
-  // cards (two or more) faded is one row instead of its cards; a subject where at least half of its practiced
-  // concepts (two or more) faded likewise. → { rows: [{ ref, score, note }] lowest first, subjects: [...] }
-  function frReview(now) {
-    now = now || Date.now();
-    return libFast(function () {
-      var rows = [], subjects = [];
-      allSubjectKeys().forEach(function (sk) {
-        var sref = { lvl: "s", id: sk };
-        if (isHiddenRef(sref) || !courseIs(sref)) return;
-        var cons = [], all = [];
-        libKids(sref).forEach(function (t) {
-          if (!courseIs(t)) return;
-          var ids = libKids(t).filter(function (c) { return courseIs(c); }).map(function (c) { return c.id; });
-          var g = frGroup(ids, now), cardRows = [];
-          ids.forEach(function (id) {
-            var f = frCard(id, now);
-            if (f && f.score < FR.fresh) cardRows.push({ ref: { lvl: "c", id: id }, score: f.score, note: frAgoText(f.last) });
-          });
-          all = all.concat(ids);
-          cons.push({ ref: t, g: g, cardRows: cardRows, whole: g.practiced >= 2 && g.faded * 2 >= g.practiced });
-        });
-        var sg = frGroup(all, now), done = cons.filter(function (c) { return c.g.practiced; });
-        var fadedCons = done.filter(function (c) { return c.g.score < FR.fade; });
-        subjects.push({ key: sk, g: sg, cons: cons });
-        if (done.length >= 2 && fadedCons.length * 2 >= done.length) {
-          rows.push({ ref: sref, score: sg.score, note: fadedCons.length + " of " + done.length + " practiced concepts need review" });
-          return;
-        }
-        cons.forEach(function (c) {
-          if (c.whole) rows.push({ ref: c.ref, score: c.g.score, note: c.g.faded + " of " + c.g.practiced + " practiced cards need review" });
-          else rows = rows.concat(c.cardRows);
-        });
-      });
-      rows.sort(function (a, b) { return a.score - b.score; });
-      return { rows: rows, subjects: subjects };
-    });
-  }
-  function frScoreEl(score) {
-    var s = document.createElement("span");
-    s.className = "fr-score fr-" + frBand(score);
-    s.textContent = Math.round(score);
-    return s;
-  }
-  // one row: score, name, where it is, why; a tap opens it
-  function frRowEl(row) {
-    var b = actBtn("", "open it", function () { var o = b.closest(".lw-overlay"); if (o) o.remove(); openRef(row.ref); }, "fr-row");   // from the full list: it closes
-    b.appendChild(frScoreEl(row.score));
-    var t = document.createElement("span"); t.className = "fr-what";
-    t.innerHTML = '<b></b><small></small>';
-    t.firstChild.textContent = refName(row.ref);
-    var where = assetCrumbs(row.ref).join(" › ");
-    t.lastChild.textContent = (row.ref.lvl === "s" ? "Subject" : row.ref.lvl === "t" ? "Concept" : "Card") + (where ? " · " + where : "") + " · " + row.note;
-    b.appendChild(t);
-    return b;
-  }
-  function frStripEl() {
-    var box = document.createElement("section");
-    box.className = "fr-strip";
-    var rv = frReview(), due = rv.rows.filter(function (r) { return r.score < FR.fresh; });
-    var any = rv.subjects.some(function (s) { return s.g.practiced; });
-    var head = document.createElement("div"); head.className = "fr-head";
-    head.innerHTML = '<b>Needs review</b>';
-    if (any) head.appendChild(actBtn("Show all", "every subject, concept and card you practiced, by freshness", openFreshness, "btn-quiet"));
-    box.appendChild(head);
-    if (!any) { box.insertAdjacentHTML("beforeend", '<p class="muted fr-empty">Nothing practiced yet. Tap “✓ Practiced” on a card, a concept or a method after you study it; what fades shows up here.</p>'); return box; }
-    if (!due.length) { box.insertAdjacentHTML("beforeend", '<p class="muted fr-empty">Everything you practiced is fresh. ✓</p>'); return box; }
-    var list = document.createElement("div"); list.className = "fr-list";
-    due.slice(0, FR.strip).forEach(function (r) { list.appendChild(frRowEl(r)); });
-    box.appendChild(list);
-    if (due.length > FR.strip) box.insertAdjacentHTML("beforeend", '<p class="muted fr-more">' + (due.length - FR.strip) + ' more fading</p>');
-    return box;
-  }
-  // the full list: each subject with its score, then its concepts and practiced cards, lowest first
-  function openFreshness() {
-    var box = ovOpen("Freshness", { wide: true });
-    var rv = frReview();
-    box.body.innerHTML = '<p class="lw-hint">100 = just practiced. A score falls a little each day and slower each time you practice. Below ' + FR.fresh + ' it is fading, below ' + FR.fade + ' it needs review.</p>';
-    var subs = rv.subjects.filter(function (s) { return s.g.practiced; }).sort(function (a, b) { return a.g.score - b.g.score; });
-    subs.forEach(function (s) {
-      var sec = document.createElement("section"); sec.className = "fr-sub";
-      var h = document.createElement("div"); h.className = "fr-subhead";
-      h.appendChild(frScoreEl(s.g.score));
-      var n = document.createElement("b"); n.textContent = subjectName(s.key); h.appendChild(n);
-      var c = document.createElement("small"); c.className = "muted";
-      c.textContent = s.g.practiced + " practiced" + (s.g.faded ? " · " + s.g.faded + " need review" : "") + (s.g.none ? " · " + s.g.none + " not started" : "");
-      h.appendChild(c);
-      sec.appendChild(h);
-      s.cons.filter(function (x) { return x.g.practiced; }).sort(function (a, b) { return a.g.score - b.g.score; }).forEach(function (x) {
-        sec.appendChild(frRowEl({ ref: x.ref, score: x.g.score, note: x.g.practiced + " of " + x.g.total + " cards practiced" + (x.g.faded ? " · " + x.g.faded + " need review" : "") }));
-        var cards = libKids(x.ref).map(function (r) { var f = frCard(r.id); return f && courseIs(r) ? { ref: r, score: f.score, note: f.score >= FR.fresh ? "fades " + frDaysText(f.days) : frAgoText(f.last) } : null; })
-          .filter(Boolean).sort(function (a, b) { return a.score - b.score; });
-        if (cards.length > 1 || (cards.length && x.g.total > 1)) {
-          var sub = document.createElement("div"); sub.className = "fr-cards";
-          cards.forEach(function (r) { sub.appendChild(frRowEl(r)); });
-          sec.appendChild(sub);
-        }
-      });
-      box.body.appendChild(sec);
-    });
-    var untouched = rv.subjects.filter(function (s) { return !s.g.practiced && s.g.total; }).length;
-    if (untouched) box.body.insertAdjacentHTML("beforeend", '<p class="muted">' + untouched + ' subjects not started.</p>');
-    box.buttons([{ label: "Done", primary: true, right: true, run: function () { box.close(true); } }]);
   }
 
   // ============================================================
@@ -18154,7 +18041,7 @@ function __detabaseMain() {
     store.oneTime = store.oneTime || {}; store.oneTime.courseLabels = Date.now(); saveStore();
     var box = ovOpen("Label your subjects", { wide: true });
     function draw() {
-      box.body.innerHTML = '<p class="lw-hint">Pick each subject’s course. Its concepts, cards and methods follow it, unless you set one of them differently. A subject with none is Extra.</p>';
+      box.body.innerHTML = "";
       topGroups().forEach(function (g) {
         var keys = groupSubjectKeysDeep(g); if (!keys.length) return;
         var head = document.createElement("div");
@@ -19405,7 +19292,7 @@ function __detabaseMain() {
     if (!bd) bd = { undo: [], redo: [], view: { x: 40, y: 20, k: 1 }, sel: {}, color: BD_COLORS[0], cache: {}, iv: {}, nat: {}, focus: null, open: {}, multi: false, linking: null, q: "", side: window.innerWidth > 700, full: false, w: bdWidthLoad() };
     if (!bd.ctx && !bd.worked) { bd.worked = true; workBoard(); }
     if (bd.ctx && bd.ctx.world.isConnected) { bdSide(); bdRedraw(); return; }
-    host.innerHTML = '<div class="bd-bar"></div><div class="bd-sel" hidden></div><div class="bd-main"><div class="bd-side"></div><div class="bd-edge" tabindex="0"></div><div class="bd-stage"><div class="bd-world"></div><p class="bd-hint muted">Drag anything from the left onto the board, or tap it.</p></div></div>';
+    host.innerHTML = '<div class="bd-bar"></div><div class="bd-sel" hidden></div><div class="bd-main"><div class="bd-side"></div><div class="bd-edge" tabindex="0"></div><div class="bd-stage"><div class="bd-world"></div><p class="bd-hint muted">The board is empty</p></div></div>';
     var ctx = bd.ctx = {
       stage: host.querySelector(".bd-stage"), world: host.querySelector(".bd-world"), ps: bdData, ro: false, view: bd.view, cache: bd.cache, sel: bd.sel, iv: bd.iv, nat: bd.nat, focus: bd.focus,
       linking: null,
@@ -20467,7 +20354,7 @@ function __detabaseMain() {
   function renderHiddenBtn() {
     var b = $("etiHiddenBtn"); if (!b) return;
     var n = Object.keys((store.etiEdits || {}).hidden || {}).length;
-    b.hidden = !n; b.textContent = "🙈 Hidden (" + n + ") — tap to bring back";
+    b.hidden = !n; b.textContent = "🙈 Hidden (" + n + ")";
   }
   function openHiddenMenu(anchor) {
     var keys = Object.keys(store.etiEdits.hidden || {});
@@ -21869,6 +21756,7 @@ function setBadge(txt, tone) {
   if (!b) return;
   b.textContent = txt;
   b.style.color = tone === "bad" ? "#c0392b" : tone === "good" ? "#16a34a" : "";
+  const s = $("settingsBtn"); if (s) s.classList.toggle("sync-bad", tone === "bad");   // the badge sits inside ⚙ Settings (B264)
 }
 // A sync failure used to be a red badge and a line in a console nobody can open on an iPad. Every
 // failure is now kept here, and tapping the badge while it is red reads them out, so a rules
