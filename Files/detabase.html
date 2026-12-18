@@ -180,8 +180,40 @@ if (window.PANEL) (function () {
   }
   @media (hover: hover) { .tool-btn:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); } }
 
-  /* ⚙ Settings (B264): cloud sync, the sync file, Backup / Restore and the build tag in one dialog.
-     The controls live in the hidden #setHold and move into the dialog while it is open (openSettings). */
+  /* Account and Settings (B268): two side panels opened from the bottom bar's right island. The controls live in
+     the hidden #setHold and move into the panel while it is open (openSidePanel). */
+  .set-note { font-size: .78rem; color: var(--text-muted); }
+  .dk-danger { color: var(--danger); }
+  .side-scrim[hidden], .side-panel[hidden], .set-row[hidden] { display: none; }
+  .side-scrim { position: fixed; inset: 0; z-index: 45; background: color-mix(in srgb, var(--ink) 18%, transparent); }
+  .side-panel { position: fixed; right: 16px; top: 16px; bottom: 94px; z-index: 50; width: 430px; max-width: calc(100vw - 32px); box-sizing: border-box;
+    display: flex; flex-direction: column; gap: 14px; padding: 20px 18px; background: var(--bg); border-radius: 24px; box-shadow: 0 24px 60px color-mix(in srgb, var(--ink) 28%, transparent); }
+  .side-head { display: flex; align-items: center; gap: 8px; }
+  .side-head h2 { margin: 0; flex: 1; font-size: 1.5rem; font-weight: 700; }
+  .side-x { width: var(--tap); height: var(--tap); border-radius: var(--r-md); background: var(--surface-2); font-size: 1rem; display: flex; align-items: center; justify-content: center; }
+  .side-body { display: flex; flex-direction: column; gap: 14px; overflow-y: auto; overscroll-behavior: contain; }
+  .side-body .set-box { padding: 0 14px; background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--r-lg); }
+  .side-body .set-row { border-bottom: 1px solid var(--border); }
+  .side-body .set-row:last-child { border-bottom: 0; }
+  /* The bottom bar (B268): a centre island with the four views and a right island with Settings and Account. */
+  .dock { position: fixed; left: 0; right: 0; bottom: 16px; height: 0; z-index: 40; pointer-events: none; }
+  .dock-isle { position: absolute; bottom: 0; display: flex; gap: 2px; padding: 6px; pointer-events: auto;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 99px; box-shadow: var(--shadow); }
+  .dock-isle:first-child { left: 50%; transform: translateX(-50%); }
+  .dock-isle:last-child { right: 16px; }
+  .dock-btn { position: relative; display: flex; align-items: center; gap: 8px; height: 50px; min-width: var(--tap); padding: 0 16px; border-radius: 99px;
+    font-size: .9rem; font-weight: 600; white-space: nowrap; color: var(--text-secondary); transition: background .15s, color .15s; }
+  .dock-btn svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .dock-btn:active { transform: scale(.97); }
+  .dock-btn.on { background: var(--accent); color: var(--on-accent); }
+  @media (hover: hover) { .dock-btn:hover:not(.on) { background: var(--surface-2); color: var(--text-primary); } }
+  @media (max-width: 700px) {
+    .dock-isle:first-child { left: 12px; transform: none; }
+    .dock-isle:last-child { right: 12px; }
+    .dock-btn span { display: none; }
+    .dock-btn { padding: 0 12px; }
+    .side-panel { left: 8px; right: 8px; width: auto; max-width: none; }
+  }
   .set-box { display: flex; flex-direction: column; }
   .set-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: var(--tap); padding: 8px 0; border-bottom: 1px solid var(--border); }
   .set-row:last-child { border-bottom: 0; }
@@ -1679,8 +1711,7 @@ if (window.PANEL) (function () {
   .page-ctl .cs-ctl { border-radius: 999px; }
   header.page .subtitle { flex-basis: 100%; margin: 0; }
   header.page .subtitle:empty { display: none; }
-  #settingsBtn { position: relative; min-height: var(--tap); }
-  #settingsBtn.sync-bad::after { content: ""; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }   /* sync trouble: the cloud badge inside is red */
+  #dockAccount.sync-bad::after { content: ""; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }   /* sync trouble: the cloud badge inside is red */
   h1 { font-size: 2rem; font-weight: 700; line-height: 1.2; margin: 0 0 6px; letter-spacing: -.02em; }
   .subtitle { color: var(--text-secondary); font-size: .95rem; margin: 0 0 22px; }
 
@@ -2219,8 +2250,6 @@ if (window.PANEL) (function () {
     <button data-top="eti" class="on"><span class="ficon">📚</span>ETI</button>
     <button data-top="coath"><span class="ficon">🎓</span>Coath Inc.</button>
   </nav>
-  <button type="button" id="courseSw" class="course-sw" title="show one course only, or everything">🎓 Everything</button>
-  <button type="button" id="langSw" class="course-sw lang-sw" title="the language of the app and the library">🌐 עברית</button>
   <div class="add-row" id="addFolderRow">
     <button class="add-btn" data-add="folder">+ Folder</button>
     <form class="add-form" hidden>
@@ -2285,12 +2314,12 @@ if (window.PANEL) (function () {
   <div class="page-ttl"><span id="pageGroup" class="page-group" hidden></span><h1 id="pageTitle">ETI</h1></div>
   <span id="pageCtl" class="page-ctl" hidden></span>
   <button type="button" id="psNewBtn" class="btn-primary" hidden>＋ New</button>
-  <button id="settingsBtn" type="button" class="tool-btn" title="cloud sync, backup and restore">⚙ Settings</button>
   <p class="subtitle" id="pageSubtitle"></p>
 </header>
 
+
 <div id="setHold" hidden>
-<div id="setBox" class="set-box">
+<div id="acctBox" class="set-box">
   <div id="cloudBox" class="set-row">
     <span class="set-lbl">Cloud</span>
     <button id="cloudBadge" type="button" class="tool-btn" title="cloud sync across your devices — click to sign in">☁ sign in</button>
@@ -2301,6 +2330,16 @@ if (window.PANEL) (function () {
       <button id="cloudSigninClose" type="button" class="tool-btn" title="cancel">✕</button>
       <span id="cloudErr"></span>
     </span>
+  </div>
+  <div class="set-row">
+    <span class="set-lbl">Files</span>
+    <button id="acctFiles" type="button" class="tool-btn" title="the PDF shelf and reader">📄 PDFs</button>
+    <span class="set-note">PDFs: import, read and cut parts</span>
+  </div>
+  <div id="acctFreeBox" class="set-row" hidden>
+    <span class="set-lbl">Free up space</span>
+    <button id="acctFree" type="button" class="tool-btn dk-danger" title="download a backup first, then delete the cropped pictures"></button>
+    <span class="set-note">Download a backup first; this cannot be undone</span>
   </div>
   <div id="syncFileBox" class="set-row">
     <span class="set-lbl">Sync file</span>
@@ -2318,15 +2357,22 @@ if (window.PANEL) (function () {
     <button id="plImport" type="button" class="tool-btn" title="load data from a backup file (replaces everything here)">⤒ Restore</button>
     <input id="plImportFile" type="file" accept="application/json,.json" hidden>
   </div>
-  <div class="set-row">
-    <span class="set-lbl">Names</span>
-    <button id="setNaming" type="button" class="tool-btn" title="your own names that are too general or used twice, with suggestions">🏷 Naming check</button>
   </div>
-  <div class="set-row">
-    <span class="set-lbl">Build</span>
-    <span id="buildTag" title="build marker — tell Claude what this says">B267</span>
+  <div id="setPanelBox" class="set-box">
+    <div class="set-row">
+      <span class="set-lbl">Library</span>
+      <button id="courseSw" type="button" class="course-sw" title="show one course only, or everything">🎓 Everything</button>
+      <button id="langSw" type="button" class="course-sw lang-sw" title="the language of the app and the library">🌐 עברית</button>
+    </div>
+    <div class="set-row">
+      <span class="set-lbl">Names</span>
+      <button id="setNaming" type="button" class="tool-btn" title="your own names that are too general or used twice, with suggestions">🏷 Naming check</button>
+    </div>
+    <div class="set-row">
+      <span class="set-lbl">About</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B268</span>
+    </div>
   </div>
-</div>
 </div>
 
 
@@ -5651,7 +5697,7 @@ function __detabaseMain() {
 
   // ---- master view update ----
   function applyView() {
-    bldRender(); courseSwRender();
+    bldRender(); courseSwRender(); dockSync();
     var hashBefore = location.hash;                      // a different page starts at its top
     setTimeout(function () { if (location.hash !== hashBefore) pageTo(0); }, 0);
     var onProblem = viewingProblem && !!activeProblem && !!canvasDocById(activeProblem);
@@ -7334,19 +7380,64 @@ function __detabaseMain() {
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   });
   $("plImport").addEventListener("click", function () { $("plImportFile").click(); });
-  // ⚙ Settings (B264): cloud sync, the sync file, Backup / Restore and the build tag in one dialog. They stay the
-  // same elements (the cloud code and the sync file find them by id): in the dialog while it is open, else in #setHold.
-  var setDlg = null;
-  function openSettings() {
-    var set = $("setBox"), btn = $("settingsBtn");
-    function back() { $("setHold").appendChild(set); btn.classList.remove("on"); setDlg = null; }
-    var box = setDlg = ovOpen("Settings", { onCancel: back });
-    box.body.appendChild(set);
-    btn.classList.add("on");
-    box.buttons([{ label: "Done", primary: true, right: true, run: function () { box.close(); } }]);
+  // Account and Settings (B268): side panels opened from the bottom bar. Their controls stay the same elements (the
+  // cloud code and the sync file find them by id): the open panel holds them, else they wait in #setHold.
+  var sidePanelKind = null;
+  function closeSidePanel() {
+    if (!sidePanelKind) return;
+    sidePanelKind = null;
+    $("setHold").appendChild($("acctBox")); $("setHold").appendChild($("setPanelBox"));
+    $("sidePanel").hidden = true; $("sideScrim").hidden = true;
+    dockSync();
   }
-  $("settingsBtn").addEventListener("click", openSettings);
-  $("setNaming").addEventListener("click", function () { if (setDlg) setDlg.close(); openNamingCheck(); });
+  function openSidePanel(kind) {
+    if (sidePanelKind === kind) { closeSidePanel(); return; }
+    closeSidePanel();
+    sidePanelKind = kind;
+    $("sideTitle").textContent = kind === "account" ? "Account" : "Settings";
+    $("sideBody").appendChild(kind === "account" ? $("acctBox") : $("setPanelBox"));
+    if (kind === "account") renderFreeUp();
+    $("sidePanel").hidden = false; $("sideScrim").hidden = false;
+    dockSync();
+  }
+  // Account → Free up space: only when cropped pictures exist; the delete keeps its own confirmation (deleteCrops)
+  function renderFreeUp() {
+    var c = cropsFound(), n = c.els.length + c.parts.length;
+    $("acctFreeBox").hidden = !n;
+    $("acctFree").textContent = "Delete " + n + (n === 1 ? " cropped picture" : " cropped pictures");
+  }
+  // the bottom bar: the view on screen is lit (Library = the ETI library when no other view is), the open panel too
+  function dockSync() {
+    var on = { map: !!miningScreen, sheets: !!sheetsLib, board: !!boardOpen };
+    document.querySelectorAll("#dock [data-view]").forEach(function (b) {
+      var v = b.getAttribute("data-view");
+      b.classList.toggle("on", v === "library" ? activeTop === "eti" && !on.map && !on.sheets && !on.board : !!on[v]);
+    });
+    $("dockSettings").classList.toggle("on", sidePanelKind === "settings");
+    $("dockAccount").classList.toggle("on", sidePanelKind === "account");
+  }
+  document.querySelectorAll("#dock [data-view]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      closeSidePanel();
+      var v = b.getAttribute("data-view");
+      if (v === "map") openMiningScreen();
+      else if (v === "sheets") openSheetsLib();
+      else if (v === "board") openBoard();
+      else {   // Library: keep the subject on screen, else open the last ETI folder
+        if (activeTop !== "eti") selectTop("eti");
+        var f = !activeSubject && document.querySelector('[data-folder="' + lastEtiFolder + '"]');
+        if (f) f.click();
+      }
+    });
+  });
+  $("dockSettings").addEventListener("click", function () { openSidePanel("settings"); });
+  $("dockAccount").addEventListener("click", function () { openSidePanel("account"); });
+  $("sideClose").addEventListener("click", closeSidePanel);
+  $("sideScrim").addEventListener("click", closeSidePanel);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSidePanel(); });
+  $("setNaming").addEventListener("click", function () { closeSidePanel(); openNamingCheck(); });
+  $("acctFiles").addEventListener("click", function () { closeSidePanel(); selectTop("notebook"); });
+  $("acctFree").addEventListener("click", function () { closeSidePanel(); deleteCrops(); });
   $("plImportFile").addEventListener("change", function () {
     var f = this.files && this.files[0]; if (!f) return;
     var reader = new FileReader();
@@ -7641,16 +7732,11 @@ function __detabaseMain() {
   function renderOldBoards() {
     var box = $("nbOldBoards"), list = store.canvases || [];
     if (!box) return;
-    var crops = cropsFound(), n = crops.els.length + crops.parts.length;
-    box.hidden = !list.length && !n; box.innerHTML = "";
+    box.hidden = !list.length; box.innerHTML = "";
     box.className = "side-empty";
     if (list.length) {
       box.insertAdjacentHTML("beforeend", '<p><b>' + list.length + (list.length === 1 ? " old clipboard is" : " old clipboards are") + ' still stored here.</b> They were replaced by the Clipboard in ETI and can no longer be opened.</p>');
       box.appendChild(actBtn("Download a backup, then delete them", "", retireOldBoards, "btn-danger"));
-    }
-    if (n) {
-      box.insertAdjacentHTML("beforeend", '<p><b>' + n + (n === 1 ? " cropped picture" : " cropped pictures") + ' in the library.</b> Elements and method parts cut out of PDFs.</p>');
-      box.appendChild(actBtn("Download a backup, then delete the cropped pictures", "", deleteCrops, "btn-danger"));
     }
   }
   // the library's crops: elements whose doc holds a crop, and method parts with a picture
@@ -21749,7 +21835,7 @@ function setBadge(txt, tone) {
   if (!b) return;
   b.textContent = txt;
   b.style.color = tone === "bad" ? "#c0392b" : tone === "good" ? "#16a34a" : "";
-  const s = $("settingsBtn"); if (s) s.classList.toggle("sync-bad", tone === "bad");   // the badge sits inside ⚙ Settings (B264)
+  const s = $("dockAccount"); if (s) s.classList.toggle("sync-bad", tone === "bad");   // the badge sits on the Account button (B268)
 }
 // A sync failure used to be a red badge and a line in a console nobody can open on an iPad. Every
 // failure is now kept here, and tapping the badge while it is red reads them out, so a rules
@@ -22139,5 +22225,24 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 else wireForm();
 }   // end of "if (!window.PANEL)" (panel mode: no cloud)
 </script>
+<!-- The bottom bar (B268): the centre island = the four views of the library; the right island = the two side panels.
+     Icons are plain strokes; labels are the same words the rest of the app uses (Hebrew comes from content/he.json). -->
+<nav id="dock" class="dock" aria-label="Main">
+  <div class="dock-isle">
+    <button type="button" class="dock-btn" data-view="map"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M11 7.5L6 16M13 7.5L18 16M7.5 18h9"/></svg><span>Map</span></button>
+    <button type="button" class="dock-btn" data-view="library"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><span>Library</span></button>
+    <button type="button" class="dock-btn" data-view="sheets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg><span>Sheets</span></button>
+    <button type="button" class="dock-btn" data-view="board"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg><span>Clipboard</span></button>
+  </div>
+  <div class="dock-isle">
+    <button type="button" id="dockSettings" class="dock-btn" data-panel="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span>Settings</span></button>
+    <button type="button" id="dockAccount" class="dock-btn" data-panel="account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg><span>Account</span></button>
+  </div>
+</nav>
+<div id="sideScrim" class="side-scrim" hidden></div>
+<section id="sidePanel" class="side-panel" hidden>
+  <div class="side-head"><h2 id="sideTitle"></h2><button type="button" id="sideClose" class="side-x" aria-label="Close">✕</button></div>
+  <div id="sideBody" class="side-body"></div>
+</section>
 </body>
 </html>
