@@ -31,7 +31,7 @@ if (window.PANEL) (function () {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Detabase</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2563eb">
+<meta name="theme-color" content="#3346d3">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -39,40 +39,58 @@ if (window.PANEL) (function () {
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Detabase">
 <style>
+  /* Figtree (OFL, vendor/fonts/LICENSE-figtree.txt): the app's Latin font since the redesign (B265).
+     Hebrew has no Figtree glyphs and falls through to the system font. */
+  @font-face { font-family: "Figtree"; font-weight: 400 700; font-display: swap; src: url(vendor/fonts/figtree-latin.woff2) format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Figtree"; font-weight: 400 700; font-display: swap; src: url(vendor/fonts/figtree-latin-ext.woff2) format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  /* The look (redesign B265, "Atlas"): per mode, ONE ground colour, one ink and one accent; every surface,
+     hairline, text shade and tint below is mixed from them, so the coming Appearance settings only set
+     --ground / --accent (and the ink stays readable). Never hard-code a colour that has to follow the look. */
   :root {
-    --bg: #ffffff;
-    --surface-1: #f8fafc;
-    --surface-2: #f1f5f9;
-    --border: #e2e8f0;
-    --border-strong: #cbd5e1;
-    --text-primary: #1e293b;
-    --text-secondary: #475569;
-    --text-muted: #94a3b8;
-    --accent: #2563eb;
+    --ground: #f6f7fb;
+    --ink: #141a2e;
+    --accent: #3346d3;
+    --on-accent: #fff;
+    --bg: color-mix(in srgb, var(--ground) 12%, #fff);                 /* raised surfaces: inputs, menus, dialogs, cards */
+    --surface-1: color-mix(in srgb, var(--ground) 30%, #fff);
+    --surface-2: color-mix(in srgb, var(--ground) 82%, var(--ink) 5%);   /* quiet fills: hover, table heads */
+    --border: color-mix(in srgb, var(--ground) 90%, var(--ink) 10%);
+    --border-strong: color-mix(in srgb, var(--ground) 80%, var(--ink) 20%);
+    --text-primary: var(--ink);
+    --text-secondary: color-mix(in srgb, var(--ink) 80%, var(--ground));
+    --text-muted: color-mix(in srgb, var(--ink) 64%, var(--ground));    /* 4.5:1 on white and on the ground */
+    --accent-soft: color-mix(in srgb, var(--accent) 11%, var(--bg));    /* the selected row */
+    --accent-ink: color-mix(in srgb, var(--accent) 82%, var(--ink));    /* text on --accent-soft */
     --sin: #ea580c;
     --cos: #2563eb;
     --tan: #16a34a;
     --angle: #7c3aed;
-    --code-bg: #f1f5f9;
-    --shadow: 0 1px 2px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.05);
+    --code-bg: var(--surface-2);
+    --shadow: 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent), 0 8px 24px color-mix(in srgb, var(--ink) 6%, transparent);
+    --r-sm: 10px; --r-md: 12px; --r-lg: 16px; --tap: 44px; --danger: #dc2626;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0f172a;
-      --surface-1: #1e293b;
-      --surface-2: #172033;
-      --border: #334155;
-      --border-strong: #475569;
-      --text-primary: #f1f5f9;
-      --text-secondary: #cbd5e1;
-      --text-muted: #64748b;
-      --accent: #60a5fa;
+      --ground: #0f1220;
+      --ink: #e8eaf2;
+      --accent: #5868f0;
+      --bg: color-mix(in srgb, var(--ground) 94%, #fff);                 /* #181c2b on the default ground */
+      --surface-1: color-mix(in srgb, var(--ground) 91%, #fff);
+      --surface-2: color-mix(in srgb, var(--ground) 87%, #fff);
+      --border: color-mix(in srgb, var(--ground) 84%, #fff);
+      --border-strong: color-mix(in srgb, var(--ground) 76%, #fff);
+      --text-secondary: color-mix(in srgb, var(--ink) 84%, var(--ground));
+      --text-muted: color-mix(in srgb, var(--ink) 66%, var(--ground));
+      --accent-soft: color-mix(in srgb, var(--accent) 32%, var(--ground));  /* #262f66-like */
+      --accent-ink: color-mix(in srgb, var(--accent) 45%, #fff);           /* #b3bcff-like */
       --sin: #fb923c;
       --cos: #60a5fa;
       --tan: #4ade80;
       --angle: #a78bfa;
-      --code-bg: #172033;
       --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+      --danger: #f87171;
     }
   }
 
@@ -82,9 +100,9 @@ if (window.PANEL) (function () {
      leave empty bars and grids on screen that the code believed were gone */
   [hidden] { display: none !important; }
   body {
-    background: var(--bg);
+    background: var(--ground);
     color: var(--text-primary);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-family: "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     line-height: 1.65;
     -webkit-text-size-adjust: 100%;
   }
@@ -102,13 +120,12 @@ if (window.PANEL) (function () {
   .sidebar { order: 1; }
   .content { order: 2; flex: 1; min-width: 0; }
   .sidebar {
-    width: 176px; flex-shrink: 0;
+    width: 224px; flex-shrink: 0;
     position: sticky; top: 14px;
   }
   .sidebar-label {
-    font-size: .72rem; text-transform: uppercase; letter-spacing: .08em;
-    font-weight: 700; color: var(--text-muted);
-    padding: 0 4px 8px;
+    font-size: .78rem; font-weight: 600; color: var(--text-muted);
+    padding: 0 10px 6px;
   }
   /* a tablet or computer: the side list and the page are two scroll areas; neither waits for the other,
      and reaching the end of one never scrolls the other or bounces the page. A phone scrolls as one page. */
@@ -116,7 +133,7 @@ if (window.PANEL) (function () {
     html, body { height: 100%; overflow: hidden; }
     .wrap { height: 100vh; height: 100dvh; padding-top: 0; padding-bottom: 0; box-sizing: border-box; display: flex; flex-direction: column; }
     .layout { flex: 1; min-height: 0; flex-wrap: nowrap; align-items: stretch; }
-    .layout > .sidebar { position: static; height: 100%; box-sizing: border-box; padding: 18px 4px 60px 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    .layout > .sidebar { position: static; height: 100%; box-sizing: border-box; padding: 18px 0 60px; padding-inline-end: 14px; border-inline-end: 1px solid var(--border); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     .layout > .content { height: 100%; box-sizing: border-box; padding: 32px 4px 80px 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   }
   @media (max-width: 760px) {
@@ -158,10 +175,10 @@ if (window.PANEL) (function () {
   }
   .pp-search-wrap:has(.short-badge:not([hidden])) .pp-search { padding-right: 88px; }
   .tool-btn {
-    font-size: .82rem; font-weight: 700; padding: 8px 12px; border-radius: 9px; flex-shrink: 0;
-    border: 1px solid var(--border-strong); background: var(--surface-1); color: var(--text-secondary);
+    font-size: .85rem; font-weight: 600; padding: 8px 14px; border-radius: var(--r-md); flex-shrink: 0;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text-primary);
   }
-  .tool-btn:hover { color: var(--accent); border-color: var(--accent); }
+  @media (hover: hover) { .tool-btn:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); } }
 
   /* ⚙ Settings (B264): cloud sync, the sync file, Backup / Restore and the build tag in one dialog.
      The controls live in the hidden #setHold and move into the dialog while it is open (openSettings). */
@@ -657,9 +674,10 @@ if (window.PANEL) (function () {
   @media (max-width: 560px) { .lw-kinds { grid-template-columns: 1fr; } }
 
   /* ---- ETI Mining screen: same component, bigger ---- */
-  .eti-mining-btn { display: flex; align-items: center; gap: 8px; width: 100%; margin: 4px 0 10px; padding: 10px 12px; border-radius: 10px;
-    border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--bg)); color: var(--accent); font-weight: 700; font-size: .95rem; text-align: start; }
-  .eti-mining-btn.on { background: var(--accent); color: #fff; }
+  /* the side list's way into Methods & concepts (B265): a side-list row in the accent */
+  .eti-mining-btn { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--tap); margin: 4px 0 10px; padding: 8px 10px; border-radius: var(--r-md);
+    border: 1px solid transparent; background: transparent; color: var(--accent-ink); font-weight: 600; font-size: .95rem; line-height: 1.3; text-align: start; cursor: pointer; }
+  .eti-mining-btn.on { background: var(--accent-soft); border-color: transparent; color: var(--accent-ink); }
   body:not(.top-eti) #etiMiningBtn { display: none; }
 
   .mb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 6px; }
@@ -689,7 +707,7 @@ if (window.PANEL) (function () {
   .lib-menu button:disabled { opacity: .45; }
   .lib-menu button.danger { color: #dc2626; }
   .lib-menu hr { border: none; border-top: 1px solid var(--border); margin: 4px 2px; }
-  .eti-hidden-btn { margin: -4px 0 10px; border: 1px dashed var(--border-strong); background: var(--surface-1); color: var(--text-secondary); border-radius: 10px; padding: 8px 12px; font-size: .86rem; font-weight: 600; width: 100%; text-align: start; }
+  .eti-hidden-btn { margin: -4px 0 10px; min-height: 40px; border: 1px dashed var(--border-strong); background: transparent; color: var(--text-secondary); border-radius: var(--r-md); padding: 6px 10px; font-size: .86rem; font-weight: 600; width: 100%; text-align: start; }
   body:not(.top-eti) #etiHiddenBtn { display: none; }
   .ps-actions { display: flex; gap: 6px; flex-wrap: wrap; }
   /* saving a cut part as a method: the review step */
@@ -711,20 +729,20 @@ if (window.PANEL) (function () {
     background: var(--bg); color: var(--text-primary); font: inherit; font-size: .95rem; resize: vertical; }
 
   /* ---- ETI: one set of sizes and controls, used by every ETI screen ----
-     Spacing runs 4·8·12·16·24, corners 8·12·16, and anything you tap is at least 44px tall. */
-  :root { --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --tap: 44px; --danger: #dc2626; --on-accent: #fff; }
-  @media (prefers-color-scheme: dark) { :root { --danger: #f87171; --on-accent: #0b1220; } }
+     Spacing runs 4·8·12·16·24, corners 10·12·16 (tokens on :root at the top), anything you tap is at least 44px tall. */
   .btn-primary, .btn-quiet, .btn-danger {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--tap);
-    padding: 0 16px; border-radius: var(--r-md); font: inherit; font-size: .92rem; font-weight: 650; cursor: pointer;
-    transition: background .12s, border-color .12s, color .12s, transform .06s; white-space: nowrap; }
+    padding: 0 18px; border-radius: var(--r-md); font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer;
+    transition: background .12s, border-color .12s, color .12s, transform .1s ease-out; white-space: nowrap; }
   .btn-primary { border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); }
-  .btn-primary:hover { filter: brightness(1.07); }
-  .btn-quiet { border: 1px solid var(--border-strong); background: var(--surface-1); color: var(--text-secondary); }
-  .btn-quiet:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-quiet { border: 1px solid var(--border); background: var(--bg); color: var(--text-primary); }
   .btn-danger { border: 1px solid color-mix(in srgb, var(--danger) 55%, transparent); background: transparent; color: var(--danger); }
-  .btn-danger:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
-  .btn-primary:active, .btn-quiet:active, .btn-danger:active { transform: translateY(1px); }
+  @media (hover: hover) {
+    .btn-primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
+    .btn-quiet:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); color: var(--accent); }
+    .btn-danger:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
+  }
+  .btn-primary:active, .btn-quiet:active, .btn-danger:active { transform: scale(.97); }
   .btn-primary:disabled, .btn-quiet:disabled { opacity: .45; cursor: default; transform: none; filter: none; }
   .ps-back { border: none; background: none; color: var(--accent); font: inherit; font-size: .88rem; font-weight: 600;
     min-height: 36px; padding: 0 2px; cursor: pointer; }
@@ -989,7 +1007,7 @@ if (window.PANEL) (function () {
   @media (max-width: 700px) { .nc-row { grid-template-columns: 1fr; } }
   .aw-kw { width: 100%; min-height: var(--tap); padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--bg); color: var(--text-primary); font: inherit; box-sizing: border-box; }
   .em-hit-main b { font-weight: 650; }
-  .course-sw { align-self: flex-start; min-height: 40px; margin: 6px 0; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface-1); color: var(--text-secondary); font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; }
+  .course-sw { align-self: flex-start; min-height: 40px; margin: 6px 0; padding: 0 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); color: var(--text-primary); font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; }
   .course-sw.on { border-color: var(--ct); background: color-mix(in srgb, var(--ct) 18%, var(--surface-1)); color: var(--text-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ct) 35%, transparent); }
   /* Hebrew (B188): the page is right-to-left; math, the board's and the tree's drawing surfaces stay left-to-right */
   html[dir="rtl"] code, html[dir="rtl"] .ML__latex, html[dir="rtl"] math-field, html[dir="rtl"] .mono { direction: ltr; unicode-bidi: isolate; }
@@ -1264,7 +1282,7 @@ if (window.PANEL) (function () {
     color: color-mix(in srgb, #e11d48 75%, var(--text-primary)); }
   /* accent fills carry text that reads on them in either theme */
   .lw-primary { color: var(--on-accent) !important; }
-  .eti-mining-btn.on, .pv-bar .tool-btn.on, .pv-cutbar .tool-btn.primary { color: var(--on-accent); }
+  .pv-bar .tool-btn.on, .pv-cutbar .tool-btn.primary { color: var(--on-accent); }
 
   /* ---- the main page ---- */
   .vine { gap: 12px; }
@@ -1546,10 +1564,6 @@ if (window.PANEL) (function () {
   .lib-dots::after, button.ct-label::after, .ps-back::after, .ue-edit::after, .used-badge::after, .vine-card::after, .ps-mini::after,
   .ls-kicker::after, .ls-ctitle::after { content: ""; position: absolute; inset: -8px -4px; }
 
-  /* ---- the sidebar's way into Methods & concepts, and its add links ---- */
-  .eti-mining-btn { min-height: var(--tap); border-radius: var(--r-md); cursor: pointer; }
-  .sidebar .add-btn { min-height: 40px; }
-
   /* ---- the clipboard's reader: the cut bar is where the work is saved ---- */
   .pv-cutbar .tool-btn { min-height: var(--tap); padding: 0 16px; border-radius: var(--r-md); font-size: .88rem; }
   .pv-cutbar .tool-btn:disabled { opacity: .45; }
@@ -1659,13 +1673,13 @@ if (window.PANEL) (function () {
   @keyframes flashbg { from { background: color-mix(in srgb, var(--accent) 30%, transparent); } to { background: transparent; } }
   .flash { animation: flashbg 1.1s ease; }
 
-  header.page { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 12px; margin-bottom: 20px; }
-  header.page h1 { flex: 1 1 auto; min-width: 0; margin: 0; }
+  header.page { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 20px; }
+  header.page h1 { flex: 1 1 auto; min-width: 0; margin: 0; overflow-wrap: anywhere; }
   header.page .subtitle { flex-basis: 100%; margin: 0; }
   header.page .subtitle:empty { display: none; }
   #settingsBtn { position: relative; min-height: var(--tap); }
   #settingsBtn.sync-bad::after { content: ""; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }   /* sync trouble: the cloud badge inside is red */
-  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 6px; letter-spacing: -.02em; }
+  h1 { font-size: 2rem; font-weight: 700; line-height: 1.2; margin: 0 0 6px; letter-spacing: -.02em; }
   .subtitle { color: var(--text-secondary); font-size: .95rem; margin: 0 0 22px; }
 
   h2 {
@@ -1776,22 +1790,23 @@ if (window.PANEL) (function () {
 
   button {
     cursor: pointer;
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--border);
     background: var(--bg);
     color: var(--text-primary);
-    border-radius: 8px;
+    border-radius: var(--r-sm);
     padding: 6px 12px;
     font-size: .85rem;
     font-family: inherit;
-    transition: background .12s, border-color .12s;
+    font-weight: 500;
+    transition: background .12s, border-color .12s, color .12s;
     /* without this, iOS waits ~300ms on every tap in case it is the start of a double-tap zoom —
        which is exactly what made every button in the app feel slow to answer */
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
   input, select, textarea, label, summary, a { touch-action: manipulation; }
-  button:hover { background: var(--surface-2); }
-  button.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  @media (hover: hover) { button:hover { background: var(--surface-2); } }
+  button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 
   .btnrow { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
 
@@ -1859,26 +1874,29 @@ if (window.PANEL) (function () {
   .pane > h2:first-child { margin-top: 8px; border-top: none; padding-top: 0; }
 
   /* ---- folder selector: vertical subject list in the sidebar ---- */
+  /* the side list's rows (B265): flat rows on the ground, the chosen one tinted with the accent.
+     The folder rows (.topbar), subject rows (.folderbar) and group heads (.tree-ghead) share this look. */
   .folderbar {
-    display: flex; flex-direction: column; gap: 6px;
+    display: flex; flex-direction: column; gap: 2px;
     margin: 0;
   }
-  .folderbar button {
+  .folderbar button, .topbar button, .tree-ghead {
     display: flex; align-items: center; gap: 10px;
-    width: 100%;
+    width: 100%; min-height: var(--tap);
     overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto;   /* a long one-word name (Thermodynamics) wraps instead of widening the side list (B264) */
-    text-align: start;
-    padding: 11px 14px;
-    border-radius: 10px;
-    font-size: .95rem;
-    font-weight: 700;
-    background: var(--surface-1);
-    border: 1px solid var(--border);
-    color: var(--text-secondary);
+    text-align: start; line-height: 1.3;
+    padding: 8px 10px;
+    border-radius: var(--r-md);
+    font-size: .95rem; font-weight: 500;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-primary);
   }
-  .folderbar button .ficon { font-size: 1.1rem; flex-shrink: 0; }
-  .folderbar button:hover { background: var(--surface-2); color: var(--text-primary); }
-  .folderbar button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .folderbar button .ficon, .topbar button .ficon { font-size: 1rem; width: 1.25em; text-align: center; flex-shrink: 0; }
+  @media (hover: hover) {
+    .folderbar button:hover, .topbar button:hover, .tree-ghead:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+  }
+  .folderbar button.on, .topbar button.on { background: var(--accent-soft); border-color: transparent; color: var(--accent-ink); font-weight: 600; }
   @media (max-width: 760px) {
     .folderbar { flex-direction: row; flex-wrap: wrap; }
     .folderbar button { width: auto; }
@@ -1891,24 +1909,12 @@ if (window.PANEL) (function () {
 
   /* ---- top-level folder list (separate from the ETI subject list) ---- */
   .topbar {
-    display: flex; flex-direction: column; gap: 6px;
-    margin: 0 0 20px;
-    padding-bottom: 18px;
+    display: flex; flex-direction: column; gap: 2px;
+    margin: 0 0 14px;
+    padding-bottom: 14px;
     border-bottom: 1px solid var(--border);
   }
-  .topbar button {
-    display: flex; align-items: center; gap: 10px;
-    width: 100%; text-align: start;
-    padding: 12px 14px;
-    border-radius: 10px;
-    font-size: 1rem; font-weight: 800;
-    background: var(--surface-1);
-    border: 1px solid var(--border-strong);
-    color: var(--text-primary);
-  }
-  .topbar button .ficon { font-size: 1.15rem; flex-shrink: 0; }
-  .topbar button:hover { background: var(--surface-2); }
-  .topbar button.on { background: var(--angle); border-color: var(--angle); color: #fff; }
+  .topbar button { font-weight: 600; }
   @media (max-width: 760px) {
     .topbar { flex-direction: row; flex-wrap: wrap; border-bottom: none; padding-bottom: 0; margin-bottom: 12px; }
     .topbar button { width: auto; }
@@ -1925,16 +1931,8 @@ if (window.PANEL) (function () {
   #subjectsLabel { margin-top: 14px; }
   #etiTree { display: flex; flex-direction: column; gap: 4px; }
   .tree-group { display: flex; flex-direction: column; }
-  .tree-ghead {
-    display: flex; align-items: center; gap: 8px;
-    width: 100%; text-align: start;
-    padding: 9px 12px; border-radius: 10px;
-    font-weight: 800; font-size: .9rem;
-    background: var(--surface-1); border: 1px solid var(--border); color: var(--text-primary);
-    cursor: pointer;
-  }
-  .tree-ghead:hover { background: var(--surface-2); }
-  .tree-ghead.on { border-color: var(--angle); color: var(--angle); box-shadow: inset 3px 0 0 var(--angle); }
+  .tree-ghead { gap: 8px; font-weight: 700; cursor: pointer; }
+  .tree-ghead.on { background: var(--accent-soft); color: var(--accent-ink); }
   .tree-ghead .caret {
     font-size: .65rem; flex-shrink: 0; color: var(--text-muted);
     transition: transform .15s ease; transform: rotate(0deg);
@@ -1948,12 +1946,12 @@ if (window.PANEL) (function () {
   .tree-ghead .del-x:hover { opacity: 1; background: rgba(0,0,0,.15); }
   .tree-ghead.dnd-hot { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); background: var(--surface-2); }
   .tree-kids {
-    padding: 6px 0 8px 14px; margin-left: 5px;
-    border-left: 1px solid var(--border);
-    display: flex; flex-direction: column; gap: 5px;
+    padding: 2px 0 8px; padding-inline-start: 10px; margin-inline-start: 6px;
+    border-inline-start: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 2px;
   }
   .tree-group:not(.open) > .tree-kids { display: none; }
-  .tree-kids.dnd-hot { border-left-color: var(--accent); }
+  .tree-kids.dnd-hot { border-inline-start-color: var(--accent); }
   .tree-kids .add-btn { padding: 6px 12px; font-size: .8rem; }
   .tree-empty { font-size: .74rem; color: var(--text-muted); padding: 2px 4px 4px; }
   .tree-subs { display: flex; flex-direction: column; gap: 5px; flex-basis: 100%; }
@@ -2067,13 +2065,13 @@ if (window.PANEL) (function () {
   /* ---- create-folder / create-subject controls ---- */
   .add-row { margin: 8px 0 4px; }
   .add-btn {
-    width: 100%; text-align: start;
-    padding: 8px 14px; border-radius: 10px;
+    width: 100%; min-height: 40px; text-align: start;
+    padding: 6px 10px; border-radius: var(--r-md);
     border: 1px dashed var(--border-strong);
     background: transparent; color: var(--text-muted);
-    font-size: .85rem; font-weight: 700;
+    font-size: .85rem; font-weight: 600;
   }
-  .add-btn:hover { color: var(--accent); border-color: var(--accent); background: var(--surface-1); }
+  @media (hover: hover) { .add-btn:hover { color: var(--accent); border-color: var(--accent); background: transparent; } }
   .add-form { display: flex; gap: 5px; margin-top: 4px; }
   .add-form[hidden] { display: none; }
   .add-form input {
@@ -2083,7 +2081,7 @@ if (window.PANEL) (function () {
   }
   .add-form button {
     padding: 6px 10px; font-size: .8rem; border-radius: 8px;
-    background: var(--accent); border-color: var(--accent); color: #fff;
+    background: var(--accent); border-color: var(--accent); color: var(--on-accent);
   }
   #customSubjectList:empty { display: none; }
   .folderbar button .del-x {
@@ -2318,7 +2316,7 @@ if (window.PANEL) (function () {
   </div>
   <div class="set-row">
     <span class="set-lbl">Build</span>
-    <span id="buildTag" title="build marker — tell Claude what this says">B264</span>
+    <span id="buildTag" title="build marker — tell Claude what this says">B265</span>
   </div>
 </div>
 </div>
