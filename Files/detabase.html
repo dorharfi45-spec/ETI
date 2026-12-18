@@ -1229,6 +1229,14 @@ if (window.PANEL) (function () {
   .cd-flat .clip.note .note-ta { border: 0; background: none; padding: 0; resize: none; }
   .cd-flat .clip-resize { display: none; }
   .cd-methods { margin-top: 18px; }
+  /* card page: parts on the left, side column (used in methods, in this concept) on a wide screen */
+  .cd-layout { display: grid; gap: 14px; align-items: start; }
+  .cd-main { min-width: 0; }
+  .cd-side { display: grid; gap: 14px; min-width: 0; }
+  .cd-side .cd-methods { margin-top: 0; }
+  @media (min-width: 900px) { .cd-layout { grid-template-columns: minmax(0, 1fr) 280px; } }
+  .cd-meta { margin: 0 0 8px; font-size: .9rem; }
+  .cp-letter { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 34px; height: 34px; border-radius: 9px; background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; font-size: 1rem; }
   .lib-menu .lm-dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; vertical-align: middle; }
   .lib-menu .lm-dot.none { border: 1.5px dashed var(--border-strong); }
   .lib-menu button.on { font-weight: 700; }
@@ -2370,7 +2378,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B268</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B269</span>
     </div>
   </div>
 </div>
@@ -10110,9 +10118,29 @@ function __detabaseMain() {
     if (cardShows(ref.id, off)) sheet.appendChild(cardFlatEl(ref));
     else sheet.innerHTML = '<p class="muted sp-empty">Nothing here with these filters.</p>';
     cardPartsHide(sheet, off);
-    host.appendChild(sheet);
-    host.appendChild(subMethodsEl("Connected methods", cardMethodsMap()[ref.id] || [],
-      "No method is connected to this card yet. A method connects to it when it uses this card or something in it, or through “＋ Connect to card” on the method."));
+    // two columns on a wide screen: the card's parts, and a side column (methods that use it, its concept's cards)
+    var layout = document.createElement("div");
+    layout.className = "cd-layout";
+    var main = document.createElement("div");
+    main.className = "cd-main";
+    main.appendChild(sheet);
+    var side = document.createElement("div");
+    side.className = "cd-side";
+    side.appendChild(subMethodsEl("Used in methods", cardMethodsMap()[ref.id] || [],
+      "No method uses this card yet. A method connects to it when it uses this card or something in it, or through “＋ Connect to card” on the method."));
+    side.appendChild(cardSiblingsEl(ref));
+    layout.appendChild(main);
+    layout.appendChild(side);
+    host.appendChild(layout);
+  }
+  // the other cards of this card's concept, as chips (the card page's side box "In this concept")
+  function cardSiblingsEl(ref) {
+    var sec = document.createElement("section");
+    sec.className = "cd-methods";
+    var kids = libKids({ lvl: "t", id: libPlace(ref).p }).filter(function (k) { return courseIs(k); });
+    sec.innerHTML = '<div class="md-sechead">In this concept <span class="side-count">' + kids.length + '</span></div>';
+    sec.appendChild(conceptChipsEl(kids));
+    return sec;
   }
   // a card's own content, ready to be laid flat (its title is shown by whoever holds it)
   function cardFlatEl(ref) {
@@ -10272,6 +10300,13 @@ function __detabaseMain() {
     var cards = libKids(tref).filter(function (c) { return courseIs(c); }), sel = selecting("t|" + tref.id);
     if (sel) sel.allPaints = [];
     var acts = subHeadEl(host, { label: "‹ " + subjectName(key), title: "back to the subject", run: function () { openTabRef(tref.id); } }, tabLabel(tref.id));
+    var letter = document.createElement("span");
+    letter.className = "cp-letter";
+    letter.setAttribute("aria-hidden", "true");
+    // the first letter of the name (a number prefix like "2.1 " is skipped)
+    var firstLetter = (tabLabel(tref.id) || "").match(/\p{L}/u);
+    letter.textContent = firstLetter ? firstLetter[0] : "";
+    acts.parentNode.insertBefore(letter, acts.parentNode.querySelector("h2"));
     acts.appendChild(actBtn("📋 Summary", "every card of this concept on one page", function () { openSub("csummary", tref.id); }));
     if (cards.length) acts.appendChild(selectBtn("t|" + tref.id, "cards to give them a type"));
     acts.appendChild(actBtn("＋ New asset", "a card in this concept, or anything else", function () { newAssetHere("c", { lvl: "t", id: tref.id }); }, "btn-primary"));
@@ -10290,6 +10325,14 @@ function __detabaseMain() {
     host.appendChild(grid);
     dndInto(host.querySelector(".cp-head"), { accepts: ["card"], onDrop: function (drag) { cardTo(drag, tref.id, null); } });
     var whole = store.ps.pages.filter(function (pg) { return methodCards(pg.id).some(function (x) { return x.ref.lvl === "t" && x.ref.id === tref.id; }); });
+    // "n cards · used in n methods": a method counts once, whether it uses the concept or one of its cards
+    var cmap = cardMethodsMap(), used = {};
+    whole.forEach(function (pg) { used[pg.id] = true; });
+    cards.forEach(function (c) { (cmap[c.id] || []).forEach(function (pg) { used[pg.id] = true; }); });
+    var meta = document.createElement("p");
+    meta.className = "muted cd-meta";
+    meta.textContent = cards.length + (cards.length === 1 ? " card" : " cards") + " · used in " + Object.keys(used).length + (Object.keys(used).length === 1 ? " method" : " methods");
+    host.insertBefore(meta, host.querySelector(".cp-head").nextSibling);
     if (whole.length) host.appendChild(subMethodsEl("Methods for the whole concept", whole));
     host.appendChild(conceptLinksEl(tref.id));
     var credit = conceptCredit(tref.id);
