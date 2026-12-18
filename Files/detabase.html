@@ -635,11 +635,6 @@ if (window.PANEL) (function () {
 
   .ps-stage-head { display: flex; align-items: center; gap: 8px; font-size: .86rem; color: var(--text-secondary); margin-bottom: 6px; }
   .ps-grip { cursor: grab; touch-action: none; color: var(--text-muted); padding: 2px 4px; font-size: 1.05rem; }
-  .ps-stage-btns { display: flex; gap: 4px; margin-left: auto; }
-  .ps-stage-btns button { border: 1px solid var(--border); background: var(--bg); border-radius: 7px; padding: 4px 8px; color: var(--text-muted); font-size: .8rem; }
-  .ps-stage-btns button:disabled { opacity: .35; }
-  .ps-stage-btns button.danger { color: #c0392b; }
-  .ps-stage-assets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   /* concepts attached to a page or to one stage */
   .ps-concepts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
   .ps-clabel { font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); }
@@ -850,7 +845,24 @@ if (window.PANEL) (function () {
   .sum-card:active { transform: translateY(1px); }
   /* dragging to reorder: the list folds to its titles, the held row lifts, a line marks where it lands */
   .ps-stage { position: relative; }
-  .reordering .ps-stage > .ps-crop, .reordering .ps-stage > .ps-part-text, .reordering .ps-stage > .ps-uses { display: none; }
+  /* the method page (B270, stage 5b): steps and examples on the left, ONE display panel on the right */
+  .ps-layout { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .ps-steps { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .ps-sechead { font-size: .78rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); margin: 10px 2px 0; }
+  .ps-steps .ps-stage { margin-top: 0; padding: 10px 12px; cursor: pointer; }
+  .ps-step.pressed { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface-1)); }
+  .ps-step .ps-stage-head { margin-bottom: 2px; }
+  .ps-mark { font-weight: 700; min-width: 1.3em; text-align: center; color: var(--cat-color, var(--accent)); }
+  .ps-step-name { font-weight: 600; color: var(--text-primary); flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ps-prev { margin: 0 0 0 40px; font-size: .86rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ps-display { min-width: 0; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-1); padding: 16px; min-height: 180px; }
+  .ps-display-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .ps-display-head b { font-size: 1.05rem; flex: 1 1 auto; min-width: 0; color: var(--text-primary); }
+  .ps-display-head .ps-mark { font-size: 1.2rem; }
+  @media (min-width: 860px) {
+    .ps-layout { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .ps-display { position: sticky; top: 12px; }
+  }
   .reordering .ps-stage-head { margin-bottom: 0; }
   /* ---- dragging (one engine): the lifted copy, the gap where it lands, a target that will take it ---- */
   .dnd-ghost { position: fixed; left: 0; top: 0; z-index: 9000; pointer-events: none; max-height: 168px; overflow: hidden; transform-origin: 0 0;
@@ -1558,14 +1570,8 @@ if (window.PANEL) (function () {
   .ps-crumb:empty { display: none; }
   .ps-doc { border-radius: var(--r-lg); padding: 12px; }
   .ps-stage { border-radius: var(--r-md); padding: 12px; }
-  .ps-stage-head b { font-size: .95rem; color: var(--text-primary); }
   .ps-grip { min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--r-sm); }
   .ps-grip:hover { background: var(--surface-2); }
-  .ps-stage-btns { gap: 6px; }
-  .ps-stage-btns button { min-width: 40px; min-height: 40px; border-radius: var(--r-sm); cursor: pointer; }
-  .ps-stage-btns button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
-  .ps-stage-btns button.danger { border-color: color-mix(in srgb, var(--danger) 45%, transparent); color: var(--danger); margin-left: 6px; }
-  .ps-stage-btns button.danger:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
   .ps-uses { min-height: var(--tap); align-items: center; border-radius: var(--r-md); cursor: pointer; }
   .ps-chip { min-height: 40px; }
   .ps-chip-go { padding: 0 8px 0 12px; cursor: pointer; }
@@ -2378,7 +2384,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B269</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B270</span>
     </div>
   </div>
 </div>
@@ -11319,6 +11325,7 @@ function __detabaseMain() {
     if (ref.lvl === "p") { selectPsPage(ref.id); return; }
     if (ref.lvl === "st") {                      // a part: its method, with the part flashed
       var sx = psPartById(ref.id); if (!sx) return;
+      psPressId[sx.page.id] = ref.id;            // the display panel shows the part that was asked for
       selectPsPage(sx.page.id);
       setTimeout(function () { flashEl(document.querySelector('#psPane .ps-stage[data-st="' + ref.id + '"]')); }, 120);
       return;
@@ -12074,6 +12081,68 @@ function __detabaseMain() {
   // the method page: its header (name, kind, description, what it uses), its parts in order, the cards
   // and methods it is connected to
   function renderPsPane() { keepScroll(drawPsPane); }
+  // ---- the method page's parts (B270, stage 5b): steps are numbered, examples lettered (in the saved order) ----
+  function psMarkOf(parts, part) {
+    var s = 0, e = 0;
+    for (var i = 0; i < parts.length; i++) {
+      var ex = parts[i].cat === "example";
+      if (parts[i] === part) return ex ? String.fromCharCode(65 + e) : String(s + 1);
+      if (ex) e++; else s++;
+    }
+    return "";
+  }
+  // a one-line preview of a part for its row: its text without the formula marks, else "Picture"
+  function psPreview(part) {
+    if (part.text) return String(L(part.text)).replace(/\$[^$]*\$/g, "[formula]").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 90);
+    return part.clip ? "Picture" : "";
+  }
+  // which part the display panel shows: the one pressed last on this page, else the first one
+  var psPressId = {};
+  function psPressedPart(pg, parts) {
+    var id = psPressId[pg.id], hit = parts.filter(function (p) { return p.id === id; })[0];
+    return hit || parts[0] || null;
+  }
+  function psPress(pg, part) {
+    psPressId[pg.id] = part.id;
+    var pane = $("psDoc");
+    Array.prototype.forEach.call(pane.querySelectorAll(".ps-step"), function (r) {
+      r.classList.toggle("pressed", r.getAttribute("data-st") === part.id);
+    });
+    psShowPart(pg, part, pane.querySelector(".ps-display"));
+  }
+  // the display panel: the pressed part in full (its name, kind, picture, text, what it uses)
+  function psShowPart(pg, part, shown) {
+    shown.innerHTML = "";
+    if (!part) { shown.innerHTML = '<p class="muted ps-hint">No parts yet.</p>'; return; }
+    var w = libBlockWidth(shown) - 36;
+    var head = document.createElement("div");
+    head.className = "ps-display-head";
+    head.style.setProperty("--cat-color", partCatColor(part.cat));
+    head.innerHTML = '<span class="ps-mark"></span><b></b>';
+    head.querySelector(".ps-mark").textContent = psMarkOf(psParts(pg.id), part);
+    head.querySelector("b").textContent = partLabel(pg.id, part);
+    var sel = document.createElement("select");
+    sel.className = "ps-cat"; sel.title = "kind of part";
+    sel.innerHTML = partCats().map(function (c) {
+      return '<option value="' + c.id + '"' + (c.id === part.cat ? " selected" : "") + '>' + escapeHtml(c.name) + '</option>';
+    }).join("");
+    sel.addEventListener("change", function () { psSetPartCat(pg, part, this.value); });
+    head.appendChild(sel);
+    head.appendChild(actBtn("✎ Edit content", "change this part's text or picture", function () { partEdit(pg, part); }, "btn-quiet ps-mini"));
+    shown.appendChild(head);
+    function tapForConcepts(el) {
+      el.classList.add("ps-tap");
+      el.title = "what this part uses";
+      el.addEventListener("click", function () { openConceptsPopup({ lvl: "st", id: part.id }); });
+      shown.appendChild(el);
+    }
+    if (part.clip) tapForConcepts(psCropBlock(part.clip, w));
+    if (part.text) tapForConcepts(partTextEl(part.text));
+    if (part.blocks) tapForConcepts(partBlocksEl(part));
+    if (!part.clip && !part.text && !part.blocks) shown.insertAdjacentHTML("beforeend", '<p class="muted ps-hint">This part has no content yet.</p>');
+    shown.appendChild(psUsesLine({ lvl: "st", id: part.id }, "uses"));
+  }
+
   function drawPsPane() {
     var pg = psPageById(activePsPage); if (!pg) return;
     var tags = (pg.tags || []).filter(Boolean);
@@ -12126,43 +12195,53 @@ function __detabaseMain() {
       v.textContent = "Uses, in order: " + vine.map(refName).join("  →  ");
       head.appendChild(v);
     }
-    // ---- the parts ----
+    // ---- the parts (B270, stage 5b): steps and examples in one list on the left, in the saved order;
+    // ONE display panel on the right shows whatever is pressed, in full. The list keeps the saved order,
+    // so dragging a part and its ⋯ menu work as before.
     var docEl = $("psDoc");
     docEl.innerHTML = "";
     var w = libBlockWidth(docEl) - 4;
+    var layout = document.createElement("div");
+    layout.className = "ps-layout";
+    var steps = document.createElement("div");
+    steps.className = "ps-steps";
+    var shown = document.createElement("div");
+    shown.className = "ps-display";
+    layout.appendChild(steps);
+    layout.appendChild(shown);
+    docEl.appendChild(layout);
+    var headStep = false, headEx = false, pressedPart = psPressedPart(pg, body.parts);
     body.parts.forEach(function (part, i) {
+      var isEx = part.cat === "example";
+      if (isEx && !headEx) { headEx = true; steps.insertAdjacentHTML("beforeend", '<div class="ps-sechead">Examples</div>'); }
+      if (!isEx && !headStep) { headStep = true; steps.insertAdjacentHTML("beforeend", '<div class="ps-sechead">Steps</div>'); }
       var row = document.createElement("div");
-      row.className = "ps-stage";
+      row.className = "ps-stage ps-step" + (part === pressedPart ? " pressed" : "");
       row.setAttribute("data-st", part.id);
       row.style.setProperty("--cat-color", partCatColor(part.cat));
       row.innerHTML =
         '<div class="ps-stage-head">' +
           '<span class="ps-grip" title="drag to reorder">⠿</span>' +
-          '<select class="ps-cat" title="category">' + partCats().map(function (c) {
-            return '<option value="' + c.id + '"' + (c.id === part.cat ? " selected" : "") + '>' + escapeHtml(c.name) + '</option>';
-          }).join("") + '</select>' +
-          '<b></b>' +
-        '</div>';
-      row.querySelector("b").textContent = partLabel(pg.id, part);
-      row.querySelector(".ps-cat").addEventListener("change", function () { psSetPartCat(pg, part, this.value); });
+          '<span class="ps-mark"></span>' +
+          '<span class="ps-step-name"></span>' +
+        '</div>' +
+        '<p class="ps-prev"></p>';
+      row.querySelector(".ps-mark").textContent = psMarkOf(body.parts, part);
+      row.querySelector(".ps-step-name").textContent = partLabel(pg.id, part);
+      row.querySelector(".ps-prev").textContent = psPreview(part);
       var dots = actBtn("⋯", "this part", function () { psPartMenu(pg, part, i, dots); }, "lib-dots");
       row.querySelector(".ps-stage-head").appendChild(dots);
-      function tapForConcepts(el) {
-        el.classList.add("ps-tap");
-        el.title = "what this part uses";
-        el.addEventListener("click", function () { openConceptsPopup({ lvl: "st", id: part.id }); });
-        row.appendChild(el);
-      }
-      if (part.clip) tapForConcepts(psCropBlock(part.clip, w - 40));
-      if (part.text) tapForConcepts(partTextEl(part.text));
-      if (part.blocks) tapForConcepts(partBlocksEl(part));
-      row.appendChild(psUsesLine({ lvl: "st", id: part.id }, "uses"));
-      docEl.appendChild(row);
+      row.addEventListener("click", function (e) {
+        if (e.target.closest(".lib-dots, .ps-grip")) return;
+        psPress(pg, part);
+      });
+      steps.appendChild(row);
     });
-    psPartsDnd(docEl, pg);
+    psPartsDnd(steps, pg);
     if (!body.parts.length && !legacy) {
-      docEl.insertAdjacentHTML("beforeend", '<p class="muted ps-hint">No parts yet.</p>');
+      steps.insertAdjacentHTML("beforeend", '<p class="muted ps-hint">No parts yet.</p>');
     }
+    psShowPart(pg, pressedPart, shown);
     // Hand-written content is shown whether or not the page has crops: a page from before the crop
     // tool keeps everything it had, and giving it parts must never hide what was already on it.
     var doc = canvasCache[pg.id] || window.DBX.get(pg.id);
