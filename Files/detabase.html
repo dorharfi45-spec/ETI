@@ -865,6 +865,8 @@ if (window.PANEL) (function () {
   .ps-mark { font-weight: 700; min-width: 1.3em; text-align: center; color: var(--cat-color, var(--accent)); }
   .ps-step-name { font-weight: 600; color: var(--text-primary); flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ps-prev { margin: 0 0 0 40px; font-size: .86rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* stress (B274, stage 8): a long unbroken name wraps inside its box instead of pushing the page sideways */
+  #psTitle, #psPane .cp-head h2, .ps-display-head b, .ps-step-name, .ps-desc, .sum-card b, .cp-head h2 { overflow-wrap: anywhere; min-width: 0; }
   .ps-display { min-width: 0; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-1); padding: 16px; min-height: 180px; }
   .ps-display-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
   .ps-display-head b { font-size: 1.05rem; flex: 1 1 auto; min-width: 0; color: var(--text-primary); }
@@ -2395,7 +2397,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B273</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B274</span>
     </div>
   </div>
 </div>
