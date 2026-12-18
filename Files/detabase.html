@@ -1292,7 +1292,10 @@ if (window.PANEL) (function () {
   .em-hit-main { min-height: var(--tap); border-radius: var(--r-md); cursor: pointer; }
   .em-hit-x { min-width: var(--tap); border-radius: var(--r-md); cursor: pointer; }
   .em-clear { min-width: var(--tap); min-height: var(--tap); border-radius: var(--r-md); }
-  .em-search { border-radius: var(--r-md); min-height: 50px; }
+  /* the search: a pill with a magnifier (mockup main-page, B266); the clear button shows only once there is text */
+  .em-search { border-radius: 999px; min-height: 50px; background: var(--surface-1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%238a90a6' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 16px center; padding-inline-start: 46px; }
+  html[dir="rtl"] .em-search { background-position: right 16px center; }
+  .em-search:placeholder-shown + .em-clear { display: none; }
   .em-search:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
   .em-clearnarrow { min-height: 40px; padding: 0 6px; }
 
@@ -2324,7 +2327,7 @@ if (window.PANEL) (function () {
   </div>
   <div class="set-row">
     <span class="set-lbl">Build</span>
-    <span id="buildTag" title="build marker — tell Claude what this says">B265</span>
+    <span id="buildTag" title="build marker — tell Claude what this says">B266</span>
   </div>
 </div>
 </div>
