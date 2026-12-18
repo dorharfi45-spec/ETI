@@ -2395,7 +2395,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B272</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B273</span>
     </div>
   </div>
 </div>
@@ -16958,6 +16958,15 @@ function __detabaseMain() {
     if (st.length) sec.appendChild(stratsSectionEl(st, "Strategies"));
     return sec;
   }  // a titled grid of sheet tiles, newest first
+  // the subjects a sheet's items come from, by name, for the tile's line ("3 items · Physics, Algebra") (stage 6)
+  function sheetSubjectsLine(its) {
+    var names = [];
+    its.forEach(function (r) {
+      var k = libSubjectOf(r), nm = k ? subjectName(k) : "";
+      if (nm && names.indexOf(nm) < 0) names.push(nm);
+    });
+    return names.join(", ");
+  }
   function sheetsSectionEl(title, sheets) {
     var list = sheets.slice().sort(function (a, b) { return (b.created || 0) - (a.created || 0); });
     var sec = document.createElement("section");
@@ -16970,7 +16979,8 @@ function __detabaseMain() {
       b.type = "button"; b.className = "sum-card";
       var its = sm.draft ? bldItems(sm) : sm.items;
       var preview = its.slice(0, 3).map(function (r) { return refLabel(r); }).join(" · ") + (its.length > 3 ? " …" : "");
-      b.innerHTML = '<b>' + escapeHtml(sm.name) + '</b><small>' + its.length + (its.length === 1 ? " item" : " items") + '</small>' +
+      var subs = sheetSubjectsLine(its);
+      b.innerHTML = '<b>' + escapeHtml(sm.name) + '</b><small>' + its.length + (its.length === 1 ? " item" : " items") + (subs ? " · " + escapeHtml(subs) : "") + '</small>' +
         (preview ? '<span class="sum-card-preview">' + escapeHtml(preview) + '</span>' : '');
       b.addEventListener("click", function () { if (sm.draft) bldStart(sm); else openSummary(sm.id); });
       var dots = actBtn("⋯", "more", function () {
