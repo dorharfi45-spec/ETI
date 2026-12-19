@@ -891,10 +891,7 @@ if (window.PANEL) (function () {
   /* the method page (B270, stage 5b): steps and examples on the left, ONE display panel on the right */
   .ps-mark { font-weight: 700; min-width: 1.3em; text-align: center; color: var(--cat-color, var(--accent)); }
   /* stress (B274, stage 8): a long unbroken name wraps inside its box instead of pushing the page sideways */
-  #psTitle, #psPane .cp-head h2, .ps-display-head b, .ps-desc, .sum-card b, .cp-head h2 { overflow-wrap: anywhere; min-width: 0; }
-  .ps-display-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
-  .ps-display-head b { font-size: 1.05rem; flex: 1 1 auto; min-width: 0; color: var(--text-primary); }
-  .ps-display-head .ps-mark { font-size: 1.2rem; }
+  #psTitle, #psPane .cp-head h2, .ps-desc, .sum-card b, .cp-head h2 { overflow-wrap: anywhere; min-width: 0; }
   .reordering .ps-stage .cd-desc, .reordering .ps-stage .cd-sktag { display: none; }
   /* the method page (B297): the card page's two boxes, with the pressed part on the right */
   .ps-two { height: max(380px, calc(100dvh - 380px)); }
@@ -1116,13 +1113,9 @@ if (window.PANEL) (function () {
   .ed-on .ue-head { flex-wrap: wrap; }
   .ed-btn { min-width: 40px; min-height: 40px; border: 1px solid var(--border); border-radius: var(--r-sm); background: none; color: inherit; font: inherit; cursor: pointer; }
   .ed-on .ue-head .ed-btn:first-of-type { margin-left: auto; }
-  .ed-add { min-height: 40px; margin-top: 8px; padding: 0 12px; border: 1px dashed var(--border-strong); border-radius: var(--r-sm); background: none; color: var(--text-secondary); font: inherit; cursor: pointer; }
   .ed-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
   .ed-tools button { min-width: 44px; min-height: 40px; }
   .ed-row { position: relative; }
-  .ed-row.ed-sel { outline: 2px dashed var(--accent); outline-offset: 4px; border-radius: 12px; }
-  .ed-bar { position: absolute; top: -30px; inset-inline-end: 8px; z-index: 3; display: flex; gap: 2px; padding: 4px; border-radius: 12px; background: var(--text-primary); color: var(--bg); box-shadow: var(--shadow); }
-  .ed-tbtn { min-height: 44px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: inherit; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
   .lib-menu.lib-menu-grid { display: grid; grid-template-columns: 1fr 1fr; min-width: 300px; max-width: 340px; }
   .lib-menu-grid .lm-head { grid-column: 1 / -1; }
   .ed-text textarea { width: 100%; min-height: 110px; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--bg); color: var(--text-primary); font: inherit; }
@@ -1371,6 +1364,19 @@ if (window.PANEL) (function () {
   .cd-bi .cp-part > .bi-on { margin-top: 10px; }
   .cd-bi .cp-part[data-part="ill"] > .bi-on { padding: 10px; border: 1px solid var(--border); border-radius: 14px; background: var(--ground); }
   @media (max-width: 899px) { .cd-two, .ps-two { display: block; height: auto; } .cd-left { margin-bottom: 16px; max-height: none; } .cd-right { min-height: 240px; } #subPage .cp-head { align-items: flex-start; } #subPage .cp-head h2 { flex-basis: 100%; } }
+  /* card / method editing (B299): fields in the right box, dashed add buttons, sketch tiles */
+  .ed-field { display: grid; gap: 6px; }
+  .ed-lab { font-size: 13px; font-weight: 700; color: var(--text-muted); }
+  .ed-input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: inherit; font: inherit; box-sizing: border-box; }
+  textarea.ed-input { resize: vertical; line-height: 1.45; }
+  .ed-addline { display: block; width: 100%; min-height: 48px; margin: 8px 0 0; border: 1.5px dashed var(--border); border-radius: 14px; background: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+  .ed-adds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ed-tiles { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ed-tile { min-height: 44px; padding: 8px 14px; border: 1.5px solid var(--border); border-radius: 14px; background: none; color: inherit; font: inherit; font-size: 14px; cursor: pointer; text-align: start; }
+  .ed-tile[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+  .ed-tile.dash { border-style: dashed; color: var(--accent); }
+  .ed-red, .ed-del { color: var(--danger); }
+  .ed-del { justify-self: start; min-height: 44px; padding: 0 4px; border: 0; background: none; font: inherit; font-weight: 600; cursor: pointer; }
   .cc-cards { display: flex; flex-direction: column; }
   .cc-tag { flex: none; margin-inline-start: auto; font-size: 12px; font-weight: 700; color: var(--text-muted); }
   .cc-one { -webkit-line-clamp: 1; }
@@ -1682,7 +1688,6 @@ if (window.PANEL) (function () {
   /* the method edit mode (stage 5c): the tools in the head, the name box in the display panel */
   #psPane .ps-edit-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   #psPane .ps-edit-tools[hidden] { display: none; }
-  .ps-name-input { flex: 1 1 160px; min-width: 0; min-height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font: inherit; }
   #psTitle:hover { color: var(--accent); }
   .ps-doc { border-radius: var(--r-lg); padding: 12px; }
   .ps-stage { border-radius: var(--r-md); padding: 12px; }
@@ -2425,7 +2430,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B298</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B299</span>
     </div>
   </div>
 </div>
@@ -8092,6 +8097,20 @@ function __detabaseMain() {
     if (!descs.length) out.looseExpl = expls.map(function (e) { return e.id; }); else out.looseExpl = expls.slice(descs.length).map(function (e) { return e.id; });
     return out;
   }
+  // writes a card's lines and sketches once (from what cardLegacyLinks reads): its first illustration to line 1, explanations in order.
+  // els: the card's elements in order. Returns false when the card already has them.
+  function cardMaterialize(cardId, els) {
+    var sk = store.cardSketches = store.cardSketches || {}, docOf = {};
+    if (sk[cardId]) return false;
+    var lk = cardLegacyLinks(els);
+    sk[cardId] = lk.sketchDocs.map(function (doc) { var x = { id: uid("sk_"), doc: doc }; docOf[doc] = x.id; return x; });
+    lk.lines.forEach(function (ln) {
+      var e = els.filter(function (x) { return x.id === ln.id; })[0];
+      if (ln.explEl) e.explEl = ln.explEl;
+      if (ln.sketchDoc) e.sketch = docOf[ln.sketchDoc];
+    });
+    return true;
+  }
   (function migrateCardLines() {
     if (store.schema >= 16) return;
     var docs = {};
@@ -8104,13 +8123,7 @@ function __detabaseMain() {
     (store.elements || []).forEach(function (e, i) { (by[e.card] = by[e.card] || []).push({ e: e, o: e.order == null ? 1e4 + i : e.order }); });
     Object.keys(by).forEach(function (cardId) {
       if (sk[cardId]) return;
-      var els = by[cardId].sort(function (a, b) { return a.o - b.o; }).map(function (x) { return x.e; }), lk = cardLegacyLinks(els), docOf = {};
-      sk[cardId] = lk.sketchDocs.map(function (doc) { var s = { id: uid("sk_"), doc: doc }; docOf[doc] = s.id; return s; });
-      lk.lines.forEach(function (ln) {
-        var e = els.filter(function (x) { return x.id === ln.id; })[0];
-        if (ln.explEl) e.explEl = ln.explEl;
-        if (ln.sketchDoc) e.sketch = docOf[ln.sketchDoc];
-      });
+      cardMaterialize(cardId, by[cardId].sort(function (a, b) { return a.o - b.o; }).map(function (x) { return x.e; }));
     });
     ((store.ps || {}).pages || []).forEach(function (pg) { if (window.DBX.get(pg.id) || canvasCache[pg.id]) psBody(pg.id); });   // each part's cut picture becomes a sketch now (and the document is saved)
     store.schema = 16;
@@ -8622,6 +8635,7 @@ function __detabaseMain() {
   function psSyncCache(pg) { if (pg && psDocPresent(pg.id)) pg.assets = vineOf(pg.id); }
   function psSaveBody(pg) {
     if (!pg) return;
+    if (pg.builtin) pg.over = 1;               // an edited built-in method is the owner's version: a new build does not overwrite it
     psSyncCache(pg);
     saveCanvas(pg.id);
     saveStore();
@@ -8968,8 +8982,6 @@ function __detabaseMain() {
     if (over && over.h !== biPrint(ref.id)) host.insertAdjacentHTML("beforeend", '<p class="muted">The original of this card changed in a newer build. Your version is kept; “Reset to original” shows the new one.</p>');
     if (editing) {
       // while editing, the head holds the editing tools (stage 5c): a pill, Undo, Redo and Done
-      acts.appendChild(cardTagsEl(ref.id, true));
-      acts.appendChild(courseCtlEl(ref));
       acts.insertAdjacentHTML("beforeend", '<span class="ed-pill">Editing</span>');
       var u = actBtn("↶", "undo", function () { edRestore(ref.id, edHist.undo, edHist.redo); });
       var r = actBtn("↷", "redo", function () { edRestore(ref.id, edHist.redo, edHist.undo); });
@@ -8987,7 +8999,7 @@ function __detabaseMain() {
     var more = [
       { label: "✎ Edit", run: function () {
         if (isBuiltinRef(ref) && !over) biOverride(ref.id);
-        cardEditing = ref.id; edOpen = {}; edGone = {}; edHist = { undo: [], redo: [] }; edSel = null;
+        cardEditing = ref.id; edGone = {}; edHist = { undo: [], redo: [] }; edLine = null;
         renderSubPage();
       } },
       courses().length ? { label: "🎓 Course…", run: function () { courseMenu(acts, [ref]); } } : null,
@@ -10616,7 +10628,7 @@ function __detabaseMain() {
     var box = ovOpen("Add a part · " + pg.name);
     box.body.innerHTML = '<div class="lw-opts"></div>';
     var list = box.body.querySelector(".lw-opts");
-    function add(part, what) { body.parts.push(part); psSaveBody(pg); psRender(); libToast("Added " + what); }
+    function add(part, what) { psEdPush(pg); body.parts.push(part); psSaveBody(pg); psRender(); libToast("Added " + what); }
     if (body.source) list.appendChild(actBtn("✂ Cut it from the source picture  ›", "", function () { box.close(true); psCutParts(pg); }, "lw-opt"));
     list.appendChild(actBtn("📄 Crop it from a document  ›", "", function () {
       box.close(true);
@@ -10641,13 +10653,13 @@ function __detabaseMain() {
       nameFor: function (i) { return i ? "Stage " + (i + 1) : partLabel(pg.id, part); },
       onDone: function (cut) {
         if (!cut.length) return;
-        var was = body.parts.slice(), at = body.parts.indexOf(part), oldClip = part.clip;
+        var was = body.parts.slice(), at = body.parts.indexOf(part), oldClip = part.clip, oldSk = part.sketch, oldSks = JSON.stringify(body.sketches || []);
         if (at < 0) return;
-        part.clip = cut[0].clip;
+        psOwnSketch(pg, part, cut[0].clip);
         var rest = piecesOf(cut.slice(1), 1);   // named "Stage 2", "Stage 3"… in the cut dialog
         body.parts = body.parts.slice(0, at + 1).concat(rest, body.parts.slice(at + 1));
         psSaveBody(pg); psRender();
-        libToast("Cut into " + cut.length + " parts", { label: "Undo", run: function () { part.clip = oldClip; psBody(pg.id).parts = was; psSaveBody(pg); psRender(); } });
+        libToast("Cut into " + cut.length + " parts", { label: "Undo", run: function () { part.clip = oldClip; if (oldSk) part.sketch = oldSk; else delete part.sketch; psBody(pg.id).sketches = JSON.parse(oldSks); psBody(pg.id).parts = was; psSaveBody(pg); psRender(); } });
       }
     });
   }
@@ -10657,13 +10669,14 @@ function __detabaseMain() {
   var psEditing = {}, psHist = {};
   function psHistOf(pg) { return psHist[pg.id] || (psHist[pg.id] = { undo: [], redo: [] }); }
   function psSnapParts(pg) {
-    return psBody(pg.id).parts.map(function (p) {
+    var body = psBody(pg.id);
+    return { sk: JSON.stringify(body.sketches || []), parts: body.parts.map(function (p) {
       var c = Object.assign({}, p); delete c.clip;
       return { j: JSON.stringify(c), clip: p.clip || null };
-    });
+    }) };
   }
   function psSameSnap(a, b) {
-    return a.length === b.length && a.every(function (x, i) { return x.j === b[i].j && x.clip === b[i].clip; });
+    return a.sk === b.sk && a.parts.length === b.parts.length && a.parts.every(function (x, i) { return x.j === b.parts[i].j && x.clip === b.parts[i].clip; });
   }
   // called before each change; does nothing outside the edit mode
   function psEdPush(pg) {
@@ -10685,7 +10698,8 @@ function __detabaseMain() {
     if (!from.length) return;
     to.push(psSnapParts(pg));
     var s = from.pop(), body = psBody(pg.id);
-    body.parts = s.map(function (x) { var p = JSON.parse(x.j); if (x.clip) p.clip = x.clip; return p; });
+    body.parts = s.parts.map(function (x) { var p = JSON.parse(x.j); if (x.clip) p.clip = x.clip; return p; });
+    body.sketches = JSON.parse(s.sk);
     psSaveBody(pg); psRender();
   }
   function psEditStart(pg) { psEditing[pg.id] = true; psHist[pg.id] = null; psRender(); }
@@ -10738,17 +10752,31 @@ function __detabaseMain() {
     psEdPush(pg); part.cat = cat; psSaveBody(pg); psRender();
   }
   // a part's text: written, changed, or (when it has a picture) taken off
+  // a part's picture is its sketch: the sketch is the truth, `part.clip` is a copy of its picture kept for the places that read it.
+  // A sketch no part shows any more is dropped.
+  function psPruneSketches(body) { body.sketches = (body.sketches || []).filter(function (s) { return body.parts.some(function (p) { return p.sketch === s.id; }); }); }
+  function psUseSketch(pg, part, skId) {
+    var body = psBody(pg.id), sk = skId && byId(body.sketches || [], skId);
+    if (sk) { part.sketch = sk.id; part.clip = sk.clip; } else { delete part.sketch; part.clip = null; }
+    psPruneSketches(body);
+  }
+  function psOwnSketch(pg, part, clip) {
+    var body = psBody(pg.id), sk = { id: uid("sk_"), clip: clip };
+    (body.sketches = body.sketches || []).push(sk);
+    part.sketch = sk.id; part.clip = clip;
+    psPruneSketches(body);
+  }
   function psSetPartClip(pg, part) {
     psEdPush(pg);
     cropFromPdf({ title: (part.clip ? "Replace the picture · " : "Add a picture · ") + partLabel(pg.id, part), hint: "Draw a loop around the picture for this part.", saveLabel: "Use this →",
-      onDone: function (clip) { part.clip = clip; psSaveBody(pg); psRender(); } });
+      onDone: function (clip) { psOwnSketch(pg, part, clip); psSaveBody(pg); psRender(); } });
   }
   function psRemovePartClip(pg, part) {
     if (!part.text) return;                  // a part keeps a picture or text
     psEdPush(pg);
-    var old = part.clip;
-    part.clip = null; psSaveBody(pg); psRender();
-    libToast("Took the picture off", { label: "Undo", run: function () { part.clip = old; psSaveBody(pg); psRender(); } });
+    var old = part.clip, oldSk = part.sketch;
+    psUseSketch(pg, part, null); psSaveBody(pg); psRender();
+    libToast("Took the picture off", { label: "Undo", run: function () { if (oldSk) { (psBody(pg.id).sketches = psBody(pg.id).sketches || []).push({ id: oldSk, clip: old }); part.sketch = oldSk; } part.clip = old; psSaveBody(pg); psRender(); } });
   }
   function psDeletePart(pg, part) {
     if (!confirmDelete(partLabel(pg.id, part))) return;
@@ -11308,7 +11336,7 @@ function __detabaseMain() {
   // a part's sketch: its number on the page (its place in the method's sketch list) and the other parts that show the same one
   function psSketchOf(pg, part) {
     var body = psBody(pg.id), at = (body.sketches || []).map(function (s) { return s.id; }).indexOf(part.sketch);
-    var clip = part.clip || (at >= 0 && body.sketches[at].clip);
+    var clip = (at >= 0 && body.sketches[at].clip) || part.clip;
     if (!clip) return null;
     var same = body.parts.filter(function (p) { return p !== part && part.sketch && p.sketch === part.sketch; });
     return { n: at + 1, clip: clip, shared: same.map(function (p) { return psMarkOf(body.parts, p); }) };
@@ -11321,36 +11349,39 @@ function __detabaseMain() {
     if (!part) { shown.innerHTML = '<p class="muted ps-hint">No parts yet.</p>'; return; }
     var w = libBlockWidth(shown) - 80, parts = psParts(pg.id), at = parts.indexOf(part);
     var head = document.createElement("div");
-    if (psEditing[pg.id]) {
-      head.className = "ps-display-head";
-      head.style.setProperty("--cat-color", partCatColor(part.cat));
-      head.innerHTML = '<span class="ps-mark"></span><b></b>';
-      head.querySelector(".ps-mark").textContent = psMarkOf(parts, part);
-      head.querySelector("b").textContent = partLabel(pg.id, part);
-      var sel = document.createElement("select");
-      sel.className = "ps-cat"; sel.title = "kind of part";
+    var editing = !!psEditing[pg.id];
+    shown.appendChild(head);
+    if (editing) {
+      // ---- editing (B299, plan stage 5, screen F): fields in the right box ----
+      head.className = "cd-titlerow";
+      var isEx = part.cat === "example", firstEdit = true;
+      head.appendChild(cdNode("h3", "cd-title", (isEx ? "Example " : "Step ") + psMarkOf(parts, part)));
+      function push1() { if (firstEdit) { psEdPush(pg); firstEdit = false; } }
+      var sel = cdNode("select", "ed-input");
       sel.innerHTML = partCats().map(function (c) {
         return '<option value="' + c.id + '"' + (c.id === part.cat ? " selected" : "") + '>' + escapeHtml(c.name) + '</option>';
       }).join("");
       sel.addEventListener("change", function () { psSetPartCat(pg, part, this.value); });
-      head.appendChild(sel);
-      head.appendChild(actBtn("✎ Edit content", "change this part's text or picture", function () { psEdPush(pg); partEdit(pg, part); }, "btn-quiet ps-mini"));
-      // the name box (saved on change; the row's name is updated without a redraw, so a tap on ✓ Done is never lost)
-      var nm = document.createElement("input");
-      nm.type = "text"; nm.className = "ps-name-input"; nm.value = part.name || "";
-      nm.placeholder = partLabel(pg.id, part); nm.title = "name of this part (empty = its kind's name)";
-      nm.addEventListener("change", function () {
-        psEdPush(pg); part.name = this.value.trim(); psSaveBody(pg);
+      shown.appendChild(edField("Kind", sel));
+      var nm = cdNode("input", "ed-input");
+      nm.type = "text"; nm.value = part.name || ""; nm.placeholder = partLabel(pg.id, part); nm.title = "name of this part (empty = its kind's name)";
+      nm.addEventListener("input", function () {
+        push1(); part.name = this.value.trim(); psSaveBody(pg);
         var row = document.querySelector('#psDoc .cd-line[data-st="' + part.id + '"] .cd-name');
         if (row) row.textContent = partLabel(pg.id, part);
       });
-      head.querySelector("b").replaceWith(nm);
-      head.appendChild(actBtn(part.clip ? "Replace picture" : "Add picture", "change this part's picture", function () { psSetPartClip(pg, part); }, "btn-quiet ps-mini"));
-      if (part.clip && part.text) head.appendChild(actBtn("Take off picture", "take the picture off (the text stays)", function () { psRemovePartClip(pg, part); }, "btn-quiet ps-mini"));
-      head.appendChild(actBtn("▲", "move this part up", function () { psMovePart(pg, at, -1); }, "btn-quiet ps-mini"));
-      head.appendChild(actBtn("▼", "move this part down", function () { psMovePart(pg, at, 1); }, "btn-quiet ps-mini"));
-      head.appendChild(actBtn("🗑", "delete this part", function () { psDeletePart(pg, part); }, "btn-quiet ps-mini"));
-    } else {
+      shown.appendChild(edField("Name", nm));
+      shown.appendChild(edField(isEx ? "Worked example" : "Explanation", textEditorEl(part.text || "", function (v) { push1(); part.text = v; psSaveBody(pg); })));
+      shown.appendChild(actBtn("✎ Formulas, graphs and drawings…", "change this part's formulas, graphs and drawings", function () { psEdPush(pg); partEdit(pg, part); }, "ed-tile"));
+      var body0 = psBody(pg.id), tiles = cdNode("div", "ed-tiles");
+      function tile(label, on, run, cls) { var t = actBtn(label, "", run, "ed-tile" + (cls || "")); t.setAttribute("aria-pressed", on ? "true" : "false"); tiles.appendChild(t); }
+      tile("None · Text only", !part.sketch && !part.clip, function () { psEdPush(pg); psUseSketch(pg, part, null); psSaveBody(pg); psRender(); });
+      (body0.sketches || []).forEach(function (s, i) {
+        var users = body0.parts.filter(function (p) { return p.sketch === s.id; }).map(function (p) { return psMarkOf(body0.parts, p); });
+        tile("Sketch " + (i + 1) + " · " + (users.length ? "Parts " + users.join(", ") : "No parts"), part.sketch === s.id, function () { psEdPush(pg); psUseSketch(pg, part, s.id); psSaveBody(pg); psRender(); });
+      });
+      tile("＋ New sketch · Cut from a picture", false, function () { psSetPartClip(pg, part); }, " dash");
+      shown.appendChild(edField("Sketch", tiles));
       head.className = "cd-titlerow";
       var h = document.createElement("h3");
       h.className = "cd-title"; h.textContent = partLabel(pg.id, part);
@@ -11358,7 +11389,6 @@ function __detabaseMain() {
       var dots = actBtn("⋯", "this part", function () { psPartMenu(pg, part, at, dots); }, "lib-dots");
       head.appendChild(dots);
     }
-    shown.appendChild(head);
     function tapForConcepts(el) {
       el.classList.add("ps-tap");
       el.title = "what this part uses";
@@ -11367,8 +11397,8 @@ function __detabaseMain() {
     }
     var txt = document.createElement("div");
     txt.className = "cd-txt";
-    if (part.text) txt.appendChild(tapForConcepts(partTextEl(part.text)));
-    if (part.blocks) txt.appendChild(tapForConcepts(partBlocksEl(part)));
+    if (part.text && !editing) txt.appendChild(tapForConcepts(partTextEl(part.text)));
+    if (part.blocks && !editing) txt.appendChild(tapForConcepts(partBlocksEl(part)));
     if (txt.firstChild) shown.appendChild(txt);
     var sk = psSketchOf(pg, part);
     if (sk) {
@@ -11379,7 +11409,7 @@ function __detabaseMain() {
       fr.appendChild(inn); fr.appendChild(cap);
       shown.appendChild(fr);
     }
-    if (!sk && !txt.firstChild) shown.insertAdjacentHTML("beforeend", '<p class="muted ps-hint">This part has no content yet.</p>');
+    if (!sk && !txt.firstChild && !editing) shown.insertAdjacentHTML("beforeend", '<p class="muted ps-hint">This part has no content yet.</p>');
     shown.appendChild(psUsesLine({ lvl: "st", id: part.id }, "uses"));
   }
 
@@ -11428,13 +11458,22 @@ function __detabaseMain() {
           var prev = psPreview(part);
           if (prev) { var pv = document.createElement("span"); pv.className = "cd-desc ps-one"; pv.textContent = prev; lb.appendChild(pv); }
           var sk = psSketchOf(pg, part);
-          if (sk) { var tg = document.createElement("span"); tg.className = "cd-sktag"; tg.textContent = sk.n ? "Sketch " + sk.n : "Sketch"; lb.appendChild(tg); }
+          if (sk || editing) { var tg = document.createElement("span"); tg.className = "cd-sktag"; tg.textContent = sk ? (sk.n ? "Sketch " + sk.n : "Sketch") : "No sketch"; lb.appendChild(tg); }
         }
         row.appendChild(mark); row.appendChild(lb);
         left.appendChild(row);
       });
       if (!body.parts.length) left.insertAdjacentHTML("beforeend", '<p class="muted cd-none">No parts yet.</p>');
-      if (editing) psPartsDnd(left, pg);
+      if (editing) {
+        psPartsDnd(left, pg);
+        var adds = document.createElement("div"); adds.className = "ed-adds";
+        adds.appendChild(actBtn("＋ Step", "add a step: cut it from a picture, crop it from a document, or write it", function () { psAddPart(pg); }, "ed-addline"));
+        adds.appendChild(actBtn("＋ Example", "add an example", function () {
+          psEdPush(pg);
+          var ex = newPart("example", null, ""); body.parts.push(ex); psPressId[pg.id] = ex.id; psSaveBody(pg); psRender();
+        }, "ed-addline"));
+        left.appendChild(adds);
+      }
       // what the method uses, its subjects and tags, under the lists
       var ul = document.createElement("div"); ul.className = "cd-label"; ul.textContent = "Uses"; left.appendChild(ul);
       var usesBox = document.createElement("div"); usesBox.className = "ps-foot";
@@ -16828,7 +16867,7 @@ function __detabaseMain() {
     else if (ref.lvl === "sg") stratGroupMenu(anchor, stratById(ref.id));
   }
   function assetOpen(ref) {
-    if (ref.lvl === "c") { cardEditing = ref.id; edOpen = {}; edGone = {}; edHist = { undo: [], redo: [] }; edSel = null; openCardPage(ref.id); }
+    if (ref.lvl === "c") { cardEditing = ref.id; edGone = {}; edHist = { undo: [], redo: [] }; edLine = null; openCardPage(ref.id); }
     else if (ref.lvl === "mf") { var f = mfById(ref.id); spSetView(f.subject, "methods"); openSubjectRef(f.subject); }
     else openAnyRef(ref);
   }
@@ -17933,24 +17972,40 @@ function __detabaseMain() {
     return d;
   }
 
-  // ---- the card editor (card page → ✎ Edit) ----
-  var cardEditing = null, edOpen = {}, edHist = { undo: [], redo: [] }, edGone = {}, edSel = null;
+  // ---- the card editor (card page → ✎ Edit), B299: the same two boxes as reading (plan 2026-12-19-card-method-two-squares, stage 5) ----
+  // Left: the lines (a Description element each; drag the ⠿ to reorder), "+ Add line", then sketches and notes no line owns.
+  // Right: the pressed line's fields — Name, its content (formula / short description / graph …), Explanation (plain text),
+  // Sketch (None, an existing one, or a new one) — and Delete. Every change is one Undo step (edPush).
+  var cardEditing = null, edHist = { undo: [], redo: [] }, edGone = {}, edLine = null;
   function edSnap(cardId) {
     var els = store.elements.filter(function (e) { return e.card === cardId; });
-    return JSON.stringify({ els: els, bodies: els.map(function (e) { return e.kind && e.kind !== "ink" ? elBody(e.id) : null; }) });
+    return JSON.stringify({ els: els, sk: (store.cardSketches || {})[cardId] || null, bodies: els.map(function (e) { return e.kind && e.kind !== "ink" ? elBody(e.id) : null; }) });
   }
-  function edPush(cardId) { edHist.undo.push(edSnap(cardId)); if (edHist.undo.length > 50) edHist.undo.shift(); edHist.redo = []; }
+  function edPush(cardId) { edHist.undo.push(edSnap(cardId)); if (edHist.undo.length > 50) edHist.undo.shift(); edHist.redo = []; edButtons(); }
+  // Undo / Redo in the head follow the stacks (a change can come from typing, so the head is not redrawn)
+  function edButtons() {
+    Array.prototype.forEach.call(document.querySelectorAll("#subPage .cd-acts button"), function (b) {
+      if (b.title === "undo") b.disabled = !edHist.undo.length;
+      if (b.title === "redo") b.disabled = !edHist.redo.length;
+    });
+  }
   function edRestore(cardId, from, to) {
     if (!from.length) return;
     to.push(edSnap(cardId));
     var s = JSON.parse(from.pop());
     store.elements = store.elements.filter(function (e) { return e.card !== cardId; }).concat(s.els);
+    if (s.sk) store.cardSketches[cardId] = s.sk;
     s.els.forEach(function (e, i) { delete edGone[e.id]; if (s.bodies[i]) { loadCanvas(e.id).ps = s.bodies[i]; saveCanvas(e.id); } });
     saveStore(); renderSubPage();
   }
-  function edAdd(cardId, part, kind) {
+  // a card made before the lines existed (or on another device) gets its lines and sketches written once, when editing starts
+  function edEnsure(cardId) {
+    if (cardMaterialize(cardId, libElements(cardId).map(function (x) { return byId(store.elements, x.id); }))) saveStore();
+  }
+  // a new element in the card: a line (part "desc") or a sketch (part "ill"); made(id) runs before any editor opens
+  function edAdd(cardId, part, kind, made) {
     edPush(cardId);
-    var id = uid("ue_"), name = byId(EL_KINDS, kind).name, e = { id: id, card: cardId, name: name, part: part, created: Date.now() };
+    var id = uid("ue_"), name = part === "desc" ? "New line" : byId(EL_KINDS, kind).name, e = { id: id, card: cardId, name: name, part: part, created: Date.now() };
     if (kind !== "ink") e.kind = kind;
     if (biOverOf(cardId)) e.ov = 1;                     // part of the edited version: "Reset to original" removes it
     store.elements.push(e);
@@ -17958,11 +18013,13 @@ function __detabaseMain() {
     writeLibDoc(id, { ink: [], items: [] });
     if (kind === "text") elBody(id).text = "";
     if (kind === "formula") elBody(id).lines = [""];
-    saveCanvas(id); saveStore();
+    saveCanvas(id);
+    if (part === "desc") edLine = id;
+    if (made) made(id);
+    saveStore();
     if (kind === "ink") { openDocEditor(id); return; }
     if (kind === "graph") { edGraph(cardId, id); return; }
     if (kind === "tree" || kind === "table") { elBody(id)[kind] = PT_NEW[kind](); saveCanvas(id); edPt(cardId, id, kind); return; }
-    edOpen[id] = 1;
     renderSubPage();
   }
   function edGraph(cardId, id) {
@@ -17973,10 +18030,26 @@ function __detabaseMain() {
     var b = elBody(id);
     (kind === "tree" ? treeEdit : tableEdit)(b[kind], function (def) { edPush(cardId); b[kind] = def; saveCanvas(id); saveStore(); renderSubPage(); });
   }
+  function edEdit(cardId, e) {
+    var k = e.kind || "ink";
+    if (k === "graph") edGraph(cardId, e.id);
+    else if (k === "tree" || k === "table") edPt(cardId, e.id, k);
+    else if (k === "ink") openDocEditor(e.id);
+  }
   function edDelete(cardId, id) {
     edPush(cardId);
     store.elements = store.elements.filter(function (e) { return e.id !== id; });
     edGone[id] = 1;
+    if (edLine === id) edLine = null;
+    saveStore(); renderSubPage();
+  }
+  // a sketch goes: the lines that showed it lose it, its drawing is deleted when editing ends
+  function edDelSketch(cardId, s) {
+    edPush(cardId);
+    store.cardSketches[cardId] = store.cardSketches[cardId].filter(function (x) { return x.id !== s.id; });
+    store.elements.forEach(function (e) { if (e.card === cardId && e.sketch === s.id) delete e.sketch; });
+    store.elements = store.elements.filter(function (e) { return e.id !== s.doc; });
+    edGone[s.doc] = 1; edLine = null;
     saveStore(); renderSubPage();
   }
   // the deleted ones really go once editing ends (until then Undo can bring them back)
@@ -17984,58 +18057,121 @@ function __detabaseMain() {
     var keys = {};
     Object.keys(edGone).forEach(function (id) { keys["e|" + id] = 1; killCanvas(id); });
     sumStripRefs(keys);
-    edGone = {}; edOpen = {}; edHist = { undo: [], redo: [] }; cardEditing = null; edSel = null;
+    edGone = {}; edHist = { undo: [], redo: [] }; cardEditing = null; edLine = null;
     saveStore(); renderSubPage();
   }
-  // a block's own actions: Edit (in place or in its editor), Move to… (its part), Delete. They appear in a
-  // small toolbar above the block once it is tapped (edSel); tapping the block again closes it.
-  function edEdit(cardId, e, k) {
-    if (k === "graph") edGraph(cardId, e.id);
-    else if (k === "tree" || k === "table") edPt(cardId, e.id, k);
-    else if (k === "ink") openDocEditor(e.id);
-    else { if (edOpen[e.id]) delete edOpen[e.id]; else edOpen[e.id] = 1; renderSubPage(); }
-  }
-  function edBlockEl(cardId, e) {
-    var d = libElementBlock(e), head = d.querySelector(".ue-head"), k = e.kind || "ink";
-    d.classList.add("ed-row");
-    head.querySelector(".ue-edit").remove();
-    head.insertBefore(sheetGrip("drag to reorder, or into another part"), head.firstChild);
-    d.addEventListener("click", function (ev) {
-      if (ev.target.closest("textarea, input, select, button, canvas, [contenteditable], .ed-bar")) return;
-      edSel = edSel === e.id ? null : e.id; renderSubPage();
-    });
-    if (edSel === e.id) {
-      d.classList.add("ed-sel");
-      var bar = document.createElement("div");
-      bar.className = "ed-bar";
-      if (k !== "bi") bar.appendChild(actBtn("Edit", "edit it", function () { edEdit(cardId, e, k); }, "ed-tbtn"));
-      bar.appendChild(actBtn("Move to…", "which part it belongs to", function () { edPush(cardId); elPartMenu(bar, e.id); }, "ed-tbtn"));
-      bar.appendChild(actBtn("Delete", "delete it", function () { edDelete(cardId, e.id); }, "ed-tbtn"));
-      d.appendChild(bar);
-    }
-    if (edOpen[e.id]) {
-      var b = elBody(e.id), slot = d.querySelector(".ue-body"), first = true;
-      function touched() { if (first) { edPush(cardId); first = false; } saveCanvas(e.id); }
-      d.classList.add("ed-open");
-      if (k === "text") setTimeout(function () { slot.innerHTML = ""; slot.appendChild(textEditorEl(b.text, function (v) { touched(); b.text = v; })); }, 0);
-      else setTimeout(function () { slot.innerHTML = ""; slot.appendChild(formulaEditorEl(b.lines, function (ls) { touched(); b.lines = ls; })); }, 0);
-    }
-    return d;
+  function edField(label, node) { var f = cdNode("div", "ed-field"); f.appendChild(cdNode("div", "ed-lab", label)); f.appendChild(node); return f; }
+  function edText(cardId, tag, value, onValue) {
+    var n = cdNode(tag, "ed-input"), first = true;
+    if (tag === "input") n.type = "text"; else n.rows = 5;
+    n.value = value || "";
+    n.addEventListener("input", function () { if (first) { edPush(cardId); first = false; } onValue(n.value); saveStore(); });
+    return n;
   }
   function cardEditorEl(ref) {
-    var id = ref.id, box = document.createElement("div");
-    box.className = "cd-sheet cd-flat ed-on";
-    var els = libElements(id);
-    CARD_PARTS.forEach(function (p) {
-      var sec = cardPartEl(box, p.id);
-      els.filter(function (e) { return elPart(e) === p.id; }).forEach(function (e) { sec.appendChild(edBlockEl(id, byId(store.elements, e.id))); });
-      spElementsDnd(sec, id);
-      var add = actBtn("＋ Add to " + p.name, "add to " + p.name, function () {
-        libMenu(add, EL_KINDS.map(function (k) { return { label: k.name, run: function () { edAdd(id, p.id, k.id); } }; }), true);
-      }, "ed-add");
-      sec.appendChild(add);
-    });
-    return box;
+    var id = ref.id;
+    edEnsure(id);
+    var cl = cardLines(id), root = cdNode("div", "cd-two"), left = cdNode("div", "cd-left"), right = cdNode("div", "cd-right"), dyn = cdNode("div", "cd-dyn");
+    var skNo = {}, lineNo = {};
+    cl.sketches.forEach(function (s, i) { skNo[s.id] = i + 1; });
+    cl.lines.forEach(function (l, i) { lineNo[l.id] = i + 1; });
+    var loose = cl.loose.expl.slice(), keys = {};
+    cl.lines.forEach(function (l) { keys[l.id] = 1; });
+    cl.sketches.filter(function (s) { return !s.lines.length; }).forEach(function (s) { keys["s:" + s.id] = 1; });
+    loose.forEach(function (x) { keys["n:" + x] = 1; });
+    if (!edLine || !keys[edLine]) edLine = cl.lines.length ? cl.lines[0].id : null;
+    function press(key) { edLine = key; renderSubPage(); }
+    function row(parent, key, mark, name, tag, grip) {
+      var b = actBtn("", "", function () { press(key); }, "cd-line");
+      b.setAttribute("aria-pressed", key === edLine ? "true" : "false");
+      if (grip) b.appendChild(cdNode("span", "ps-grip", "⠿")).title = "drag to reorder";
+      b.appendChild(cdNode("span", "cd-mark", mark));
+      var body = cdNode("span", "cd-lbody");
+      body.appendChild(cdNode("span", "cd-name", name));
+      if (tag != null) body.appendChild(cdNode("span", "cd-sktag", tag));
+      b.appendChild(body); parent.appendChild(b); b.setAttribute("data-line", key);
+      return b;
+    }
+    left.appendChild(cdNode("div", "cd-label", "Lines"));
+    var list = cdNode("div", "ed-lines");
+    cl.lines.forEach(function (l, i) { row(list, l.id, String(i + 1), l.name || "Untitled line", l.sketch && skNo[l.sketch] ? "Sketch " + skNo[l.sketch] : "No sketch", true); });
+    dndList(list, { type: "element", item: ".cd-line", grip: ".ps-grip", id: function (el) { return el.getAttribute("data-line"); },
+      onDrop: function (drag, index) {
+        edPush(id);
+        var others = dndItemsOf(list, drag.el), ids = libElements(id).map(function (e) { return e.id; }).filter(function (x) { return x !== drag.id; });
+        var at = others[index] ? ids.indexOf(others[index].getAttribute("data-line")) : others.length ? ids.indexOf(others[others.length - 1].getAttribute("data-line")) + 1 : ids.length;
+        elementTo(drag, id, at, "desc");
+      } });
+    left.appendChild(list);
+    var add = actBtn("＋ Add line", "a new line: text, formula, graph …", function () {
+      libMenu(add, EL_KINDS.map(function (k) { return { label: k.name, run: function () { edAdd(id, "desc", k.id); } }; }), true);
+    }, "ed-addline");
+    left.appendChild(add);
+    var other = cl.sketches.filter(function (s) { return !s.lines.length; });
+    if (other.length) { left.appendChild(cdNode("div", "cd-label", "Other sketches")); other.forEach(function (s) { row(left, "s:" + s.id, "S" + skNo[s.id], "Sketch " + skNo[s.id], null); }); }
+    if (loose.length) {
+      left.appendChild(cdNode("div", "cd-label", "Other notes"));
+      loose.forEach(function (x, i) { row(left, "n:" + x, "N" + (i + 1), (byId(store.elements, x) || {}).name || "Explanation", null); });
+    }
+    function sketchBlock(s) {
+      var fr = cdNode("div", "cd-sk"), inn = cdNode("div", "cd-sk-in"), e = byId(store.elements, s.doc), btns = cdNode("div", "ed-tiles");
+      inn.appendChild(elStatic(s.doc)); fr.appendChild(inn);
+      fr.appendChild(cdNode("div", "cd-sk-cap", "Sketch " + skNo[s.id] + (s.lines.length > 1 ? " · shared by lines " + s.lines.map(function (x) { return lineNo[x]; }).join(", ") : s.lines.length ? "" : " · not attached to a line")));
+      if (e && (e.kind || "ink") !== "text" && e.kind !== "formula") btns.appendChild(actBtn("✎ Edit sketch", "", function () { edEdit(id, e); }, "ed-tile"));
+      btns.appendChild(actBtn("Delete sketch", "", function () { edDelSketch(id, s); }, "ed-tile ed-red"));
+      fr.appendChild(btns);
+      return fr;
+    }
+    function show() {
+      dyn.innerHTML = "";
+      var l = cl.lines.filter(function (x) { return x.id === edLine; })[0];
+      if (!l) {
+        var s = cl.sketches.filter(function (x) { return "s:" + x.id === edLine; })[0], nid = edLine && edLine.indexOf("n:") === 0 ? edLine.slice(2) : null;
+        if (s) { dyn.appendChild(cdNode("h3", "cd-title", "Sketch " + skNo[s.id])); dyn.appendChild(sketchBlock(s)); }
+        else if (nid) {
+          dyn.appendChild(cdNode("h3", "cd-title", (byId(store.elements, nid) || {}).name || "Explanation"));
+          var t = cdNode("div", "cd-txt"); t.appendChild(elStatic(nid)); dyn.appendChild(t);
+          dyn.appendChild(actBtn("Delete note", "", function () { edDelete(id, nid); }, "ed-del"));
+        } else dyn.appendChild(cdNode("p", "muted cd-none", "No lines yet. Use “＋ Add line”."));
+        return;
+      }
+      var r = byId(store.elements, l.id), k = r.kind || "ink", b = k === "text" || k === "formula" ? elBody(l.id) : null, first = true;
+      function touched() { if (first) { edPush(id); first = false; } saveCanvas(l.id); }
+      dyn.appendChild(cdNode("h3", "cd-title", "Line " + lineNo[l.id]));
+      var nameBox = edText(id, "input", r.name, function (v) { r.name = v; var nm = left.querySelector('[data-line="' + l.id + '"] .cd-name'); if (nm) nm.textContent = v || "Untitled line"; });
+      dyn.appendChild(edField("Name", nameBox));
+      if (k === "formula") dyn.appendChild(edField("Formula", formulaEditorEl(b.lines, function (ls) { touched(); b.lines = ls; })));
+      else if (k === "text") dyn.appendChild(edField("Short description", textEditorEl(b.text, function (v) { touched(); b.text = v; })));
+      else {
+        var c = cdNode("div", "cd-txt"); c.appendChild(elStatic(l.id)); dyn.appendChild(edField(k === "bi" ? "Original text (kept as it was)" : "Content", c));
+        if (k !== "bi") dyn.appendChild(actBtn("✎ Edit content", "", function () { edEdit(id, r); }, "ed-tile"));
+      }
+      dyn.appendChild(edField("Explanation", edText(id, "textarea", r.expl, function (v) { if (v) r.expl = v; else delete r.expl; })));
+      if (r.explEl && byId(store.elements, r.explEl)) {
+        var old = cdNode("div", "cd-txt"); old.appendChild(elStatic(r.explEl));
+        dyn.appendChild(edField("Earlier explanation (kept)", old));
+        dyn.appendChild(actBtn("Remove the earlier explanation", "", function () { var eid = r.explEl; edPush(id); delete r.explEl; store.elements = store.elements.filter(function (x) { return x.id !== eid; }); edGone[eid] = 1; saveStore(); renderSubPage(); }, "ed-tile"));
+      }
+      var tiles = cdNode("div", "ed-tiles");
+      function tile(label, on, run, cls) { var t = actBtn(label, "", run, "ed-tile" + (cls || "")); t.setAttribute("aria-pressed", on ? "true" : "false"); tiles.appendChild(t); return t; }
+      tile("None · Text only", !r.sketch, function () { edPush(id); delete r.sketch; saveStore(); renderSubPage(); });
+      cl.sketches.forEach(function (s) {
+        var nums = s.lines.map(function (x) { return lineNo[x]; });
+        tile("Sketch " + skNo[s.id] + " · " + (nums.length ? "Lines " + nums.join(", ") : "No lines"), r.sketch === s.id, function () { edPush(id); r.sketch = s.id; saveStore(); renderSubPage(); });
+      });
+      var nt = tile("＋ New sketch · Draw, graph or picture", false, function () {
+        libMenu(nt, [{ k: "ink", n: "Drawing or picture" }, { k: "graph", n: "Graph" }, { k: "tree", n: "Tree" }, { k: "table", n: "Table" }].map(function (o) {
+          return { label: o.n, run: function () { edAdd(id, "ill", o.k, function (eid) { var sk = { id: uid("sk_"), doc: eid }; store.cardSketches[id].push(sk); r.sketch = sk.id; }); } };
+        }), true);
+      }, " dash");
+      dyn.appendChild(edField("Sketch", tiles));
+      var cur = cl.sketches.filter(function (s) { return s.id === r.sketch; })[0];
+      if (cur) dyn.appendChild(sketchBlock(cur));
+      dyn.appendChild(actBtn("Delete line", "", function () { edDelete(id, l.id); }, "ed-del"));
+    }
+    right.appendChild(dyn); root.appendChild(left); root.appendChild(right);
+    show();
+    return root;
   }
 
   // ---- built-in cards: edited as elements ----
@@ -18126,7 +18262,7 @@ function __detabaseMain() {
   }
   function partEdit(pg, part) {
     var box = ovOpen("Edit · " + partLabel(pg.id, part), { wide: true, onCancel: done }), hist = [];
-    function save() { if (pg.builtin) pg.over = 1; psSaveBody(pg); }
+    function save() { psSaveBody(pg); }
     function done() { psRender(); }
     function push() { hist.push(JSON.stringify({ text: part.text, blocks: part.blocks })); }
     function draw() {
