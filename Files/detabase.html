@@ -1578,6 +1578,10 @@ if (window.PANEL) (function () {
   #psPane .cp-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 2px; }
   #psPane .cp-head h2 { font-size: 1.45rem; flex: 1 1 260px; min-width: 0; }
   #psPane .ps-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  /* the method edit mode (stage 5c): the tools in the head, the name box in the display panel */
+  #psPane .ps-edit-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #psPane .ps-edit-tools[hidden] { display: none; }
+  .ps-name-input { flex: 1 1 160px; min-width: 0; min-height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font: inherit; }
   #psTitle:hover { color: var(--accent); }
   .ps-crumb { margin: 2px 0 12px; }
   .ps-crumb:empty { display: none; }
@@ -2397,7 +2401,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B274</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B275</span>
     </div>
   </div>
 </div>
@@ -2667,6 +2671,8 @@ if (window.PANEL) (function () {
       <button id="psAddPart" type="button" class="btn-primary">＋ Part</button>
       <button id="psSource" type="button" class="btn-quiet">🖼 Source picture</button>
       <button id="psEdit" type="button" class="btn-quiet">✎ Open for editing</button>
+      <button id="psEditOn" type="button" class="btn-quiet">✎ Edit</button>
+      <span id="psEditTools" class="ps-edit-tools" hidden></span>
       <button id="psRename" type="button" class="btn-quiet">✎ Rename</button>
       <button id="psProps" type="button" class="btn-quiet">✎ Properties</button>
       <button id="psCourse" type="button" class="btn-quiet cs-ctl" hidden></button>
@@ -11569,28 +11575,87 @@ function __detabaseMain() {
       }
     });
   }
+  // ---- the method edit mode (stage 5c): ✎ Edit turns on Undo, Redo and ✓ Done in the head; the display
+  // panel edits the pressed part (name, kind, text, picture, up / down, delete). Undo keeps a snapshot of
+  // the parts before each change: the JSON of each part, its picture kept by reference (no copies).
+  var psEditing = {}, psHist = {};
+  function psHistOf(pg) { return psHist[pg.id] || (psHist[pg.id] = { undo: [], redo: [] }); }
+  function psSnapParts(pg) {
+    return psBody(pg.id).parts.map(function (p) {
+      var c = Object.assign({}, p); delete c.clip;
+      return { j: JSON.stringify(c), clip: p.clip || null };
+    });
+  }
+  function psSameSnap(a, b) {
+    return a.length === b.length && a.every(function (x, i) { return x.j === b[i].j && x.clip === b[i].clip; });
+  }
+  // called before each change; does nothing outside the edit mode
+  function psEdPush(pg) {
+    if (!psEditing[pg.id]) return;
+    var h = psHistOf(pg), s = psSnapParts(pg);
+    if (h.undo.length && psSameSnap(h.undo[h.undo.length - 1], s)) return;
+    h.undo.push(s); if (h.undo.length > 50) h.undo.shift(); h.redo = [];
+    psEdButtons(pg);
+  }
+  // Undo / Redo follow the stacks (updated in place: a change can come from a blur, so the buttons are not rebuilt)
+  function psEdButtons(pg) {
+    var h = psHistOf(pg);
+    Array.prototype.forEach.call($("psEditTools").querySelectorAll("button"), function (b) {
+      if (b.title === "undo") b.disabled = !h.undo.length;
+      if (b.title === "redo") b.disabled = !h.redo.length;
+    });
+  }
+  function psEdRestore(pg, from, to) {
+    if (!from.length) return;
+    to.push(psSnapParts(pg));
+    var s = from.pop(), body = psBody(pg.id);
+    body.parts = s.map(function (x) { var p = JSON.parse(x.j); if (x.clip) p.clip = x.clip; return p; });
+    psSaveBody(pg); psRender();
+  }
+  function psEditStart(pg) { psEditing[pg.id] = true; psHist[pg.id] = null; psRender(); }
+  function psEditDone(pg) { psEditing[pg.id] = false; psHist[pg.id] = null; psRender(); }
+  // the head in the edit mode: an "Editing" pill, Undo, Redo, ✓ Done; the other actions wait
+  var PS_ALWAYS = ["psAddPart", "psSource", "psRename", "psProps", "psSummary", "psDelete"];
+  function psActionsMode(pg, editing) {
+    PS_ALWAYS.forEach(function (id) { $(id).hidden = editing; });
+    ["psEdit", "psBld", "psOver", "psCourse"].forEach(function (id) { if (editing) $(id).hidden = true; });
+    $("psEditOn").hidden = editing;
+    var tools = $("psEditTools");
+    tools.innerHTML = ""; tools.hidden = !editing;
+    if (!editing) return;
+    var h = psHistOf(pg);
+    tools.insertAdjacentHTML("beforeend", '<span class="ed-pill">Editing</span>');
+    var u = actBtn("↶", "undo", function () { psEdRestore(pg, h.undo, h.redo); });
+    var r = actBtn("↷", "redo", function () { psEdRestore(pg, h.redo, h.undo); });
+    tools.appendChild(u); tools.appendChild(r);
+    psEdButtons(pg);
+    tools.appendChild(actBtn("✓ Done", "stop editing", function () { psEditDone(pg); }, "btn-primary"));
+  }
   function psRenamePart(pg, part) {
     askName("Rename part", "Leave it empty to go back to its category name.", part.name || "", function (n) {
-      part.name = n; psSaveBody(pg); psRender();
+      psEdPush(pg); part.name = n; psSaveBody(pg); psRender();
     });
   }
   function psSetPartCat(pg, part, cat) {
     if (!byId(partCats(), cat)) return;
-    part.cat = cat; psSaveBody(pg); psRender();
+    psEdPush(pg); part.cat = cat; psSaveBody(pg); psRender();
   }
   // a part's text: written, changed, or (when it has a picture) taken off
   function psSetPartClip(pg, part) {
+    psEdPush(pg);
     cropFromPdf({ title: (part.clip ? "Replace the picture · " : "Add a picture · ") + partLabel(pg.id, part), hint: "Draw a loop around the picture for this part.", saveLabel: "Use this →",
       onDone: function (clip) { part.clip = clip; psSaveBody(pg); psRender(); } });
   }
   function psRemovePartClip(pg, part) {
     if (!part.text) return;                  // a part keeps a picture or text
+    psEdPush(pg);
     var old = part.clip;
     part.clip = null; psSaveBody(pg); psRender();
     libToast("Took the picture off", { label: "Undo", run: function () { part.clip = old; psSaveBody(pg); psRender(); } });
   }
   function psDeletePart(pg, part) {
     if (!confirmDelete(partLabel(pg.id, part))) return;
+    psEdPush(pg);
     var body = psBody(pg.id);
     body.parts = body.parts.filter(function (x) { return x !== part; });
     var gone = {}; gone[refKey({ lvl: "st", id: part.id })] = 1;
@@ -11600,6 +11665,7 @@ function __detabaseMain() {
   function psMovePart(pg, i, dir) {
     var ps = psBody(pg.id).parts, j = i + dir;
     if (j < 0 || j >= ps.length) return;
+    psEdPush(pg);
     var tmp = ps[i]; ps[i] = ps[j]; ps[j] = tmp;
     psSaveBody(pg); psRender();
   }
@@ -11978,6 +12044,7 @@ function __detabaseMain() {
         var body = psBody(pg.id), was = body.parts.slice();
         var p = was.filter(function (x) { return x.id === drag.id; })[0]; if (!p) return;
         var next = was.filter(function (x) { return x !== p; });
+        psEdPush(pg);
         next.splice(index, 0, p);
         body.parts = next; psSaveBody(pg); psRender();
         libToast("Part order saved", { label: "Undo", run: function () { psBody(pg.id).parts = was; psSaveBody(pg); psRender(); } });
@@ -12158,7 +12225,22 @@ function __detabaseMain() {
     }).join("");
     sel.addEventListener("change", function () { psSetPartCat(pg, part, this.value); });
     head.appendChild(sel);
-    head.appendChild(actBtn("✎ Edit content", "change this part's text or picture", function () { partEdit(pg, part); }, "btn-quiet ps-mini"));
+    head.appendChild(actBtn("✎ Edit content", "change this part's text or picture", function () { psEdPush(pg); partEdit(pg, part); }, "btn-quiet ps-mini"));
+    if (psEditing[pg.id]) {
+      // the edit mode: the name box (saved on change; the row's name is updated without a redraw, so a tap on
+      // ✓ Done is never lost), and the picture buttons
+      var nm = document.createElement("input");
+      nm.type = "text"; nm.className = "ps-name-input"; nm.value = part.name || "";
+      nm.placeholder = partLabel(pg.id, part); nm.title = "name of this part (empty = its kind's name)";
+      nm.addEventListener("change", function () {
+        psEdPush(pg); part.name = this.value.trim(); psSaveBody(pg);
+        var row = document.querySelector('#psDoc .ps-stage[data-st="' + part.id + '"] .ps-step-name');
+        if (row) row.textContent = partLabel(pg.id, part);
+      });
+      head.querySelector("b").replaceWith(nm);
+      head.appendChild(actBtn(part.clip ? "Replace picture" : "Add picture", "change this part's picture", function () { psSetPartClip(pg, part); }, "btn-quiet ps-mini"));
+      if (part.clip && part.text) head.appendChild(actBtn("Take off picture", "take the picture off (the text stays)", function () { psRemovePartClip(pg, part); }, "btn-quiet ps-mini"));
+    }
     var at = psParts(pg.id).indexOf(part);
     head.appendChild(actBtn("▲", "move this part up", function () { psMovePart(pg, at, -1); }, "btn-quiet ps-mini"));
     head.appendChild(actBtn("▼", "move this part down", function () { psMovePart(pg, at, 1); }, "btn-quiet ps-mini"));
@@ -12189,6 +12271,7 @@ function __detabaseMain() {
     $("psOver").textContent = pg.overNew ? "↺ Reset to original (it changed in a newer build)" : "↺ Reset to original";
     var body = psBody(pg.id), legacy = !body.parts.length && !body.source;
     if ($("psEdit")) $("psEdit").hidden = !legacy;           // only a hand-written method opens in the board editor
+    psActionsMode(pg, !!psEditing[pg.id]);                  // the edit mode's head (stage 5c)
     // ---- the header ----
     var head = $("psHead");
     head.innerHTML = "";
@@ -21244,6 +21327,7 @@ function __detabaseMain() {
   if ($("psAddPart")) $("psAddPart").addEventListener("click", function () { var pg = psPageById(activePsPage); if (pg) psAddPart(pg); });
   if ($("psSource")) $("psSource").addEventListener("click", function () { var pg = psPageById(activePsPage); if (pg) psShowSource(pg); });
   if ($("psEdit")) $("psEdit").addEventListener("click", function () { if (activePsPage) openDocEditor(activePsPage); });
+  if ($("psEditOn")) $("psEditOn").addEventListener("click", function () { if (activePsPage) psEditStart(psPageById(activePsPage)); });
   if ($("psRename")) $("psRename").addEventListener("click", function () { if (activePsPage) libRename({ lvl: "p", id: activePsPage }); });
   if ($("psDelete")) $("psDelete").addEventListener("click", function () { if (activePsPage) libDelete({ lvl: "p", id: activePsPage }); });
   try { buildIndex(); } catch (e) { if (window.console) console.error("buildIndex:", e); }
