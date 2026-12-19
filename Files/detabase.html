@@ -477,7 +477,17 @@ if (window.PANEL) (function () {
   .pv-shelf-text { min-width: 0; display: flex; flex-direction: column; }
   .pv-shelf-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .86rem; font-weight: 600; }
   .pv-shelf-text small { color: var(--text-muted); font-size: .72rem; }
-  @media (max-width: 700px) { #pdfView .pv-shelf { display: none; } #pdfView .pv-scroll { margin-inline-start: 0; } }
+  /* under 700 px the shelf is a drawer (B285, like the side library): "☰ PDFs" in the bar slides it in over a dimmed
+     reader; a pick, the scrim, Esc or closing the PDF closes it. Hebrew (dir rtl) slides it in from the right. */
+  #pdfView .pv-shelf-menu { display: none; }
+  @media (max-width: 700px) {
+    #pdfView .pv-shelf-menu { display: inline-flex; }
+    #pdfView .pv-shelf { top: 0; bottom: 0; left: 0; z-index: 46; width: min(280px, 84vw); border-radius: 0 18px 18px 0; translate: -104% 0; transition: translate .25s ease-out; }
+    html[dir="rtl"] #pdfView .pv-shelf { left: auto; right: 0; border-radius: 18px 0 0 18px; translate: 104% 0; }
+    #pdfView.shelf-open .pv-shelf { translate: 0 0; }
+    #pdfView .pv-scroll { margin-inline-start: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { #pdfView .pv-shelf { transition: none; } }
   /* ---- marking the parts to keep ---- */
   .pv-bar .tool-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
   /* while cutting, the page does no scrolling of its own: the app moves it for fingers, so the
@@ -2470,7 +2480,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B284</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B285</span>
     </div>
   </div>
 </div>
@@ -2799,6 +2809,7 @@ if (window.PANEL) (function () {
 <div id="pdfView" hidden>
   <div class="pv-bar">
     <button type="button" id="pvBack" class="tool-btn">‹ Back</button>
+    <button type="button" id="pvShelfMenu" class="tool-btn pv-shelf-menu" aria-controls="pvShelf">☰ PDFs</button>
     <b id="pvTitle"></b>
     <span id="pvPages" class="pv-count"></span>
     <span class="pv-spacer"></span>
@@ -2807,6 +2818,7 @@ if (window.PANEL) (function () {
     <button type="button" id="pvFit" class="tool-btn" title="back to one page across the screen">Fit</button>
     <button type="button" id="pvIn" class="tool-btn" title="zoom in">＋</button>
   </div>
+  <div id="pvShelfScrim" class="side-scrim" hidden></div>
   <aside id="pvShelf" class="pv-shelf" aria-label="PDFs">
     <div class="pv-shelf-head"><b>PDFs</b><button type="button" id="pvShelfImport" class="tool-btn">＋ Import</button></div>
     <div id="pvShelfList" class="pv-shelf-list"></div>
@@ -8372,7 +8384,7 @@ function __detabaseMain() {
       b.innerHTML = '<span class="pv-shelf-thumb"></span><span class="pv-shelf-text"><span class="pv-shelf-name"></span><small></small></span>';
       b.querySelector(".pv-shelf-name").textContent = p.name || "PDF";
       b.querySelector("small").textContent = p.pages + (p.pages === 1 ? " page" : " pages");
-      b.addEventListener("click", function () { if (!on) { closePdf(); openPdf(p.id); } });
+      b.addEventListener("click", function () { pvShelfOpen(false); if (!on) { closePdf(); openPdf(p.id); } });
       list.appendChild(b);
       window.DBF.get("pdf_" + p.id).then(function (rec) {
         if (!rec || !rec.thumb) return;
@@ -8382,7 +8394,11 @@ function __detabaseMain() {
     });
   }
   $("pvShelfImport").addEventListener("click", function () { $("nbPdfFile").click(); });
+  // the shelf as a drawer under 700 px (B285, the same pattern as the side library's drawer)
+  var pvShelfMQ = window.matchMedia ? matchMedia("(max-width: 700px)") : null;
+  function pvShelfOpen(open) { $("pdfView").classList.toggle("shelf-open", !!open); $("pvShelfScrim").hidden = !open; }
   function closePdf() {
+    pvShelfOpen(false);
     pdfResetInput();
     if (pdfCut) pdfCutEnd();
     if (pdfView) {
@@ -19468,8 +19484,8 @@ function __detabaseMain() {
     else s = [refName(ref), bdDocTs(ref.id)];
     return JSON.stringify(s);
   }
-  // the kind of a block, for its colour dot and pill (B284): what it is, in the words the library uses
-  var BD_TYPE_COLOR = { Subject: "#0ea5e9", Tab: "#64748b", Card: "#f59e0b", Method: "#db2777", Part: "#8b5cf6", Text: "#10b981", Formula: "#3346d3", Graph: "#14b8a6", Drawing: "#f97316", Tree: "#84cc16", Table: "#6366f1", Element: "#64748b" };
+  // the kind of a block, for its type pill (B284): what it is, in the words the library uses. The colour dot is
+  // the block's own colour (b.c, B285), not the kind's.
   function bdTypeOf(ref) {
     var en;
     if (ref.lvl === "s") en = "Subject";
@@ -19478,7 +19494,7 @@ function __detabaseMain() {
     else if (ref.lvl === "p") en = "Method";
     else if (ref.lvl === "st") en = "Part";
     else { var e = byId(store.elements, ref.id), k = e && EL_KINDS.filter(function (x) { return x.id === e.kind; })[0]; en = k ? k.name : "Element"; }
-    return { name: L(en), color: BD_TYPE_COLOR[en] };
+    return L(en);
   }
   function bdContent(ctx, b, stamp) {
     var k = b.id + "|" + refKey(b.ref), kept = ctx.cache[k];
@@ -19648,8 +19664,9 @@ function __detabaseMain() {
       var name = there ? refLabel(b.ref) : "(deleted)", where = there ? assetCrumbs(b.ref).join(" › ") : "";   // where it sits (B181)
       if (r.name !== name) { r.name = name; r.title.textContent = name; }
       if (r.where !== where) { r.where = where; r.crumb.textContent = where; }
-      var ty = there ? bdTypeOf(b.ref) : { name: "", color: "" };
-      if (r.kindName !== ty.name) { r.kindName = ty.name; r.type.children[1].textContent = ty.name; r.type.children[0].style.background = ty.color; }
+      var ty = there ? bdTypeOf(b.ref) : "", dot = b.c || "";   // no colour yet = the CSS grey dot
+      if (r.kindName !== ty) { r.kindName = ty; r.type.children[1].textContent = ty; }
+      if (r.dotCol !== dot) { r.dotCol = dot; r.type.children[0].style.background = dot; }
       var page = bdContent(ctx, b, stamp);
       if (r.page !== page) {
         if (r.page && ctx.watch) ctx.watch.unobserve(r.page);
@@ -19970,6 +19987,7 @@ function __detabaseMain() {
   var BD_GAP = 24;
   function bdNewBlock(ps, ref, x, y, g) {
     var b = { id: uid("b_"), ref: { lvl: ref.lvl, id: ref.id }, x: x, y: y, w: BD_RW, h: BD_NEW_H };   // fitted into that box when first drawn (bdSize)
+    b.c = BD_COLORS[ps.blocks.length % BD_COLORS.length];   // its own colour (B285): the next in the palette; changed in the selection bar
     if (g) b.g = g;
     ps.blocks.push(b);
     return b;
@@ -20151,6 +20169,19 @@ function __detabaseMain() {
       el.appendChild(actBtn("⤢ Fit", "the whole item again (or double-tap it)", function () { bdIFit(bd.ctx, one); }));
     }
     if (ids.length > 1 && ids.every(function (id) { return byId(ps.blocks, id); })) el.appendChild(actBtn("▣ Group", "put them in one frame", bdGroupSel));
+    // each block's own colour (B285): the swatch paints every selected block (groups keep no colour)
+    var picked = ids.map(function (id) { return byId(ps.blocks, id); }).filter(Boolean);
+    if (picked.length) {
+      var cw = document.createElement("span");
+      cw.className = "bd-pal";
+      BD_COLORS.forEach(function (c) {
+        var s = actBtn("", "block color", function () { bdChange(function (q) { ids.forEach(function (id) { var b = byId(q.blocks, id); if (b) b.c = c; }); }); }, "bd-sw" + (picked.every(function (b) { return b.c === c; }) ? " on" : ""));
+        s.__now = true;
+        s.style.setProperty("--sw", c);
+        cw.appendChild(s);
+      });
+      el.appendChild(cw);
+    }
     if (isG) {
       el.appendChild(actBtn("✎ Rename", "", function () { askName("Rename group", "", one.name, function (n) { bdChange(function () { one.name = n; }); }); }));
       el.appendChild(actBtn("Ungroup", "keep the blocks, remove the frame", function () { bdUngroup(one); }));
@@ -20904,6 +20935,9 @@ function __detabaseMain() {
   if ($("nbImportPdf")) $("nbImportPdf").addEventListener("click", function () { $("nbPdfFile").click(); });
   if ($("nbPdfFile")) $("nbPdfFile").addEventListener("change", function () { importPdfFiles(this.files); this.value = ""; });
   if ($("pvBack")) $("pvBack").addEventListener("click", closePdf);
+  if ($("pvShelfMenu")) $("pvShelfMenu").addEventListener("click", function () { pvShelfOpen(true); });
+  if ($("pvShelfScrim")) $("pvShelfScrim").addEventListener("click", function () { pvShelfOpen(false); });
+  if (pvShelfMQ) pvShelfMQ.addEventListener("change", function () { pvShelfOpen(false); });
   if ($("pvIn")) $("pvIn").addEventListener("click", function () { pdfZoom(1.35); });
   if ($("pvOut")) $("pvOut").addEventListener("click", function () { pdfZoom(1 / 1.35); });
   if ($("pvFit")) $("pvFit").addEventListener("click", function () { pdfZoom(0); });
@@ -20995,7 +21029,7 @@ function __detabaseMain() {
     pdfZoom(1);   // re-lay the pages out at the new width
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && $("pdfView") && !$("pdfView").hidden) { e.preventDefault(); closePdf(); }
+    if (e.key === "Escape" && $("pdfView") && !$("pdfView").hidden) { e.preventDefault(); if ($("pdfView").classList.contains("shelf-open")) pvShelfOpen(false); else closePdf(); }
   });
 
   // ---- writing-page gestures: smooth pan / pinch-zoom / wheel-zoom + long-press "add" ----
