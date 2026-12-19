@@ -2419,7 +2419,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B288</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B289</span>
     </div>
   </div>
 </div>
@@ -16791,7 +16791,7 @@ function __detabaseMain() {
       where.textContent = create ? awAtName(d.at, kind) : assetWhere(ref);
       ls.appendChild(where);
       var mv = actBtn(create ? "Choose…" : "Move…", "where it sits in the library", function () {
-        if (create) awPickAt(kind, function (at) { d.at = at; draw(); }, mv);
+        if (create) awPickAt(kind, function (at) { d.at = at; draw(); });
         else assetMove(ref, mv);
       });
       ls.appendChild(mv);
@@ -16856,12 +16856,16 @@ function __detabaseMain() {
     if (at.lvl === "s") return subjectName(at.id);
     return refPath({ lvl: "t", id: at.id }) + " › " + tabLabel(at.id);
   }
-  function awPickAt(kind, then, anchor) {
+  // the place is picked here, and each step can make the new place (the same steps as the library's own picker)
+  function awPickAt(kind, then) {
     if (kind === "s" || kind === "sm") {
       var gs = kind === "sm" ? topGroups() : allGroupIds();
-      libMenu(anchor, gs.map(function (g) { return { label: groupName(g), run: function () { then({ lvl: "g", id: g }); } }; }));
+      pickOrNew("Which group?", "Pick the sidebar group, or make a new one.", gs.map(function (g) { return { id: g, name: groupName(g) }; }), "New group name…", function (gid, gnn) {
+        if (!gid) { gid = uid("g_"); store.groups.push({ id: gid, name: gnn }); setGroupClosed(gid, false); saveStore(); }
+        then({ lvl: "g", id: gid });
+      });
     } else if (kind === "c") pickLibTarget(null, function (tabId) { then({ lvl: "t", id: tabId }); }, null, { upTo: "t", title: "Where" });
-    else pickSubject("Which subject?", "", function (k) { then({ lvl: "s", id: k }); });
+    else pickLibTarget(null, function (sid) { then({ lvl: "s", id: sid }); }, null, { upTo: "s", title: "Where" });
   }
   function awCreate(d) {
     var n = d.name, at = d.at;
