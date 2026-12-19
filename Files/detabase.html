@@ -1089,6 +1089,12 @@ if (window.PANEL) (function () {
   .ed-add { min-height: 40px; margin-top: 8px; padding: 0 12px; border: 1px dashed var(--border-strong); border-radius: var(--r-sm); background: none; color: var(--text-secondary); font: inherit; cursor: pointer; }
   .ed-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
   .ed-tools button { min-width: 44px; min-height: 40px; }
+  .ed-row { position: relative; }
+  .ed-row.ed-sel { outline: 2px dashed var(--accent); outline-offset: 4px; border-radius: 12px; }
+  .ed-bar { position: absolute; top: -30px; inset-inline-end: 8px; z-index: 3; display: flex; gap: 2px; padding: 4px; border-radius: 12px; background: var(--text-primary); color: var(--bg); box-shadow: var(--shadow); }
+  .ed-tbtn { min-height: 44px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: inherit; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+  .lib-menu.lib-menu-grid { display: grid; grid-template-columns: 1fr 1fr; min-width: 300px; max-width: 340px; }
+  .lib-menu-grid .lm-head { grid-column: 1 / -1; }
   .ed-text textarea { width: 100%; min-height: 110px; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--bg); color: var(--text-primary); font: inherit; }
   .ed-prev { margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--border-strong); }
   .ed-mf { display: block; width: 100%; min-height: 48px; padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--bg); color: var(--text-primary); font-size: 1.15rem; }
@@ -2405,7 +2411,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B276</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B277</span>
     </div>
   </div>
 </div>
@@ -10144,7 +10150,7 @@ function __detabaseMain() {
     acts.appendChild(frPracticeEl(ref, renderSubPage));
     acts.appendChild(actBtn("✎ Edit", "change this card", function () {
       if (isBuiltinRef(ref) && !over) biOverride(ref.id);
-      cardEditing = ref.id; edOpen = {}; edGone = {}; edHist = { undo: [], redo: [] };
+      cardEditing = ref.id; edOpen = {}; edGone = {}; edHist = { undo: [], redo: [] }; edSel = null;
       renderSubPage();
     }));
     var spec = { mem: "k|" + ref.id, title: cardLabel(ref.id), redraw: renderSubPage, filters: [cardPartFilter()] };
@@ -17734,7 +17740,7 @@ function __detabaseMain() {
   }
   function assetOpen(ref) {
     if (awIsCoath(ref)) { coOpen(ref); return; }
-    if (ref.lvl === "c") { cardEditing = ref.id; edOpen = {}; edGone = {}; edHist = { undo: [], redo: [] }; openCardPage(ref.id); }
+    if (ref.lvl === "c") { cardEditing = ref.id; edOpen = {}; edGone = {}; edHist = { undo: [], redo: [] }; edSel = null; openCardPage(ref.id); }
     else if (ref.lvl === "mf") { var f = mfById(ref.id); spSetView(f.subject, "methods"); openSubjectRef(f.subject); }
     else openAnyRef(ref);
   }
@@ -18428,7 +18434,7 @@ function __detabaseMain() {
   //   A built-in card once edited: store.biOver[cardId] = { h } (h: its HTML's fingerprint then), and its
   //   blocks live on as the card's elements (element.ov = 1). "Reset to original" removes them.
   // ============================================================
-  var EL_KINDS = [{ id: "text", name: "Text" }, { id: "formula", name: "Formula" }, { id: "graph", name: "Graph" }, { id: "tree", name: "Tree" }, { id: "table", name: "Table" }, { id: "ink", name: "Drawing" }];
+  var EL_KINDS = [{ id: "text", name: "Text" }, { id: "formula", name: "Formula" }, { id: "graph", name: "Graph" }, { id: "ink", name: "Drawing" }, { id: "tree", name: "Tree" }, { id: "table", name: "Table" }];
   function elBody(id) { var c = loadCanvas(id); c.ps = c.ps || {}; return c.ps; }
   function formulaTex(lines) {
     var ls = (lines || []).filter(function (l) { return l.trim(); });
@@ -18760,7 +18766,7 @@ function __detabaseMain() {
   }
 
   // ---- the card editor (card page → ✎ Edit) ----
-  var cardEditing = null, edOpen = {}, edHist = { undo: [], redo: [] }, edGone = {};
+  var cardEditing = null, edOpen = {}, edHist = { undo: [], redo: [] }, edGone = {}, edSel = null;
   function edSnap(cardId) {
     var els = store.elements.filter(function (e) { return e.card === cardId; });
     return JSON.stringify({ els: els, bodies: els.map(function (e) { return e.kind && e.kind !== "ink" ? elBody(e.id) : null; }) });
@@ -18810,23 +18816,35 @@ function __detabaseMain() {
     var keys = {};
     Object.keys(edGone).forEach(function (id) { keys["e|" + id] = 1; killCanvas(id); });
     sumStripRefs(keys);
-    edGone = {}; edOpen = {}; edHist = { undo: [], redo: [] }; cardEditing = null;
+    edGone = {}; edOpen = {}; edHist = { undo: [], redo: [] }; cardEditing = null; edSel = null;
     saveStore(); renderSubPage();
+  }
+  // a block's own actions: Edit (in place or in its editor), Move to… (its part), Delete. They appear in a
+  // small toolbar above the block once it is tapped (edSel); tapping the block again closes it.
+  function edEdit(cardId, e, k) {
+    if (k === "graph") edGraph(cardId, e.id);
+    else if (k === "tree" || k === "table") edPt(cardId, e.id, k);
+    else if (k === "ink") openDocEditor(e.id);
+    else { if (edOpen[e.id]) delete edOpen[e.id]; else edOpen[e.id] = 1; renderSubPage(); }
   }
   function edBlockEl(cardId, e) {
     var d = libElementBlock(e), head = d.querySelector(".ue-head"), k = e.kind || "ink";
     d.classList.add("ed-row");
     head.querySelector(".ue-edit").remove();
     head.insertBefore(sheetGrip("drag to reorder, or into another part"), head.firstChild);
-    if (k !== "bi") head.appendChild(actBtn("✎", "edit it", function () {
-      if (k === "graph") edGraph(cardId, e.id);
-      else if (k === "tree" || k === "table") edPt(cardId, e.id, k);
-      else if (k === "ink") openDocEditor(e.id);
-      else { if (edOpen[e.id]) delete edOpen[e.id]; else edOpen[e.id] = 1; renderSubPage(); }
-    }, "ed-btn"));
-    var more = actBtn("▤", "which part it belongs to", function () { edPush(cardId); elPartMenu(more, e.id); }, "ed-btn");
-    head.appendChild(more);
-    head.appendChild(actBtn("🗑", "delete it", function () { edDelete(cardId, e.id); }, "ed-btn"));
+    d.addEventListener("click", function (ev) {
+      if (ev.target.closest("textarea, input, select, button, canvas, [contenteditable], .ed-bar")) return;
+      edSel = edSel === e.id ? null : e.id; renderSubPage();
+    });
+    if (edSel === e.id) {
+      d.classList.add("ed-sel");
+      var bar = document.createElement("div");
+      bar.className = "ed-bar";
+      if (k !== "bi") bar.appendChild(actBtn("Edit", "edit it", function () { edEdit(cardId, e, k); }, "ed-tbtn"));
+      bar.appendChild(actBtn("Move to…", "which part it belongs to", function () { edPush(cardId); elPartMenu(bar, e.id); }, "ed-tbtn"));
+      bar.appendChild(actBtn("Delete", "delete it", function () { edDelete(cardId, e.id); }, "ed-tbtn"));
+      d.appendChild(bar);
+    }
     if (edOpen[e.id]) {
       var b = elBody(e.id), slot = d.querySelector(".ue-body"), first = true;
       function touched() { if (first) { edPush(cardId); first = false; } saveCanvas(e.id); }
@@ -18844,8 +18862,8 @@ function __detabaseMain() {
       var sec = cardPartEl(box, p.id);
       els.filter(function (e) { return elPart(e) === p.id; }).forEach(function (e) { sec.appendChild(edBlockEl(id, byId(store.elements, e.id))); });
       spElementsDnd(sec, id);
-      var add = actBtn("＋ Add", "add to " + p.name, function () {
-        libMenu(add, EL_KINDS.map(function (k) { return { label: k.name, run: function () { edAdd(id, p.id, k.id); } }; }));
+      var add = actBtn("＋ Add to " + p.name, "add to " + p.name, function () {
+        libMenu(add, EL_KINDS.map(function (k) { return { label: k.name, run: function () { edAdd(id, p.id, k.id); } }; }), true);
       }, "ed-add");
       sec.appendChild(add);
     });
@@ -20485,10 +20503,10 @@ function __detabaseMain() {
   // ---- small popover menu ----
   var libMenuEl = null;
   function closeLibMenu() { if (libMenuEl) { libMenuEl.remove(); libMenuEl = null; } }
-  function libMenu(anchor, items) {
+  function libMenu(anchor, items, grid) {
     closeLibMenu();
     var m = document.createElement("div");
-    m.className = "lib-menu";
+    m.className = "lib-menu" + (grid ? " lib-menu-grid" : "");
     items.forEach(function (it) {
       if (!it) return;
       if (it.head) { var h = document.createElement("div"); h.className = "lm-head"; h.textContent = it.head; m.appendChild(h); return; }
