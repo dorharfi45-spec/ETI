@@ -2389,7 +2389,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B294</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B295</span>
     </div>
   </div>
 </div>
@@ -8048,6 +8048,49 @@ function __detabaseMain() {
     store.schema = 15;
     try { mainWrite(JSON.stringify(mainSnapshot())); } catch (e) {}
   })();
+  // B295, schema 16 (plan 2026-12-19-card-method-two-squares, stage 1): a card is a list of LINES and its pictures are
+  // SKETCHES. A line is a Description element (nothing is copied); it may carry `explEl` (the id of the Explanation
+  // element that explains it — kept as an element so handwriting and pictures are never lost), `expl` (a plain-text
+  // explanation, written from stage 5 on; the owner chose plain text, 2026-12-19) and `sketch` (a sketch id).
+  // store.cardSketches = { <card id>: [{ id: "sk_…", doc: <canvas doc id of the picture> }] }; two lines with the same
+  // sketch id show the same sketch. A card is "migrated" when it has a cardSketches entry (even an empty one).
+  // The links of an unmigrated card come from cardLegacyLinks, so the migration only writes what the reader would
+  // compute: the Explanation elements go to the lines in order (owner, 2026-12-19) — extra ones stay loose; the first
+  // Illustration is line 1's sketch, every other Illustration is a sketch of the card that no line points to yet.
+  // Nothing is deleted: the Explanation / Illustration elements stay exactly as they were.
+  function cardLegacyLinks(els) {
+    var descs = els.filter(function (e) { return (e.part || "desc") === "desc"; }),
+        expls = els.filter(function (e) { return e.part === "expl"; }),
+        ills = els.filter(function (e) { return e.part === "ill"; }),
+        out = { lines: descs.map(function (d, i) { return { id: d.id, explEl: expls[i] ? expls[i].id : null, sketchDoc: i === 0 && ills[0] ? ills[0].id : null }; }),
+                sketchDocs: ills.map(function (e) { return e.id; }), looseExpl: [] };
+    if (!descs.length) out.looseExpl = expls.map(function (e) { return e.id; }); else out.looseExpl = expls.slice(descs.length).map(function (e) { return e.id; });
+    return out;
+  }
+  (function migrateCardLines() {
+    if (store.schema >= 16) return;
+    var docs = {};
+    try {
+      libEnsure();
+      ((store.ps || {}).pages || []).forEach(function (pg) { var d = window.DBX.get(pg.id); if (d) docs[pg.id] = JSON.parse(JSON.stringify(d)); });
+      window.DBX.put("__pre_s16", { store: JSON.stringify(mainSnapshot()), docs: docs, ts: Date.now() });
+    } catch (e) {}
+    var sk = store.cardSketches = store.cardSketches || {}, by = {};
+    (store.elements || []).forEach(function (e, i) { (by[e.card] = by[e.card] || []).push({ e: e, o: e.order == null ? 1e4 + i : e.order }); });
+    Object.keys(by).forEach(function (cardId) {
+      if (sk[cardId]) return;
+      var els = by[cardId].sort(function (a, b) { return a.o - b.o; }).map(function (x) { return x.e; }), lk = cardLegacyLinks(els), docOf = {};
+      sk[cardId] = lk.sketchDocs.map(function (doc) { var s = { id: uid("sk_"), doc: doc }; docOf[doc] = s.id; return s; });
+      lk.lines.forEach(function (ln) {
+        var e = els.filter(function (x) { return x.id === ln.id; })[0];
+        if (ln.explEl) e.explEl = ln.explEl;
+        if (ln.sketchDoc) e.sketch = docOf[ln.sketchDoc];
+      });
+    });
+    ((store.ps || {}).pages || []).forEach(function (pg) { if (window.DBX.get(pg.id) || canvasCache[pg.id]) psBody(pg.id); });   // each part's cut picture becomes a sketch now (and the document is saved)
+    store.schema = 16;
+    try { mainWrite(JSON.stringify(mainSnapshot())); } catch (e) {}
+  })();
   var LF;                                    // the tables of the libFast that is running (SEARCH, "the library, read fast")
   function byId(list, id) {
     if (LF && list.length > 16) {
@@ -8300,14 +8343,30 @@ function __detabaseMain() {
   // stages becomes its source; one without stages becomes its only part (an Example if the method
   // was a standalone example, an Explanation otherwise).
   function psUpgrade(ps, pg) {
-    if (ps.parts) return false;
+    if (ps.parts) return psSketchUpgrade(ps);
     var stages = ps.stages || [];
     ps.parts = stages.map(function (st) { return { id: st.id, cat: "stage", name: /^Stage \d+$/.test(st.name || "") ? "" : (st.name || ""),   // an automatic "Stage N" is not a typed name
       clip: st.crop || null, text: "", assets: st.assets || [] }; });
     if (!stages.length && ps.main) ps.parts.push({ id: uid("st_"), cat: pg && pg.wasExample ? "example" : "explanation", name: "", clip: ps.main, text: "", assets: [] });
     ps.source = ps.main || null;
     delete ps.stages; delete ps.main;
+    psSketchUpgrade(ps);
     return true;
+  }
+  // B295 (schema 16): a method's pictures are SKETCHES. ps.sketches = [{ id: "sk_…", clip }] and a part's
+  // `sketch` is the id of the one it shows; two parts with the same id show the same sketch (shown from the
+  // method page of stage 3 on). A part's cut picture (`clip`) becomes its own sketch the first time the body is
+  // read (also a body that arrives later from a device on an older build); `part.clip` stays until the cut tool
+  // writes sketches (stage 5). Returns true when the body changed (the caller saves it).
+  function psSketchUpgrade(ps) {
+    var changed = false;
+    (ps.parts || []).forEach(function (pt) {
+      if (!pt.clip || pt.sketch) return;
+      if (!ps.sketches) ps.sketches = [];
+      var sk = { id: uid("sk_"), clip: pt.clip };
+      ps.sketches.push(sk); pt.sketch = sk.id; changed = true;
+    });
+    return changed;
   }
   function psBody(id) {
     var c = loadCanvas(id);
@@ -8640,6 +8699,32 @@ function __detabaseMain() {
   function cardElsByPart(cardId) {
     var els = libElements(cardId);
     return CARD_PARTS.reduce(function (out, p) { return out.concat(els.filter(function (e) { return elPart(e) === p.id; })); }, []);
+  }
+  // a card as lines + sketches (B295, plan 2026-12-19-card-method-two-squares): the one reader of the new shape.
+  //   { lines: [{ id, name, kind, expl, explEl, sketch }], sketches: [{ id, doc, lines: [line id] }],
+  //     loose: { expl: [element id], ill: [element id] } }   (loose = elements no line / sketch list points to yet)
+  // A card with no cardSketches entry is read through cardLegacyLinks (nothing written). Only the owner's own elements
+  // are listed here: a built-in card's blocks are page markup, read by the card page itself (stage 2).
+  function cardLines(cardId) {
+    var els = libElements(cardId), mig = (store.cardSketches || {})[cardId], lk = cardLegacyLinks(els), sks, lines;
+    if (mig) {
+      sks = mig.map(function (s) { return { id: s.id, doc: s.doc, lines: [] }; });
+      lines = els.filter(function (e) { return elPart(e) === "desc"; }).map(function (e) {
+        var r = byId(store.elements, e.id);
+        return { id: e.id, name: e.name, kind: e.kind, expl: r.expl || "", explEl: r.explEl && byId(store.elements, r.explEl) ? r.explEl : null, sketch: r.sketch || null };
+      });
+    } else {
+      sks = lk.sketchDocs.map(function (doc) { return { id: "sk_" + doc, doc: doc, lines: [] }; });
+      lines = lk.lines.map(function (l) {
+        var e = byId(store.elements, l.id);
+        return { id: e.id, name: e.name, kind: e.kind, expl: "", explEl: l.explEl, sketch: l.sketchDoc ? "sk_" + l.sketchDoc : null };
+      });
+    }
+    lines.forEach(function (l) { sks.forEach(function (s) { if (s.id === l.sketch) s.lines.push(l.id); }); });
+    var docs = sks.map(function (s) { return s.doc; });
+    return { lines: lines, sketches: sks, loose: {
+      expl: els.filter(function (e) { return e.part === "expl" && !lines.some(function (l) { return l.explEl === e.id; }); }).map(function (e) { return e.id; }),
+      ill: els.filter(function (e) { return e.part === "ill" && docs.indexOf(e.id) < 0; }).map(function (e) { return e.id; }) } };
   }
   function biPartOf(n) {
     var m = n.getAttribute("data-cpart"); if (m) return m;
