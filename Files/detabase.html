@@ -1167,6 +1167,10 @@ if (window.PANEL) (function () {
   .bd-row .ps-grip { touch-action: none; }
   .bd-rs { position: absolute; right: 0; bottom: 0; width: 30px; height: 30px; cursor: nwse-resize; background: linear-gradient(135deg, transparent 60%, var(--text-muted) 60%); }
   #sheetsPane .subj-sums { margin-top: 18px; }
+  /* subject colour (B276): a dot in the subject's colour; .none = no colour yet (a ring) */
+  .sj-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: middle; margin-inline-end: 4px; background: var(--c, transparent); box-shadow: inset 0 0 0 2px var(--c, var(--text-muted)); }
+  .sj-dot.none { background: transparent; box-shadow: inset 0 0 0 2px var(--text-muted); }
+  .sj-colbtn { padding-inline: 8px; }
   #bldPanel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 60; width: 300px; max-width: 86vw; display: flex; flex-direction: column; gap: 10px; padding: 14px; overflow-y: auto; background: var(--surface-1); border-left: 1px solid var(--border-strong); box-shadow: -4px 0 18px rgba(0,0,0,.18); }
   #bldPanel[hidden] { display: none; }
   #bldPanel.min { top: auto; bottom: 16px; width: auto; padding: 0; border: 1px solid var(--accent); border-radius: var(--r-md) 0 0 var(--r-md); overflow: hidden; }
@@ -2401,7 +2405,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B275</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B276</span>
     </div>
   </div>
 </div>
@@ -17044,13 +17048,14 @@ function __detabaseMain() {
     return sec;
   }  // a titled grid of sheet tiles, newest first
   // the subjects a sheet's items come from, by name, for the tile's line ("3 items · Physics, Algebra") (stage 6)
+  // (HTML: each name has its subject's colour dot, B276)
   function sheetSubjectsLine(its) {
-    var names = [];
+    var subs = [];
     its.forEach(function (r) {
       var k = libSubjectOf(r), nm = k ? subjectName(k) : "";
-      if (nm && names.indexOf(nm) < 0) names.push(nm);
+      if (nm && !subs.some(function (x) { return x.name === nm; })) subs.push({ name: nm, key: k });
     });
-    return names.join(", ");
+    return subs.map(function (x) { return subjColorMark(x.key) + escapeHtml(x.name); }).join(", ");
   }
   function sheetsSectionEl(title, sheets) {
     var list = sheets.slice().sort(function (a, b) { return (b.created || 0) - (a.created || 0); });
@@ -17065,7 +17070,7 @@ function __detabaseMain() {
       var its = sm.draft ? bldItems(sm) : sm.items;
       var preview = its.slice(0, 3).map(function (r) { return refLabel(r); }).join(" · ") + (its.length > 3 ? " …" : "");
       var subs = sheetSubjectsLine(its);
-      b.innerHTML = '<b>' + escapeHtml(sm.name) + '</b><small>' + its.length + (its.length === 1 ? " item" : " items") + (subs ? " · " + escapeHtml(subs) : "") + '</small>' +
+      b.innerHTML = '<b>' + escapeHtml(sm.name) + '</b><small>' + its.length + (its.length === 1 ? " item" : " items") + (subs ? " · " + subs : "") + '</small>' +
         (preview ? '<span class="sum-card-preview">' + escapeHtml(preview) + '</span>' : '');
       b.addEventListener("click", function () { if (sm.draft) bldStart(sm); else openSummary(sm.id); });
       var dots = actBtn("⋯", "more", function () {
@@ -17090,7 +17095,12 @@ function __detabaseMain() {
   function renderSheetsLib() {
     var host = $("sheetsPane"); if (!host) return;
     host.innerHTML = '<div class="cp-head"><h2>Study sheets and strategies</h2><span class="ps-actions"></span></div>';
-    host.querySelector(".ps-actions").appendChild(actBtn("＋ New asset", "a study sheet, or anything else", function () { newAssetHere("sm", null); }, "btn-primary"));
+    var hacts = host.querySelector(".ps-actions");
+    hacts.appendChild(actBtn("＋ Folder", "a new folder for study sheets and strategies", function () {
+      askName("New folder", "A folder for study sheets and strategies.", "", function (n) { if (addGroup(n, null)) { renderSheetsLib(); libToast("Created the folder “" + n + "”"); } });
+    }, "btn-quiet"));
+    hacts.appendChild(actBtn("＋ Study sheet", "a new study sheet", function () { newAssetHere("sm", null); }, "btn-primary"));
+    hacts.appendChild(actBtn("＋ Strategy", "a strategy is saved from the Clipboard: open it", function () { openBoard(); }, "btn-quiet"));
     var drafts = sumEnsure().filter(function (sm) { return sm.draft; }), any = false;
     if (drafts.length) host.appendChild(sheetsSectionEl("Drafts", drafts));
     host.insertAdjacentHTML("beforeend", '<h3 class="sl-head">Study sheets</h3>');
@@ -20708,7 +20718,37 @@ function __detabaseMain() {
     var key = shownSubjectKey();
     return key ? { s: { lvl: "s", id: key }, t: null } : null;
   }
-  // the subject page's header controls (B267): the course pill and the ⋯ menu (rename, hide / delete, new asset, …)
+  // ---- subject colour (B276): one colour per subject, from the eight BD_COLORS; store.subjColor[key] (absent = none) ----
+  function subjColorOf(key) {
+    var c = (store.subjColor || {})[key];
+    return BD_COLORS.indexOf(c) >= 0 ? c : "";           // only palette values ever reach a style attribute
+  }
+  function subjColorMark(key) {                           // the dot before a subject's name in a line of text
+    var c = subjColorOf(key);
+    return c ? '<i class="sj-dot" style="--c:' + c + '"></i>' : "";
+  }
+  function subjColorSet(key, c) {
+    if (!store.subjColor) store.subjColor = {};
+    if (c) store.subjColor[key] = c; else delete store.subjColor[key];
+    saveStore();
+    renderLibBar();
+    if (sheetsLib && $("sheetsPane") && !$("sheetsPane").hidden) renderSheetsLib();
+    renderSubjectPage();
+  }
+  function subjColorPick(key) {
+    var box = ovOpen("Subject colour");
+    box.body.innerHTML = '<p class="lw-hint">Shown on the subject page and on its study sheets.</p><div class="bd-pal"></div>';
+    var pal = box.body.querySelector(".bd-pal"), cur = subjColorOf(key);
+    BD_COLORS.forEach(function (c) {
+      var s = actBtn("", "", function () { box.close(true); subjColorSet(key, c); }, "bd-sw" + (cur === c ? " on" : ""));
+      s.style.setProperty("--sw", c); pal.appendChild(s);
+    });
+    box.buttons([
+      { label: "No colour", run: function () { box.close(true); subjColorSet(key, ""); } },
+      { label: "Close", primary: true, right: true, run: function () { box.close(); } }
+    ]);
+  }
+  // the subject page's header controls (B267): the subject's colour, the course pill and the ⋯ menu (rename, hide / delete, new asset, …)
   function renderLibBar() {
     var bar = $("pageCtl"); if (!bar) return;
     var cur = currentEtiRefs();
@@ -20716,6 +20756,9 @@ function __detabaseMain() {
     bar.innerHTML = "";
     if (!cur) return;
     var ref = cur.s;
+    var sc = actBtn("", "the subject's colour", function () { subjColorPick(ref.id); }, "btn-quiet sj-colbtn");
+    sc.innerHTML = '<i class="sj-dot' + (subjColorOf(ref.id) ? "" : " none") + '"' + (subjColorOf(ref.id) ? ' style="--c:' + subjColorOf(ref.id) + '"' : "") + '></i>';
+    bar.appendChild(sc);
     bar.appendChild(courseCtlEl(ref));
     var bd = usedBadge(ref); if (bd) bar.appendChild(bd);
     bar.appendChild(dotsBtn(ref));
