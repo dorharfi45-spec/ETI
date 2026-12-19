@@ -105,10 +105,9 @@ if (window.PANEL) (function () {
     line-height: 1.65;
     -webkit-text-size-adjust: 100%;
   }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 32px 20px 80px; }
-  /* ETI takes the width: the right-hand column is gone, so the content gets up to ~1600px beside the
-     sidebar. Running text inside it keeps a comfortable line length (below); the vines use it all. */
-  body.top-eti .wrap { max-width: 1860px; }
+  /* the app fills the whole window, however wide (B292, like Coath): the side list at the left edge, the page beside it.
+     Running text inside keeps a comfortable line length (below); the vines and grids use it all. */
+  .wrap { margin: 0; padding: 32px 24px 80px; }
   body.top-eti section.pane > p, body.top-eti section.pane > ul, body.top-eti section.pane > ol,
   body.top-eti .card p, body.top-eti .card li,
   body.top-eti .sp-card.bi > p, body.top-eti .sp-card.bi > ul, body.top-eti .sp-card.bi > ol { max-width: 78ch; }
@@ -2038,12 +2037,15 @@ if (window.PANEL) (function () {
   /* ---- the side list's top: the app's name (B291) and foot: Settings and Account under a line ---- */
   .sidebar > * { flex-shrink: 0; }
   .side-app { padding: 4px 10px 14px; font-size: 1.6rem; font-weight: 800; letter-spacing: -.01em; color: var(--text-primary); line-height: 1.1; }
-  .side-foot { position: sticky; bottom: 0; margin-top: auto; padding: 10px 0 16px; border-top: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: column; gap: 2px; }
-  .side-foot-btn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--tap); padding: 8px 10px; border-radius: var(--r-md);
-    border: 1px solid transparent; background: transparent; color: var(--text-primary); font-size: .95rem; font-weight: 500; text-align: start; position: relative; }
-  .side-foot-btn svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .side-foot-btn.on { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
-  @media (hover: hover) { .side-foot-btn:hover:not(.on) { background: color-mix(in srgb, var(--accent) 6%, transparent); } }
+  /* B292: two round icon buttons side by side (names in title / aria-label, Hebrew too) */
+  .side-foot { position: sticky; bottom: 0; margin-top: auto; padding: 12px 6px 16px; border-top: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: row; align-items: center; gap: 10px; }
+  .side-foot-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--surface-1); color: var(--text-secondary); box-shadow: 0 1px 2px rgba(0,0,0,.08);
+    transition: background .15s, color .15s, border-color .15s, transform .1s; }
+  .side-foot-btn svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .side-foot-btn:active { transform: scale(.94); }
+  .side-foot-btn.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  @media (hover: hover) { .side-foot-btn:hover:not(.on) { border-color: var(--accent); color: var(--accent); } }
   /* "+ folder" icon buttons (B291): a plus and a plain line folder, no colour */
   .ico-btn { display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
   .ico-folder { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
@@ -2296,8 +2298,8 @@ if (window.PANEL) (function () {
   </nav>
   <!-- Settings and Account (B291): their own section at the bottom of the side list, under a line -->
   <div class="side-foot">
-    <button type="button" id="navSettings" class="side-foot-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span>Settings</span></button>
-    <button type="button" id="navAccount" class="side-foot-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg><span>Account</span></button>
+    <button type="button" id="navSettings" class="side-foot-btn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></button>
+    <button type="button" id="navAccount" class="side-foot-btn" title="Account" aria-label="Account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg></button>
   </div>
 </aside>
 <div id="libDrawerScrim" class="side-scrim" hidden></div>
@@ -2384,7 +2386,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B291</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B292</span>
     </div>
   </div>
 </div>
