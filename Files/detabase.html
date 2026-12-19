@@ -2386,7 +2386,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B292</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B293</span>
     </div>
   </div>
 </div>
@@ -14599,7 +14599,22 @@ function __detabaseMain() {
     var sz = ctSize(T), b = T.els.allBox;
     return Math.min(sz[0] / (b[2] - b[0]), sz[1] / (b[3] - b[1])) * 0.92;
   }
-  function ctClampK(T, k) { return Math.max(ctAllK(T) * 0.5, Math.min(8, k)); }
+  // the furthest out shows everything (B292: was half of that), the nearest in is 8×
+  function ctClampK(T, k) { return Math.max(ctAllK(T), Math.min(8, k)); }
+  // B292: the view never leaves the clump of assets. Along each side: when all of it fits, the centre stays on its middle;
+  // zoomed in, the view pans up to its edge and no further. So zooming out slides back to the middle. The preview's room
+  // (the same inset ctFitTo leaves) is allowed as slack, so a selected item can sit beside the preview.
+  function ctClampView(T, v) {
+    var sz = ctSize(T), b = T.els && T.els.allBox; if (!v || !b || !sz[0] || !sz[1]) return v;
+    var k = ctClampK(T, v.k), il = 0, ib = 0;
+    if (T.sel) { if (ctPvSide(T)) il = Math.min(360, sz[0] * 0.45); else ib = sz[1] * 0.45; }
+    function axis(c, lo, hi, half, slack) {
+      if (hi - lo <= 2 * half) { var mid = (lo + hi) / 2; return Math.max(mid - slack, Math.min(mid + slack, c)); }
+      return Math.max(lo + half - slack, Math.min(hi - half + slack, c));
+    }
+    var cx = axis(v.cx, b[0], b[2], sz[0] / 2 / k, il / 2 / k), cy = axis(v.cy, b[1], b[3], sz[1] / 2 / k, ib / 2 / k);
+    return cx === v.cx && cy === v.cy && k === v.k ? v : { cx: cx, cy: cy, k: k };
+  }
   // the box in view; while the preview is open, in the part of the tree it leaves free (beside it on a
   // wide tree, above it on a narrow one)
   function ctFitTo(T, b, maxK) {
@@ -14612,7 +14627,8 @@ function __detabaseMain() {
   // zoom and pan are one transform on the whole drawing; names follow a frame later
   function ctApply(T) {
     var E = T.els; if (!E || !T.view) return;
-    var sz = ctSize(T), v = T.view; if (!sz[0]) return;
+    var sz = ctSize(T); if (!sz[0]) return;
+    var v = T.view = ctClampView(T, T.view);           // every pan, pinch, wheel, button and fly passes here
     E.world.setAttribute("transform", "translate(" + ctF(sz[0] / 2 - v.cx * v.k) + " " + ctF(sz[1] / 2 - v.cy * v.k) + ") scale(" + v.k.toFixed(5) + ")");
     if (E.k !== v.k) {
       E.k = v.k;
@@ -15079,7 +15095,8 @@ function __detabaseMain() {
         if (pan.moved < slop) return;
         press(null);
         holdStop(holdT);
-        T.view = { cx: pan.cx - dx / T.view.k, cy: pan.cy - dy / T.view.k, k: T.view.k };
+        T.view = ctClampView(T, { cx: pan.cx - dx / T.view.k, cy: pan.cy - dy / T.view.k, k: T.view.k });
+        pan.cx = T.view.cx + dx / T.view.k; pan.cy = T.view.cy + dy / T.view.k;   // held at an edge, dragging back moves at once
         T.focus = null; T.auto = null;
         ctApplySoon(T);
       }
