@@ -1371,7 +1371,17 @@ if (window.PANEL) (function () {
   .cd-bi .cp-part > .bi-on { margin-top: 10px; }
   .cd-bi .cp-part[data-part="ill"] > .bi-on { padding: 10px; border: 1px solid var(--border); border-radius: 14px; background: var(--ground); }
   @media (max-width: 899px) { .cd-two, .ps-two { display: block; height: auto; } .cd-left { margin-bottom: 16px; max-height: none; } .cd-right { min-height: 240px; } #subPage .cp-head { align-items: flex-start; } #subPage .cp-head h2 { flex-basis: 100%; } }
-  .cd-meta { margin: 0 0 8px; font-size: .9rem; }
+  .cc-cards { display: flex; flex-direction: column; }
+  .cc-tag { flex: none; margin-inline-start: auto; font-size: 12px; font-weight: 700; color: var(--text-muted); }
+  .cc-one { -webkit-line-clamp: 1; }
+  .cd-line.picked { background: var(--accent-soft); border-color: var(--accent); }
+  .cc-rhead { display: flex; align-items: center; gap: 12px; }
+  .cc-rhead .cd-title { flex: 1 1 auto; }
+  .cc-open { flex: none; min-height: 44px; border-radius: 12px; }
+  .cc-names { margin: 0; padding: 0; list-style: none; max-width: 60ch; }
+  .cc-names li { padding: 10px 0; font-weight: 600; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+  .cc-names li:first-child { border-top: 0; }
+  .cc-two .lk-box { padding: 8px 12px 4px; }
   .cp-letter { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 34px; height: 34px; border-radius: 9px; background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; font-size: 1rem; }
   .lib-menu .lm-dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; vertical-align: middle; }
   .lib-menu .lm-dot.none { border: 1.5px dashed var(--border-strong); }
@@ -2415,7 +2425,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B297</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B298</span>
     </div>
   </div>
 </div>
@@ -8920,7 +8930,7 @@ function __detabaseMain() {
     });
     var clearB = actBtn("Clear", "", function () {
       sel.ids = {};
-      Array.prototype.forEach.call(document.querySelectorAll(".cd-tile.picked"), function (x) { x.classList.remove("picked"); });
+      Array.prototype.forEach.call(document.querySelectorAll("[data-card].picked"), function (x) { x.classList.remove("picked"); });
       sel.paint();
     });
     bar.appendChild(clearB);
@@ -8942,7 +8952,7 @@ function __detabaseMain() {
     ab.addEventListener("click", function () {
       var on = ab.textContent === "All";
       ids.forEach(function (id) { if (on) sel.ids[id] = 1; else delete sel.ids[id]; });
-      Array.prototype.forEach.call(scopeEl.querySelectorAll(".cd-tile"), function (x) { x.classList.toggle("picked", on); });
+      Array.prototype.forEach.call(scopeEl.querySelectorAll("[data-card]"), function (x) { x.classList.toggle("picked", on); });
       sel.paint();
     });
     (sel.allPaints = sel.allPaints || []).push(paint);
@@ -9292,38 +9302,151 @@ function __detabaseMain() {
     letter.textContent = firstLetter ? firstLetter[0] : "";
     return letter;
   }
+  // ---- the Concept page (B298, plan 2026-12-19-card-method-two-squares, stage 4): two boxes ----
+  // Left: its cards, the methods that use it, what it builds on / is used by. Right: the pressed card or method —
+  // its title, an Open button, a line of what it is about, its line (step) names, and its first sketch.
+  // Built-in cards are only READ here (cloned, never moved), so nothing is taken out of its home.
+  var ccPress = {};
+  function ccAbout(s) { s = cdPlain(s); return s.length > 160 ? s.slice(0, 157) + "…" : s; }
+  function cardGlance(ref) {
+    var G = { about: "", names: [], sketch: null }, cl = cardLines(ref.id);
+    function note(name, text) { G.names.push(name); if (!G.about && text) G.about = ccAbout(text); }
+    if (isBuiltinRef(ref) && !biOverOf(ref.id)) {
+      var c = biEnsure().cards[ref.id];
+      (c ? c.nodes : []).forEach(function (n) {
+        var whole = n.matches(".card, .subject"), host = document.createElement("div");
+        if (!whole && n.matches("h3")) return;
+        host.appendChild(n.cloneNode(true));
+        var descs = whole ? Array.prototype.slice.call(host.querySelectorAll('.cp-part[data-part="desc"] > *')) : biPartOf(n) === "desc" ? [host.firstChild] : [];
+        descs.filter(function (d) { return !d.matches(".ue-extra"); }).forEach(function (d) {
+          var list = d.matches("ul, ol");
+          (list ? Array.prototype.slice.call(d.children) : [d]).forEach(function (it) {
+            var l = cdBiLine(it, list), tmp = document.createElement("div"); tmp.innerHTML = l.descHtml;
+            note(l.name, tmp.textContent);
+          });
+        });
+        if (!G.sketch) {
+          var ill = whole ? host.querySelector('.cp-part[data-part="ill"] > svg, .cp-part[data-part="ill"] > figure') : (n.matches("svg, figure") ? host.firstChild : null);
+          if (ill) { Array.prototype.forEach.call(ill.querySelectorAll("[id]"), function (x) { x.removeAttribute("id"); }); ill.removeAttribute("id"); G.sketch = function () { return ill; }; }
+        }
+      });
+    }
+    cl.lines.forEach(function (l) {
+      var text = l.kind === "text" ? (elBody(l.id).text || "") : l.expl || "";
+      note(l.name || "Line " + (G.names.length + 1), text);
+    });
+    if (!G.sketch && cl.sketches.length) G.sketch = function () { return elStatic(cl.sketches[0].doc); };
+    return G;
+  }
+  function methodGlance(pg) {
+    var body = psBody(pg.id), G = { about: pg.description || "", names: [], sketch: null };
+    body.parts.forEach(function (part) {
+      if (part.cat !== "example") G.names.push(partLabel(pg.id, part));
+      var sk = !G.sketch && psSketchOf(pg, part);
+      if (sk) G.sketch = function (w) { return psCropBlock(sk.clip, w); };
+    });
+    if (!G.about) { var p0 = body.parts.filter(function (p) { return p.cat !== "example"; })[0]; G.about = p0 ? psPreview(p0) : ""; }
+    return G;
+  }
+  function conceptTwoEl(tref, cards, methods, sel) {
+    var root = cdNode("div", "cd-two cc-two"), left = cdNode("div", "cd-left"), right = cdNode("div", "cd-right"), dyn = cdNode("div", "cd-dyn"), rows = {}, items = [];
+    function label(t) { left.appendChild(cdNode("div", "cd-label", t)); }
+    function press(it, byUser) {
+      ccPress[tref.id] = it.key;
+      Object.keys(rows).forEach(function (k) { rows[k].setAttribute("aria-pressed", k === it.key ? "true" : "false"); });
+      dyn.innerHTML = "";
+      var isCard = it.kind === "c", G = isCard ? cardGlance({ lvl: "c", id: it.id }) : methodGlance(psPageById(it.id));
+      var head = cdNode("div", "cc-rhead");
+      head.appendChild(cdNode("h3", "cd-title", it.name));
+      head.appendChild(actBtn(isCard ? "Open card ›" : "Open method ›", "", function () { if (isCard) openCardPage(it.id); else selectPsPage(it.id); }, "btn-primary cc-open"));
+      dyn.appendChild(head);
+      if (G.about) dyn.appendChild(cdNode("p", "cd-txt", G.about));
+      if (G.names.length) {
+        var ul = cdNode("ul", "cc-names");
+        G.names.forEach(function (n) { ul.appendChild(cdNode("li", "", n)); });
+        dyn.appendChild(ul);
+      }
+      if (G.sketch) {
+        var fr = cdNode("div", "cd-sk"), inn = cdNode("div", "cd-sk-in");
+        inn.appendChild(G.sketch(Math.max(200, libBlockWidth(right) - 80)));
+        fr.appendChild(inn); dyn.appendChild(fr);
+      }
+      right.scrollTop = 0;
+      if (byUser && matchMedia("(max-width: 899px)").matches) right.scrollIntoView({ block: "nearest" });
+    }
+    function row(parent, it, extra) {
+      var b = cdNode("button", "cd-line"); b.type = "button";
+      b.setAttribute("aria-pressed", "false");
+      if (it.kind === "c") b.setAttribute("data-card", it.id);
+      var body = cdNode("span", "cd-lbody");
+      body.appendChild(cdNode("span", "cd-name", it.name));
+      if (extra) extra(body);
+      b.appendChild(body);
+      if (it.tag) b.appendChild(cdNode("span", "cc-tag", it.tag));
+      if (it.kind === "c" && sel && sel.ids[it.id]) b.classList.add("picked");
+      b.addEventListener("click", function () {
+        if (it.kind === "c" && sel) {
+          if (sel.ids[it.id]) delete sel.ids[it.id]; else sel.ids[it.id] = 1;
+          b.classList.toggle("picked", !!sel.ids[it.id]);
+          if (sel.paint) sel.paint();
+        } else press(it, true);
+      });
+      parent.appendChild(b); rows[it.key] = b; items.push(it);
+    }
+    if (!cards.length && !methods.length) left.appendChild(cdNode("p", "muted cd-none", "No cards yet."));
+    if (cards.length) {
+      label("Cards");
+      var wrap = cdNode("div", "cc-cards");
+      cards.forEach(function (c) {
+        var G = cardGlance({ lvl: "c", id: c.id });
+        row(wrap, { key: "c" + c.id, kind: "c", id: c.id, name: cardLabel(c.id), tag: cardTagsOf(c.id)[0] || "" }, function (body) {
+          if (G.about) body.appendChild(cdNode("span", "cd-desc cc-one", G.about));
+        });
+      });
+      dndList(wrap, { type: "card", item: ".cd-line", axis: "y", handle: ".cd-line", id: function (x) { return x.getAttribute("data-card"); },
+        onDrop: function (drag, index) { cardTo(drag, tref.id, index); } });
+      left.appendChild(wrap);
+    }
+    if (methods.length) {
+      label("Methods");
+      methods.forEach(function (pg) { row(left, { key: "p" + pg.id, kind: "p", id: pg.id, name: pg.name }); });
+    }
+    left.appendChild(conceptLinksEl(tref.id));
+    right.appendChild(dyn);
+    root.appendChild(left); root.appendChild(right);
+    var start = items.filter(function (i) { return i.key === ccPress[tref.id]; })[0] || items[0];
+    if (start) press(start, false); else dyn.appendChild(cdNode("p", "muted cd-none", "Nothing here yet. Use ⋯ → ＋ New asset here."));
+    return { root: root, left: left };
+  }
   function renderConceptPage(host) {
     var tref = { lvl: "t", id: activeSub.id }, key = subSubjectOf(activeSub);
     var cards = libKids(tref).filter(function (c) { return courseIs(c); }), sel = selecting("t|" + tref.id);
     if (sel) sel.allPaints = [];
     var acts = subHeadEl(host, { label: "‹ " + subjectName(key), title: "back to the subject", run: function () { openTabRef(tref.id); } }, tabLabel(tref.id));
     acts.parentNode.insertBefore(conceptLetterEl(tref.id), acts.parentNode.querySelector("h2"));
-    if (cards.length) acts.appendChild(selectBtn("t|" + tref.id, "cards to give them a type"));
-    acts.appendChild(actBtn("＋ New asset", "a card in this concept, or anything else", function () { newAssetHere("c", { lvl: "t", id: tref.id }); }, "btn-primary"));
+    // methods that use the concept itself or one of its cards: "n methods" counts each once
+    var cmap = cardMethodsMap(), used = {};
+    store.ps.pages.forEach(function (pg) { if (methodCards(pg.id).some(function (x) { return x.ref.lvl === "t" && x.ref.id === tref.id; })) used[pg.id] = true; });
+    cards.forEach(function (c) { (cmap[c.id] || []).forEach(function (pg) { used[pg.id] = true; }); });
+    var methods = store.ps.pages.filter(function (pg) { return used[pg.id]; });
+    acts.appendChild(cdNode("span", "cd-pill", cards.length + (cards.length === 1 ? " card" : " cards") + " · " + methods.length + (methods.length === 1 ? " method" : " methods")));
+    if (sel) acts.appendChild(selectBtn("t|" + tref.id, "cards to give them a type"));
     acts.appendChild(frPracticeEl(tref, renderSubPage));
-    var bd = usedBadge(tref); if (bd) acts.appendChild(bd);
-    acts.appendChild(dotsBtn(tref));
-    var grid = cardGridEl(tref.id, cards, { sel: sel, methods: cardMethodsMap(), empty: "No cards yet." });
-    grid.classList.add("cc-page-grid");
+    var more = cards.length && !sel ? [{ label: "☑ Select cards…", run: function () { tileSel = { key: "t|" + tref.id, ids: {} }; cardsRedraw(); } }] : null;
+    var dots = document.createElement("button");
+    dots.type = "button"; dots.className = "lib-dots"; dots.textContent = "⋯"; dots.title = "manage this concept";
+    dots.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+    dots.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); openMgmtMenu(tref, dots, more); });
+    acts.appendChild(dots);
+    var two = conceptTwoEl(tref, cards, methods, sel);
     if (sel) {
       var bar = selBarEl(cardSelActions());
-      bar.insertBefore(selAllBtn(sel, cards.map(function (c) { return c.id; }), grid), bar.lastChild);
+      bar.insertBefore(selAllBtn(sel, cards.map(function (c) { return c.id; }), two.left), bar.lastChild);
       host.appendChild(bar);
       sel.paint();
     }
-    host.appendChild(grid);
+    host.appendChild(two.root);
     dndInto(host.querySelector(".cp-head"), { accepts: ["card"], onDrop: function (drag) { cardTo(drag, tref.id, null); } });
-    var whole = store.ps.pages.filter(function (pg) { return methodCards(pg.id).some(function (x) { return x.ref.lvl === "t" && x.ref.id === tref.id; }); });
-    // "n cards · used in n methods": a method counts once, whether it uses the concept or one of its cards
-    var cmap = cardMethodsMap(), used = {};
-    whole.forEach(function (pg) { used[pg.id] = true; });
-    cards.forEach(function (c) { (cmap[c.id] || []).forEach(function (pg) { used[pg.id] = true; }); });
-    var meta = document.createElement("p");
-    meta.className = "muted cd-meta";
-    meta.textContent = cards.length + (cards.length === 1 ? " card" : " cards") + " · used in " + Object.keys(used).length + (Object.keys(used).length === 1 ? " method" : " methods");
-    host.insertBefore(meta, host.querySelector(".cp-head").nextSibling);
-    if (whole.length) host.appendChild(subMethodsEl("Methods for the whole concept", whole));
-    host.appendChild(conceptLinksEl(tref.id));
     var credit = conceptCredit(tref.id);
     if (credit) { var cr = document.createElement("p"); cr.className = "muted cc-credit"; cr.textContent = credit; host.appendChild(cr); }
   }
