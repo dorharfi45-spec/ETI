@@ -71,8 +71,8 @@ if (window.PANEL) (function () {
     --shadow: 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent), 0 8px 24px color-mix(in srgb, var(--ink) 6%, transparent);
     --r-sm: 10px; --r-md: 12px; --r-lg: 16px; --tap: 44px; --danger: #dc2626;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
+  /* Dark tokens follow <html data-scheme>, set by applyAppearance() from the Mode choice (Auto = the system). */
+  :root[data-scheme="dark"] {
       --ground: #0f1220;
       --ink: #e8eaf2;
       --accent: #5868f0;
@@ -91,7 +91,6 @@ if (window.PANEL) (function () {
       --angle: #a78bfa;
       --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
       --danger: #f87171;
-    }
   }
 
   * { box-sizing: border-box; }
@@ -1006,7 +1005,7 @@ if (window.PANEL) (function () {
   .fr-line.fr-fading { --fr: #b45309; }
   .fr-line.fr-faded { --fr: var(--danger); }
   .fr-line[class*="fr-f"] { color: var(--fr); font-weight: 600; }
-  @media (prefers-color-scheme: dark) { .fr-line.fr-fading { --fr: #fbbf24; } }
+  :root[data-scheme="dark"] .fr-line.fr-fading { --fr: #fbbf24; }
   .sl-head { margin: 22px 0 0; font-size: 1.1rem; }
   .cc-credit { margin-top: 18px; font-size: .74rem; }
   .aw .lw-box { max-width: 620px; }
@@ -1131,6 +1130,11 @@ if (window.PANEL) (function () {
   .bd-sw { position: relative; width: var(--tap); height: var(--tap); min-width: var(--tap) !important; min-height: var(--tap) !important; padding: 0; border: 0 !important; border-radius: var(--r-md); background: none !important; box-shadow: none !important; cursor: pointer; }
   .bd-sw::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--sw); border: 2px solid var(--bg); box-shadow: 0 0 0 1px var(--border-strong); pointer-events: none; }
   .bd-sw.on::before { box-shadow: 0 0 0 3px var(--text-primary); }
+  /* Appearance (Settings): a row of swatches, mode pills and the "any colour" picker */
+  .ap-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .ap-row .course-sw { margin: 0; }
+  .ap-row .course-sw.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .ap-pick { width: var(--tap); height: var(--tap); padding: 0; border: 0; background: none; cursor: pointer; }
   .bd-main { position: relative; flex: 1; min-height: 0; display: flex; overflow: hidden; }
   .bd-side { width: 270px; max-width: calc(100% - 56px); flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; overflow: hidden; border-inline-end: 1px solid var(--border); background: var(--surface-1); }
   .bd-side[hidden] { display: none; }
@@ -1447,7 +1451,7 @@ if (window.PANEL) (function () {
   .ct-leaf.m-hit { fill: color-mix(in srgb, #f59e0b 30%, var(--bg)); }
   /* selected = bright, marked = dark (B226); their connections wear the same shade, softer. Weakest first. */
   :root { --ct-mark: #5b21b6; --ct-sel: #00bfe8; }
-  @media (prefers-color-scheme: dark) { :root { --ct-mark: #8b5cf6; --ct-sel: #5cf0ff; } }
+  :root[data-scheme="dark"] { --ct-mark: #8b5cf6; --ct-sel: #5cf0ff; }
   .ct-leaf.m-mconn, .ct-ring.m-mconn, .ct-method.m-mconn { stroke: color-mix(in srgb, var(--ct-mark) 45%, var(--bg)); stroke-width: 1.6; stroke-dasharray: none; }
   .ct-svg.marking .ct-leaf.m-mconn:not(.m-hit):not(.m-sel):not(.m-conn):not(.m-mk), .ct-svg.marking .ct-method.m-mconn:not(.m-hit):not(.m-sel):not(.m-conn):not(.m-mk) { opacity: .5; }
   .ct-leaf.m-board, .ct-ring.m-board, .ct-method.m-board { stroke: #16a34a; stroke-width: 3.6; stroke-dasharray: none; }
@@ -2401,6 +2405,26 @@ if (window.PANEL) (function () {
   </div>
   <div id="setPanelBox" class="set-box">
     <div class="set-row">
+      <span class="set-lbl">Mode</span>
+      <div id="apMode" class="ap-row"></div>
+    </div>
+    <div class="set-row">
+      <span class="set-lbl">Light background</span>
+      <div id="apLight" class="ap-row"></div>
+    </div>
+    <div class="set-row">
+      <span class="set-lbl">Dark background</span>
+      <div id="apDark" class="ap-row"></div>
+    </div>
+    <div class="set-row">
+      <span class="set-lbl">Accent</span>
+      <div id="apAccent" class="ap-row"></div>
+    </div>
+    <div class="set-row">
+      <span class="set-lbl">Look</span>
+      <button id="apReset" type="button" class="tool-btn" title="back to the start colours (the mode stays)">↺ Back to the start look</button>
+    </div>
+    <div class="set-row">
       <span class="set-lbl">Library</span>
       <button id="courseSw" type="button" class="course-sw" title="show one course only, or everything">🎓 Everything</button>
       <button id="langSw" type="button" class="course-sw lang-sw" title="the language of the app and the library">🌐 עברית</button>
@@ -2411,7 +2435,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B277</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B278</span>
     </div>
   </div>
 </div>
@@ -7441,6 +7465,85 @@ function __detabaseMain() {
     p.classList.add("leaving"); sc.classList.add("leaving");
     setTimeout(done, 170);
   }
+  // ===========================================================================
+  // APPEARANCE (B278) — the owner's colours in Settings: a mode (Auto / Light / Dark), a light and a dark
+  // background, one accent. Kept per device (localStorage "detabase.appearance"): never in the store, so it
+  // does not sync and needs no migration. A colour at its start value leaves the CSS in charge (no inline style).
+  // Text stays readable: a background too close to its text moves toward white or black; the text on the
+  // accent is white or ink, whichever reads better, and the accent moves until that pair reaches 4.5:1.
+  var AP_KEY = "detabase.appearance";
+  var AP_START = { mode: "auto", light: "#f6f7fb", dark: "#0f1220", accent: "#3346d3" };
+  var AP_MODES = [["auto", "Auto (follows the device)"], ["light", "Light"], ["dark", "Dark"]];
+  var AP_LIGHTS = [["#f6f7fb", "Cool white"], ["#fbf5df", "Soft yellow"], ["#eaf6ec", "Mint green"], ["#e9f3fc", "Sky blue"]];
+  var AP_DARKS = [["#0f1220", "Midnight"], ["#1c1c1f", "Dark gray"], ["#050505", "Black"]];
+  var AP_ACCENTS = [["#3346d3", "Blue"], ["#e5484d", "Red"], ["#16a34a", "Green"], ["#7c3aed", "Purple"], ["#ea580c", "Orange"], ["#0d9488", "Teal"]];
+  function apLoad() {
+    try { return Object.assign({}, AP_START, JSON.parse(localStorage.getItem(AP_KEY) || "{}")); }
+    catch (e) { return Object.assign({}, AP_START); }
+  }
+  function apLum(hex) {
+    var c = [1, 3, 5].map(function (i) { var v = parseInt(hex.substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function apContrast(a, b) { var x = apLum(a), y = apLum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function apMix(hex, toward, pct) {
+    return "#" + [1, 3, 5].map(function (i) {
+      var v = parseInt(hex.substr(i, 2), 16), t = parseInt(toward.substr(i, 2), 16);
+      return Math.round(v + (t - v) * pct / 100).toString(16).padStart(2, "0");
+    }).join("");
+  }
+  // move a colour toward `toward` (white or black) until `text` reads at 4.5:1; unchanged when it already does
+  function apFit(hex, text, toward) {
+    for (var p = 0; p < 100 && apContrast(apMix(hex, toward, p), text) < 4.5; p += 2) {}
+    return apMix(hex, toward, p);
+  }
+  function apAccent(accent) {
+    var on = apContrast(accent, "#ffffff") >= apContrast(accent, "#141a2e") ? "#ffffff" : "#141a2e";
+    return { accent: apFit(accent, on, on === "#ffffff" ? "#000000" : "#ffffff"), on: on };
+  }
+  function apScheme(ap) {
+    if (ap.mode === "light" || ap.mode === "dark") return ap.mode;
+    return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  function applyAppearance() {
+    var ap = apLoad(), root = document.documentElement, scheme = apScheme(ap), dark = scheme === "dark";
+    root.dataset.scheme = scheme;
+    root.style.colorScheme = scheme;
+    var ink = getComputedStyle(root).getPropertyValue("--ink").trim();
+    var base = dark ? ap.dark : ap.light;
+    if (base === (dark ? AP_START.dark : AP_START.light)) root.style.removeProperty("--ground");
+    else root.style.setProperty("--ground", apFit(base, ink, apLum(ink) < 0.3 ? "#ffffff" : "#000000"));
+    if (ap.accent === AP_START.accent) { root.style.removeProperty("--accent"); root.style.removeProperty("--on-accent"); }
+    else { var a = apAccent(ap.accent); root.style.setProperty("--accent", a.accent); root.style.setProperty("--on-accent", a.on); }
+  }
+  function apWrite(ap) {
+    try { localStorage.setItem(AP_KEY, JSON.stringify(ap)); } catch (e) {}
+    applyAppearance();
+  }
+  function apRow(id, list, current, key, swatch) {
+    var box = $(id); box.textContent = "";
+    list.forEach(function (item) {
+      var b = document.createElement("button"); b.type = "button"; b.title = item[1]; b.setAttribute("aria-label", item[1]);
+      if (swatch) { b.className = "bd-sw" + (current === item[0] ? " on" : ""); b.style.setProperty("--sw", item[0]); }
+      else { b.className = "course-sw" + (current === item[0] ? " on" : ""); b.textContent = item[1]; }
+      b.addEventListener("click", function () { var ap = apLoad(); ap[key] = item[0]; apWrite(ap); apRender(); });
+      box.appendChild(b);
+    });
+    if (swatch) {
+      var pick = document.createElement("input"); pick.type = "color"; pick.className = "ap-pick"; pick.value = current;
+      pick.title = "any colour"; pick.setAttribute("aria-label", "any colour");
+      pick.addEventListener("input", function () { var ap = apLoad(); ap[key] = pick.value; apWrite(ap); });
+      pick.addEventListener("change", apRender);
+      box.appendChild(pick);
+    }
+  }
+  function apRender() {
+    var ap = apLoad();
+    apRow("apMode", AP_MODES, ap.mode, "mode", false);
+    apRow("apLight", AP_LIGHTS, ap.light, "light", true);
+    apRow("apDark", AP_DARKS, ap.dark, "dark", true);
+    apRow("apAccent", AP_ACCENTS, ap.accent, "accent", true);
+  }
   function openSidePanel(kind) {
     if (sidePanelKind === kind) { closeSidePanel(); return; }
     closeSidePanel(true);
@@ -7488,6 +7591,13 @@ function __detabaseMain() {
   $("sideScrim").addEventListener("click", function () { closeSidePanel(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSidePanel(); });
   $("setNaming").addEventListener("click", function () { closeSidePanel(); openNamingCheck(); });
+  // Appearance: apply the saved look at boot, follow the device while Mode is Auto, and the reset button
+  applyAppearance(); apRender();
+  if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { if (apLoad().mode === "auto") { applyAppearance(); apRender(); } });
+  $("apReset").addEventListener("click", function () {
+    var ap = apLoad(); ap.light = AP_START.light; ap.dark = AP_START.dark; ap.accent = AP_START.accent;
+    apWrite(ap); apRender();
+  });
   $("acctFiles").addEventListener("click", function () { closeSidePanel(); selectTop("notebook"); });
   $("acctFree").addEventListener("click", function () { closeSidePanel(); deleteCrops(); });
   $("plImportFile").addEventListener("change", function () {
@@ -16451,7 +16561,7 @@ function __detabaseMain() {
   // the smallest circles are one path too.
   var CT_FAR = 3, CT_NS = "http://www.w3.org/2000/svg", ctKept = null;
   function ctModel() {
-    var rev = libRev(), dark = !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+    var rev = libRev(), dark = document.documentElement.dataset.scheme === "dark";
     if (ctKept && ctKept.rev === rev && ctKept.dark === dark) return ctKept;
     return ctKept = libFast(function () {
       var model = ctBuild();
