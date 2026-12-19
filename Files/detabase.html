@@ -2037,15 +2037,18 @@ if (window.PANEL) (function () {
   /* ---- the side list's top: the app's name (B291) and foot: Settings and Account under a line ---- */
   .sidebar > * { flex-shrink: 0; }
   .side-app { padding: 4px 10px 14px; font-size: 1.6rem; font-weight: 800; letter-spacing: -.01em; color: var(--text-primary); line-height: 1.1; }
-  /* B292: two round icon buttons side by side (names in title / aria-label, Hebrew too) */
-  .side-foot { position: sticky; bottom: 0; margin-top: auto; padding: 12px 6px 16px; border-top: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: row; align-items: center; gap: 10px; }
-  .side-foot-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border-radius: 50%;
-    border: 1px solid var(--border); background: var(--surface-1); color: var(--text-secondary); box-shadow: 0 1px 2px rgba(0,0,0,.08);
-    transition: background .15s, color .15s, border-color .15s, transform .1s; }
-  .side-foot-btn svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .side-foot-btn:active { transform: scale(.94); }
-  .side-foot-btn.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-  @media (hover: hover) { .side-foot-btn:hover:not(.on) { border-color: var(--accent); color: var(--accent); } }
+  /* B294: two small icon buttons side by side, looking like small bottom-bar buttons (.dock-btn): no fill or border
+     until hovered or open; the foot is the side list's own ground, under a faint line. Names in title / aria-label (Hebrew too). */
+  .side-foot { position: sticky; bottom: 0; margin-top: auto; padding: 10px 4px 14px; border-top: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
+    background: var(--ground); display: flex; flex-direction: row; align-items: center; gap: 4px; }
+  .side-foot-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 99px;
+    background: transparent; color: var(--text-secondary); transition: background .15s, color .15s; }
+  .side-foot-btn::before { content: ""; position: absolute; inset: -3px; }   /* a finger-sized target around the small button (::after is the sync badge) */
+  .side-foot-btn svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .side-foot-btn:active { transform: scale(.97); }
+  .side-foot-btn.on { background: var(--accent); color: var(--on-accent); }
+  @media (hover: hover) { .side-foot-btn:hover:not(.on) { background: var(--surface-2); color: var(--text-primary); } }
+  @media (max-width: 899px) { .side-foot { background: var(--bg); } }   /* the drawer's ground */
   /* "+ folder" icon buttons (B291): a plus and a plain line folder, no colour */
   .ico-btn { display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
   .ico-folder { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
@@ -2386,7 +2389,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B293</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B294</span>
     </div>
   </div>
 </div>
