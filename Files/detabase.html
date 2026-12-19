@@ -2419,7 +2419,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B289</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B290</span>
     </div>
   </div>
 </div>
@@ -9258,6 +9258,11 @@ function __detabaseMain() {
     if (!m[a].length) delete m[a];
     saveStore(); libAfterMove();
   }
+  // a builds on b (no save here: the caller saves)
+  function conceptLinkAdd(a, b) {
+    var m = conceptLinkMap(), l = m[a] = m[a] || [];
+    if (a !== b && l.indexOf(b) < 0) l.push(b);
+  }
   function conceptLinksEl(id) {
     var box = document.createElement("div");
     box.className = "lk-box";
@@ -9279,8 +9284,7 @@ function __detabaseMain() {
     }
     row("Builds on", conceptBuildsOn(id), function (x) { conceptUnlink(id, x); }, actBtn("＋ Add", "a concept that comes before this one", function () {
       pickLibTarget(null, function (x) {
-        var m = conceptLinkMap(), l = m[id] = m[id] || [];
-        if (x !== id && l.indexOf(x) < 0) l.push(x);
+        conceptLinkAdd(id, x);
         saveStore(); libAfterMove();
       }, null, { upTo: "t", title: "Builds on" });
     }, "ps-attach"));
@@ -11270,10 +11274,10 @@ function __detabaseMain() {
     box.appendChild(add);
     return box;
   }
+  function methodAddCard(pg, cid) { pg.cardIds = pg.cardIds || []; if (pg.cardIds.indexOf(cid) < 0) pg.cardIds.push(cid); }
   function methodConnectCard(pg, then) {
     pickLibTarget(null, function (cid) {
-      pg.cardIds = pg.cardIds || [];
-      if (pg.cardIds.indexOf(cid) < 0) pg.cardIds.push(cid);
+      methodAddCard(pg, cid);
       saveStore();
       libToast("Connected “" + pg.name + "” to " + cardLabel(cid));
       if (then) then(); else if (activePsPage === pg.id) renderPsPane();
@@ -16737,7 +16741,7 @@ function __detabaseMain() {
   //   (at = the place it was asked from: a subject key, a concept / tab id, or a folder id, as a ref)
   function assetWindow(ref, made) {
     if (ref && !assetExists(ref)) return;
-    var create = !ref, snap = awSnap(), d = create ? { kind: (made && made.kind) || "c", at: made && made.at, name: "" } : null;
+    var create = !ref, snap = awSnap(), d = create ? { kind: (made && made.kind) || "c", at: made && made.at, name: "", fromMap: !!(made && made.fromMap), links: [], q: "", pick: null, kindPick: null } : null;
     var box = ovOpen(create ? "New asset" : "Properties", { wide: true, onCancel: function () { awCur = null; if (!create) awRestore(snap); } });
     box.ov.classList.add("aw");
     function draw() {
@@ -16795,6 +16799,7 @@ function __detabaseMain() {
         else assetMove(ref, mv);
       });
       ls.appendChild(mv);
+      if (create && CONN_KINDS[d.kind]) awConnSection(body, d, draw);
       if (create) {
         var foot = document.createElement("div"); foot.className = "aw-foot";
         foot.appendChild(actBtn("Create", "", function () {
@@ -16868,23 +16873,23 @@ function __detabaseMain() {
     else pickLibTarget(null, function (sid) { then({ lvl: "s", id: sid }); }, null, { upTo: "s", title: "Where" });
   }
   function awCreate(d) {
-    var n = d.name, at = d.at;
+    var n = d.name, at = d.at, made = null;
     if (d.kind === "s") { addSubjectToGroup(at ? at.id : "base", n); return; }
     if (d.kind === "t") {
       var tid = uid("ut_");
       store.tabs.push({ id: tid, subject: at.id, name: n, created: Date.now() });
       libMove({ lvl: "t", id: tid }, at.id, null);
-      saveStore(); libAfterMove(); openConceptPage(tid);
+      made = { lvl: "t", id: tid };
     } else if (d.kind === "c") {
       var cid = uid("uc_");
       store.cards.push({ id: cid, tab: at.id, name: n, created: Date.now() });
       libMove({ lvl: "c", id: cid }, at.id, null);
-      saveStore(); libRefreshAll(); assetOpen({ lvl: "c", id: cid });
+      made = { lvl: "c", id: cid };
     } else if (d.kind === "p") {
       var pg = { id: uid("pp_"), subject: at.id, name: n, tags: [], assets: [], kind: null, description: "", alsoSubjects: [], methodIds: [], created: Date.now() };
       store.ps.pages.push(pg);
       psSaveBody(pg);
-      renderEtiTree(); selectPsPage(pg.id);
+      made = { lvl: "p", id: pg.id };
     } else if (d.kind === "mf") {
       mfEnsure().push({ id: uid("mf_"), subject: at.id, name: n, order: mfOf(at.id).length });
       saveStore(); spSetView(at.id, "methods"); openSubjectRef(at.id);
@@ -16895,10 +16900,88 @@ function __detabaseMain() {
       bldStart(sm);
       return;
     }
+    if (made) {
+      awLinks(made, d.links);
+      saveStore(); libRefreshAll(); renderEtiTree();
+      if (d.fromMap) {            // from the Map: the Map stays, and flies to the new item
+        openMiningScreen();
+        if (mainTree) ctSelect(mainTree, ctKeyOf(made));
+      } else if (made.lvl === "t") openConceptPage(made.id);
+      else if (made.lvl === "c") assetOpen(made);
+      else selectPsPage(made.id);
+    }
     libToast("Created “" + n + "”");
   }
   // "＋ New asset" from where it is pressed: what it most likely is, and where
-  function newAssetHere(kind, at) { assetWindow(null, { kind: kind, at: at }); }
+  //   fromMap: pressed on the Map (the Map stays open after Create)
+  function newAssetHere(kind, at, fromMap) { assetWindow(null, { kind: kind, at: at, fromMap: !!fromMap }); }
+  // ---- connections of a new asset: the New form's Connections section ----
+  //   each kind = a link the new item gets (to: the kind of thing searched for). Written when Create is pressed.
+  var CONN_KINDS = {
+    t: [{ id: "builds", name: "Builds on", to: "t" }, { id: "usedby", name: "Used by", to: "t" }],
+    p: [{ id: "uses", name: "Uses", to: "p" }, { id: "usedby", name: "Used by", to: "p" }, { id: "card", name: "Card", to: "c" }],
+    c: [{ id: "methodof", name: "Used by method", to: "p" }]
+  };
+  function awConnName(kind, id) { var k = (CONN_KINDS[kind] || []).filter(function (x) { return x.id === id; })[0]; return k ? k.name : id; }
+  // the same writers the asset's own Connections use: a = the new item (made), b = what it was linked to
+  function awLinks(made, links) {
+    (links || []).forEach(function (l) {
+      var a = made, b = l.ref;
+      if (a.lvl === "t" && l.kind === "builds") conceptLinkAdd(a.id, b.id);
+      else if (a.lvl === "t" && l.kind === "usedby") conceptLinkAdd(b.id, a.id);
+      else if (a.lvl === "p" && l.kind === "uses") linkMethods(psPageById(a.id), psPageById(b.id));
+      else if (a.lvl === "p" && l.kind === "usedby") linkMethods(psPageById(b.id), psPageById(a.id));
+      else if (a.lvl === "p" && l.kind === "card") methodAddCard(psPageById(a.id), b.id);
+      else if (a.lvl === "c" && l.kind === "methodof") methodAddCard(psPageById(b.id), a.id);
+    });
+  }
+  // the section: the links made so far (kind · name, ✕), then search the library, pick a kind, Connect
+  function awConnSection(body, d, redraw) {
+    var kinds = CONN_KINDS[d.kind], cs = awSec(body, "Connections");
+    if (!d.links.length) cs.insertAdjacentHTML("beforeend", '<p class="muted aw-why">No connections yet.</p>');
+    if (d.links.length) {
+      var list = document.createElement("div"); list.className = "ps-chips pc-list";
+      d.links.forEach(function (l, i) {
+        var chip = document.createElement("span"); chip.className = "ps-chip pc-chip";
+        chip.textContent = awConnName(d.kind, l.kind) + " · " + refName(l.ref);
+        chip.appendChild(actBtn("✕", "remove this connection", function () { d.links.splice(i, 1); redraw(); }, "ps-chip-x"));
+        list.appendChild(chip);
+      });
+      cs.appendChild(list);
+    }
+    if (!kinds.some(function (k) { return k.id === d.kindPick; })) d.kindPick = kinds[0].id;
+    var kr = document.createElement("div"); kr.className = "aw-kinds";
+    kinds.forEach(function (k) {
+      kr.appendChild(actBtn(k.name, "", function () { d.kindPick = k.id; redraw(); }, "aw-kind" + (k.id === d.kindPick ? " on" : "")));
+    });
+    cs.appendChild(kr);
+    var sb = document.createElement("input"); sb.type = "text"; sb.className = "aw-kw"; sb.value = d.q || "";
+    sb.placeholder = "Search the library to connect to…";
+    cs.appendChild(sb);
+    var res = document.createElement("div"); res.className = "lw-opts";
+    cs.appendChild(res);
+    cs.appendChild(actBtn("Connect", "", function () {
+      if (!d.pick) { libToast("Search and pick something to connect to first."); return; }
+      var dup = d.links.some(function (l) { return l.kind === d.kindPick && refKey(l.ref) === refKey(d.pick); });
+      if (!dup) d.links.push({ kind: d.kindPick, ref: d.pick });
+      d.pick = null; d.q = ""; redraw();
+    }, "btn-primary"));
+    function results() {
+      res.innerHTML = "";
+      if (!d.q) return;
+      var targets = kinds.map(function (k) { return k.to; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+      searchAssets(d.q, assetIndex(targets)).slice(0, 8).forEach(function (h) {
+        var ref = h.en.ref, b = document.createElement("button");
+        b.type = "button"; b.className = "lw-opt" + (d.pick && refKey(d.pick) === refKey(ref) ? " on" : "");
+        b.textContent = refName(ref) + (h.en.crumbs.length ? "  · " + h.en.crumbs.join(" › ") : "");
+        b.addEventListener("click", function () { d.pick = ref; results(); });
+        res.appendChild(b);
+      });
+      if (!res.children.length) res.innerHTML = '<p class="muted">Nothing found.</p>';
+    }
+    sb.addEventListener("input", function () { d.q = sb.value; d.pick = null; results(); });
+    results();
+  }
   function methodTagsEdit(pg) {
     var box = ovOpen("Tags · " + pg.name);
     function draw() {
@@ -20081,7 +20164,8 @@ function __detabaseMain() {
       show();
     });
   };
-  if ($("psNewBtn")) $("psNewBtn").addEventListener("click", function () { if (shownSubjectKey()) spNewHere(); else newAssetHere("p", null); });
+  // on the Map (not the library drawer) the new item flies the Map to itself after Create
+  if ($("psNewBtn")) $("psNewBtn").addEventListener("click", function () { if (shownSubjectKey()) spNewHere(); else newAssetHere("p", null, miningScreen && !document.body.classList.contains("lib-drawer")); });
   // back from a method: its subject's Methods page
   if ($("psBack")) $("psBack").addEventListener("click", function () {
     var pg = psPageById(activePsPage); if (!pg) { openMiningScreen(); return; }
