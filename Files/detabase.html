@@ -463,6 +463,21 @@ if (window.PANEL) (function () {
   .pv-page canvas { display: block; width: 100%; height: 100%; border-radius: 2px; }
   .pv-page .pv-num { position: absolute; left: -2px; top: -2px; font-size: .62rem; color: var(--text-muted);
     background: var(--surface-1); border: 1px solid var(--border); border-radius: 0 0 6px 0; padding: 1px 6px; }
+  /* the shelf beside the reader (B284, the mockup's pdfs-page): a floating list of every PDF on the left; the
+     pages are centred in what is left. Under 700 px there is no room for it: the reader is the whole screen. */
+  #pdfView .pv-shelf { position: absolute; top: 66px; bottom: 12px; left: 12px; z-index: 5; width: 260px; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); background: var(--surface-1); }
+  html[dir="rtl"] #pdfView .pv-shelf { left: auto; right: 12px; }
+  #pdfView .pv-scroll { margin-inline-start: 284px; }
+  .pv-shelf-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .pv-shelf-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+  .pv-shelf-item { display: flex; align-items: center; gap: 10px; min-height: var(--tap); padding: 6px; border: 1px solid transparent; border-radius: 12px; background: none; color: var(--text-primary); font: inherit; text-align: start; }
+  .pv-shelf-item.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .pv-shelf-thumb { flex-shrink: 0; width: 40px; height: 52px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+  .pv-shelf-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .pv-shelf-text { min-width: 0; display: flex; flex-direction: column; }
+  .pv-shelf-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .86rem; font-weight: 600; }
+  .pv-shelf-text small { color: var(--text-muted); font-size: .72rem; }
+  @media (max-width: 700px) { #pdfView .pv-shelf { display: none; } #pdfView .pv-scroll { margin-inline-start: 0; } }
   /* ---- marking the parts to keep ---- */
   .pv-bar .tool-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
   /* while cutting, the page does no scrolling of its own: the app moves it for fingers, so the
@@ -1160,13 +1175,14 @@ if (window.PANEL) (function () {
   .ap-pick { width: var(--tap); height: var(--tap); padding: 0; border: 0; background: none; cursor: pointer; }
   .bd-main { position: relative; flex: 1; min-height: 0; display: flex; overflow: hidden; }
   /* The floating controls (B282): the bar floats over the board as a pill, the library panel starts below it, the zoom
-     buttons sit at the bottom right. The library itself is unchanged (its edge still resizes and slides). */
+     buttons sit at the bottom right. The library panel floats (B284). */
   .bd-page > .bd-bar { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 6; border: 1px solid var(--border); border-radius: 22px; background: var(--surface-1); box-shadow: var(--shadow); padding: 6px 10px; }
   .bd-page > .bd-sel { margin-top: 64px; }
-  .bd-main > .bd-side { padding-top: 66px; }
   .bd-zoom { position: absolute; right: 16px; bottom: 84px; z-index: 6; display: flex; flex-direction: column; gap: 8px; }
   .bd-zbtn { width: var(--tap); height: var(--tap); padding: 0; border-radius: 14px; background: var(--surface-1); border: 1px solid var(--border); box-shadow: var(--shadow); font-size: 1.4rem; }
-  .bd-side { width: 270px; max-width: calc(100% - 56px); flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; overflow: hidden; border-inline-end: 1px solid var(--border); background: var(--surface-1); }
+  .bd-side { position: absolute; top: 66px; bottom: 12px; left: 12px; z-index: 5; width: 340px; max-width: calc(100% - 24px); display: flex; flex-direction: column; gap: 8px; padding: 10px; overflow: hidden; border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); background: var(--surface-1); }
+  html[dir="rtl"] .bd-side { left: auto; right: 12px; }
+  .bd-hide { flex-shrink: 0; width: var(--tap); height: var(--tap); padding: 0; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--bg); color: var(--text-primary); font: inherit; font-size: 1.3rem; }
   .bd-side[hidden] { display: none; }
   .bd-q { width: 100%; min-height: var(--tap); padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--bg); color: var(--text-primary); font: inherit; }
   .bd-list { flex: 1; min-height: 0; overflow-y: auto; }
@@ -1185,9 +1201,14 @@ if (window.PANEL) (function () {
   .bd-frame { position: absolute; border: 2px solid var(--border-strong); border-radius: var(--r-md); background: color-mix(in srgb, var(--accent) 5%, transparent); }
   .bd-ftitle { padding: 6px 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bd-block { position: absolute; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--surface-1); box-shadow: 0 1px 4px rgba(0,0,0,.14); }
-  .bd-bhead { position: relative; flex-shrink: 0; box-sizing: border-box; height: 46px; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 6px 10px; font-size: .82rem; font-weight: 700; border-bottom: 1px solid var(--border); }
+  .bd-bhead { position: relative; flex-shrink: 0; box-sizing: border-box; min-height: 46px; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 6px 10px; font-size: .82rem; font-weight: 700; border-bottom: 1px solid var(--border); }
   .bd-btitle, .bd-bcrumb { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bd-bcrumb { font-size: .7rem; font-weight: 500; color: var(--text-muted); }
+  /* the block's colour dot and type pill (B284, the mockup's clipboard-page) */
+  .bd-btype { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: .66rem; font-weight: 600; color: var(--text-muted); }
+  .bd-bdot { width: 9px; height: 9px; flex-shrink: 0; border-radius: 50%; background: var(--text-muted); }
+  .bd-bkind { min-width: 0; padding: 1px 8px; border: 1px solid var(--border-strong); border-radius: 999px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bd-bkind:empty { display: none; }
   .bd-bbody { position: relative; flex: 1; min-height: 0; overflow: hidden; pointer-events: none; }
   .bd-bscale { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
   .bd-bpage { box-sizing: border-box; padding: 6px 10px; }
@@ -1567,27 +1588,7 @@ if (window.PANEL) (function () {
   .bd-side.split { width: min(900px, 58vw); }
   .bd-side.split .bd-panes > .bd-list { flex: 0 0 300px; }
   /* narrow screens: the tree takes all but the handle's room */
-  @media (max-width: 700px) { .bd-side.treeview { width: 100%; } }
-  /* the library panel slides (B221): one handle — a grip, the "Library" tab, or the strip */
-  .bd-main.full > .bd-side { flex: 1; width: auto; max-width: none; }
-  .bd-main.full > .bd-stage { display: none; }
-  .bd-main.sliding > .bd-side { max-width: none; padding-inline: min(10px, 2%); }
-  .bd-side.snap { transition: width .18s ease-out; }
-  .bd-edge { position: relative; z-index: 5; flex: 0 0 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: col-resize; }
-  .bd-edge:focus { outline: none; }
-  .bd-eknob { position: absolute; top: 0; bottom: 0; inset-inline-start: -5px; width: 30px; }
-  .bd-eknob i { position: absolute; top: 50%; inset-inline-start: 5px; width: 18px; height: 76px; transform: translateY(-50%); border: 1px solid var(--border-strong); border-inline-start: 0; border-start-end-radius: 10px; border-end-end-radius: 10px; background: var(--surface-1); }
-  .bd-eknob i::after { content: ""; position: absolute; top: 50%; left: 50%; width: 4px; height: 36px; transform: translate(-50%, -50%); border-radius: 2px; background: var(--text-muted); }
-  .bd-edge[data-press] .bd-eknob i, .bd-edge:focus-visible .bd-eknob i, .bd-edge.will-snap .bd-eknob i { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--surface-1)); }
-  .bd-edge.will-snap .bd-eknob i::after { background: var(--accent); }
-  .bd-edge.m-hide, .bd-edge.m-full { cursor: pointer; }
-  .bd-etab { position: absolute; top: 50%; inset-inline-start: 0; width: var(--tap); height: 132px; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border-strong)); border-inline-start: 0; border-start-end-radius: var(--r-md); border-end-end-radius: var(--r-md); background: color-mix(in srgb, var(--accent) 14%, var(--surface-1)); color: var(--text-primary); box-shadow: var(--shadow); }
-  .bd-edge.m-full { flex-basis: 48px; }
-  .bd-estrip { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border-inline-start: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border-strong)); background: color-mix(in srgb, var(--accent) 14%, var(--surface-1)); color: var(--text-primary); }
-  .bd-etab i, .bd-estrip i { font-style: normal; font-size: 1.15rem; font-weight: 700; color: var(--accent); }
-  .bd-etab b, .bd-estrip b { writing-mode: vertical-rl; font-size: .84rem; font-weight: 700; white-space: nowrap; }
-  .bd-edge.m-hide[data-press] .bd-etab, .bd-edge.m-full[data-press] .bd-estrip, .bd-edge:focus-visible .bd-etab, .bd-edge:focus-visible .bd-estrip { background: color-mix(in srgb, var(--accent) 28%, var(--surface-1)); }
-  @media (prefers-reduced-motion: reduce) { .bd-side.snap { transition: none; } }
+  @media (max-width: 700px) { .bd-side.treeview { width: calc(100% - 24px); } }
   /* the Filters button and window (B220) */
   .bd-qrow { display: flex; gap: 6px; }
   .bd-qrow .bd-q { flex: 1; min-width: 0; }
@@ -2469,7 +2470,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B283</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B284</span>
     </div>
   </div>
 </div>
@@ -2806,6 +2807,10 @@ if (window.PANEL) (function () {
     <button type="button" id="pvFit" class="tool-btn" title="back to one page across the screen">Fit</button>
     <button type="button" id="pvIn" class="tool-btn" title="zoom in">＋</button>
   </div>
+  <aside id="pvShelf" class="pv-shelf" aria-label="PDFs">
+    <div class="pv-shelf-head"><b>PDFs</b><button type="button" id="pvShelfImport" class="tool-btn">＋ Import</button></div>
+    <div id="pvShelfList" class="pv-shelf-list"></div>
+  </aside>
   <div id="pvScroll" class="pv-scroll"></div>
   <div id="pvCutBar" class="pv-cutbar" hidden>
     <span id="pvCutCount"></span>
@@ -7646,6 +7651,7 @@ function __detabaseMain() {
   // a tap opens the match. The shared search view (SEARCH) draws them, with its own filter state; the Map keeps its own search.
   var sideSS = { kind: "all", grp: "", subj: "", course: "", tag: "", closed: {} }, sideQ = "";
   function sideSearch(fresh) {
+    requestAnimationFrame(function () { setTimeout(function () { if (!fresh || fresh()) mapHits(); }, 0); });   // the Map follows (B284)
     var res = $("libSearchRes"), on = !!sideQ.trim();
     $("libSearchClear").hidden = !sideQ;
     $("etiTree").hidden = on; res.hidden = !on;
@@ -8181,6 +8187,7 @@ function __detabaseMain() {
     });
   }
   function renderPdfShelf() {
+    renderPvShelf();                                      // the reader's shelf too (B284)
     var grid = $("nbPdfGrid"); if (!grid) return;
     store.pdfs = store.pdfs || [];
     var q = (($("nbBankSearch") || {}).value || "").trim().toLowerCase();
@@ -8244,6 +8251,7 @@ function __detabaseMain() {
     host.hidden = false;
     document.body.style.overflow = "hidden";
     pdfView = { id: id, zoom: 1, doc: null, slots: [], pos: null, mt: null, pagesEl: null };
+    renderPvShelf();
     pdfOpen(id).then(function (doc) {
       if (!pdfView || pdfView.id !== id) return;
       pdfView.doc = doc;
@@ -8353,6 +8361,27 @@ function __detabaseMain() {
     if (pdfCut) pdfDrawMarks();   // marks live in page units, so they just re-place themselves
     pdfSweep();
   }
+  // the shelf beside the reader (B284): every PDF, the open one marked; a tap switches to that PDF
+  function renderPvShelf() {
+    var list = $("pvShelfList"); if (!list) return;
+    list.innerHTML = "";
+    (store.pdfs || []).slice().sort(function (a, b) { return (b.added || 0) - (a.added || 0); }).forEach(function (p) {
+      var on = !!pdfView && pdfView.id === p.id, b = document.createElement("button");
+      b.type = "button"; b.className = "pv-shelf-item" + (on ? " on" : "");
+      if (on) b.setAttribute("aria-current", "true");
+      b.innerHTML = '<span class="pv-shelf-thumb"></span><span class="pv-shelf-text"><span class="pv-shelf-name"></span><small></small></span>';
+      b.querySelector(".pv-shelf-name").textContent = p.name || "PDF";
+      b.querySelector("small").textContent = p.pages + (p.pages === 1 ? " page" : " pages");
+      b.addEventListener("click", function () { if (!on) { closePdf(); openPdf(p.id); } });
+      list.appendChild(b);
+      window.DBF.get("pdf_" + p.id).then(function (rec) {
+        if (!rec || !rec.thumb) return;
+        var img = new Image(); img.alt = ""; img.src = rec.thumb;
+        b.querySelector(".pv-shelf-thumb").appendChild(img);
+      });
+    });
+  }
+  $("pvShelfImport").addEventListener("click", function () { $("nbPdfFile").click(); });
   function closePdf() {
     pdfResetInput();
     if (pdfCut) pdfCutEnd();
@@ -15572,7 +15601,6 @@ function __detabaseMain() {
   // that use it, and tapping another narrows again — which is how you look a method up by what it
   // needs rather than by what it is called.
   // ============================================================
-  var mainQ = "";
   // one vine: the page, then its concepts in order
   function vineRowEl(pg) {
     var row = document.createElement("div");
@@ -15669,39 +15697,20 @@ function __detabaseMain() {
     box.buttons([{ label: "Done", primary: true, right: true, run: function () { box.close(true); } }]);
   }
   // ---- the main page's search: the shared search view (SEARCH); tap opens, ⋯ / hold = the asset window ----
-  var mainSS = { kind: "all", grp: "", subj: "", course: "", tag: "", closed: {} }, mainTree = null;
+  var mainTree = null;
   function openAnyRef(ref) {
     if (ref.lvl === "sm") { var sm = summaryById(ref.id); if (sm && sm.draft) bldStart(sm); else openSummary(ref.id); }
     else if (ref.lvl === "sg") openStrat(ref.id);
     else openRef(ref);
   }
-  function mainResults(box) {
-    mainSS.q = mainQ;
-    searchView(box, mainSS, {
-      redraw: function () { mainSearch(); },
-      numbers: function (tk) { if (!mainTree) return; ctSelect(mainTree, tk); var tb = document.querySelector("#etiMain .em-tree"); if (tb) tb.scrollIntoView({ block: "nearest", behavior: "smooth" }); },
-      row: function (en, row, main) {
-        main.classList.add("em-hit-main"); main.setAttribute("role", "button"); main.tabIndex = 0;
-        main.addEventListener("click", function () { openAnyRef(en.ref); });
-        assetHoldToOpen(main, en.ref);
-        row.appendChild(actBtn("⋯", "properties", function () { assetWindow(en.ref); }, "em-hit-x"));
-      }
-    });
-  }
-  // the search changed: the list at once, the tree's marks once that is on screen (fresh: still the newest)
-  function mainSearch(fresh) {
-    var host = $("etiMain"), res = host && host.querySelector(".em-results"); if (!res) return;
-    mainResults(res);
-    requestAnimationFrame(function () {
-      setTimeout(function () {
-        if ((fresh && !fresh()) || !res.isConnected || !miningScreen) return;
-        mainTreeHits();
-        ctUpdate(mainTree, host.querySelector(".em-tree"));
-      }, 0);
-    });
-  }
-  function mainTreeHits() {
-    ctSetHits(mainTree, mainQ.trim() ? mainSS.shown.map(function (en) { return en.ref; }) : null, JSON.stringify([mainQ.trim().toLowerCase(), mainSS.kind, mainSS.grp, mainSS.subj, mainSS.course, mainSS.tag]));
+  // the side search works on the Map too (B284): its matches light up on the tree, the same way the Clipboard's
+  // library search marks its tree; nothing typed = no highlights
+  function mapHits() {
+    var host = $("etiMain"), tb = host && host.querySelector(".em-tree");
+    if (!mainTree || !tb) return;
+    var q = sideQ.trim().toLowerCase();
+    ctSetHits(mainTree, q ? sideSS.shown.map(function (en) { return en.ref; }) : null, JSON.stringify([q, sideSS.kind, sideSS.grp, sideSS.subj, sideSS.course, sideSS.tag]));
+    ctUpdate(mainTree, tb);
   }
   // ============================================================
   // THE CONCEPT TREE — the main page's map of the library
@@ -15979,8 +15988,8 @@ function __detabaseMain() {
   function workSave() {
     clearTimeout(workT); workT = null;
     var old = workOld(), out = { board: old.board, main: old.main };
-    if (bd) out.board = { q: bd.q, ss: bd.ss && { closed: bd.ss.closed }, libView: bd.libView, side: bd.side, full: bd.full, showAll: bd.showAll, sel: bd.sel, view: workBoardView(), tree: workTree(bd.tree, (old.board || {}).tree) };
-    if (mainTree) out.main = { q: mainQ, ss: { kind: mainSS.kind, grp: mainSS.grp, subj: mainSS.subj, course: mainSS.course, tag: mainSS.tag, closed: mainSS.closed }, tree: workTree(mainTree) };
+    if (bd) out.board = { q: bd.q, ss: bd.ss && { closed: bd.ss.closed }, libView: bd.libView, side: bd.side, showAll: bd.showAll, sel: bd.sel, view: workBoardView(), tree: workTree(bd.tree, (old.board || {}).tree) };
+    if (mainTree) out.main = { tree: workTree(mainTree) };
     var s = JSON.stringify(out);
     try { sessionStorage.setItem(WORK_KEY, s); } catch (e) {}
     try { localStorage.setItem(WORK_KEY, s); } catch (e) {}
@@ -15995,7 +16004,7 @@ function __detabaseMain() {
   document.addEventListener("visibilitychange", function () { if (document.hidden) workSave(); });
   function workBoard() {                              // the board is being made: as it was left
     var w = workOld().board; if (!w) return;
-    bd.q = w.q || ""; bd.libView = w.libView; bd.side = w.side !== false; bd.full = !!w.full; bd.showAll = !!w.showAll;
+    bd.q = w.q || ""; bd.libView = w.libView; bd.side = w.side !== false; bd.showAll = !!w.showAll;
     if (w.view && w.view.k > 0) ["x", "y", "k"].forEach(function (k) { bd.view[k] = w.view[k]; });
     var ps = bdData();
     Object.keys(w.sel || {}).forEach(function (id) { if (nodeOf(ps, id)) bd.sel[id] = w.sel[id]; });
@@ -16848,31 +16857,15 @@ function __detabaseMain() {
     var host = $("etiMain"); if (!host) return;
     libEnsure();
     if (!host.querySelector(".em-tree")) etiMainMake(host);
-    var input = host.querySelector(".em-search");
-    if (document.activeElement !== input) input.value = mainQ;
-    mainResults(host.querySelector(".em-results"));
-    mainTreeHits();
-    ctUpdate(mainTree, host.querySelector(".em-tree"));
-    if (mainQ && document.activeElement !== input) { input.focus({ preventScroll: true }); input.setSelectionRange(input.value.length, input.value.length); }
+    mapHits();
   }
   function etiMainMake(host) {
     host.innerHTML =
       '<div class="cc-bar em-libbar"></div>' +
-      '<div class="em-searchrow"><input type="search" class="em-search" placeholder="Search by name — subjects, concepts, cards, methods, study sheets, strategies" autocomplete="off">' +
-      '<button type="button" class="em-clear" title="clear">✕</button></div>' +
-      '<div class="em-res"><div class="em-results"></div></div><div class="em-tree"></div>';
+      '<div class="em-tree"></div>';
     host.querySelector(".em-libbar").appendChild(actBtn("📚 Study sheets and strategies", "every study sheet, and make new ones", openSheetsLib, "btn-quiet"));
     host.querySelector(".em-libbar").appendChild(actBtn("🧷 Clipboard", "a big board to lay out and connect library items", openBoard, "btn-quiet"));
-    var input = host.querySelector(".em-search"), was = !mainTree && workOld().main;
-    if (was) { mainQ = was.q || ""; Object.keys(was.ss || {}).forEach(function (k) { if (was.ss[k] !== undefined && was.ss[k] !== null) mainSS[k] = was.ss[k]; }); }
-    srchTyping(input, function (fresh) { mainQ = input.value; mainSearch(fresh); });
-    host.querySelector(".em-clear").addEventListener("click", function () { mainQ = input.value = ""; mainSearch(); });
-    // the list and the tree mark each other (B183): the tree numbers the results as the list does; a
-    // number in the list chooses its point on the tree, a point chosen on the tree lights its rows
-    mainTree = mainTree || ctTree({ mode: "open", onPick: function (key) {
-      srchReveal(document.querySelector("#etiMain .em-results"), mainSS, key);
-      Array.prototype.forEach.call(document.querySelectorAll("#etiMain .sr-row"), function (r) { r.classList.toggle("sel", !!key && r.getAttribute("data-tk") === key); });
-    } });
+    mainTree = mainTree || ctTree({ mode: "open" });
   }
   // ============================================================
   // METHOD FOLDERS — a subject's methods, grouped
@@ -19475,6 +19468,18 @@ function __detabaseMain() {
     else s = [refName(ref), bdDocTs(ref.id)];
     return JSON.stringify(s);
   }
+  // the kind of a block, for its colour dot and pill (B284): what it is, in the words the library uses
+  var BD_TYPE_COLOR = { Subject: "#0ea5e9", Tab: "#64748b", Card: "#f59e0b", Method: "#db2777", Part: "#8b5cf6", Text: "#10b981", Formula: "#3346d3", Graph: "#14b8a6", Drawing: "#f97316", Tree: "#84cc16", Table: "#6366f1", Element: "#64748b" };
+  function bdTypeOf(ref) {
+    var en;
+    if (ref.lvl === "s") en = "Subject";
+    else if (ref.lvl === "t") en = "Tab";
+    else if (ref.lvl === "c") en = "Card";
+    else if (ref.lvl === "p") en = "Method";
+    else if (ref.lvl === "st") en = "Part";
+    else { var e = byId(store.elements, ref.id), k = e && EL_KINDS.filter(function (x) { return x.id === e.kind; })[0]; en = k ? k.name : "Element"; }
+    return { name: L(en), color: BD_TYPE_COLOR[en] };
+  }
   function bdContent(ctx, b, stamp) {
     var k = b.id + "|" + refKey(b.ref), kept = ctx.cache[k];
     if (kept && kept.stamp === stamp) return kept.page;
@@ -19634,15 +19639,17 @@ function __detabaseMain() {
         var d = document.createElement("div");
         d.className = "bd-block";
         d.setAttribute("data-node", b.id);
-        d.innerHTML = '<div class="bd-bhead"><span class="bd-btitle"></span><small class="bd-bcrumb"></small></div><div class="bd-bbody"><div class="bd-bscale"></div></div>' + (ctx.ro ? "" : '<span class="bd-rs"></span>');
+        d.innerHTML = '<div class="bd-bhead"><div class="bd-btype"><span class="bd-bdot"></span><span class="bd-bkind"></span></div><span class="bd-btitle"></span><small class="bd-bcrumb"></small></div><div class="bd-bbody"><div class="bd-bscale"></div></div>' + (ctx.ro ? "" : '<span class="bd-rs"></span>');
         r = { el: d, head: d.firstChild, body: d.children[1], scale: d.children[1].firstChild };
-        r.title = r.head.children[0]; r.crumb = r.head.children[1];
+        r.type = r.head.children[0]; r.title = r.head.children[1]; r.crumb = r.head.children[2];
         ctx.els.set(b.id, r);
       }
       var stamp = bdStamp(b.ref), there = stamp !== "gone";
       var name = there ? refLabel(b.ref) : "(deleted)", where = there ? assetCrumbs(b.ref).join(" › ") : "";   // where it sits (B181)
       if (r.name !== name) { r.name = name; r.title.textContent = name; }
       if (r.where !== where) { r.where = where; r.crumb.textContent = where; }
+      var ty = there ? bdTypeOf(b.ref) : { name: "", color: "" };
+      if (r.kindName !== ty.name) { r.kindName = ty.name; r.type.children[1].textContent = ty.name; r.type.children[0].style.background = ty.color; }
       var page = bdContent(ctx, b, stamp);
       if (r.page !== page) {
         if (r.page && ctx.watch) ctx.watch.unobserve(r.page);
@@ -19873,10 +19880,10 @@ function __detabaseMain() {
   // made once and kept: leaving hides it, coming back updates what changed
   function renderBoard() {
     var host = $("boardPane"); if (!host) return;
-    if (!bd) bd = { undo: [], redo: [], view: { x: 40, y: 20, k: 1 }, sel: {}, color: BD_COLORS[0], cache: {}, iv: {}, nat: {}, focus: null, open: {}, multi: false, linking: null, q: "", side: window.innerWidth > 700, full: false, w: bdWidthLoad() };
+    if (!bd) bd = { undo: [], redo: [], view: { x: 40, y: 20, k: 1 }, sel: {}, color: BD_COLORS[0], cache: {}, iv: {}, nat: {}, focus: null, open: {}, multi: false, linking: null, q: "", side: window.innerWidth > 700 };
     if (!bd.ctx && !bd.worked) { bd.worked = true; workBoard(); }
     if (bd.ctx && bd.ctx.world.isConnected) { bdSide(); bdRedraw(); return; }
-    host.innerHTML = '<div class="bd-bar"></div><div class="bd-sel" hidden></div><div class="bd-zoom"></div><div class="bd-main"><div class="bd-side"></div><div class="bd-edge" tabindex="0"></div><div class="bd-stage"><div class="bd-world"></div><p class="bd-hint muted">The board is empty</p></div></div>';
+    host.innerHTML = '<div class="bd-bar"></div><div class="bd-sel" hidden></div><div class="bd-zoom"></div><div class="bd-main"><div class="bd-side"></div><div class="bd-stage"><div class="bd-world"></div><p class="bd-hint muted">The board is empty</p></div></div>';
     var zoomBox = host.querySelector(".bd-zoom");
     zoomBox.appendChild(actBtn("＋", "zoom in", function () { bdZoomBy(1.25); }, "btn-quiet bd-zbtn"));
     zoomBox.appendChild(actBtn("−", "zoom out", function () { bdZoomBy(0.8); }, "btn-quiet bd-zbtn"));
@@ -19887,7 +19894,6 @@ function __detabaseMain() {
       onTap: bdTap, onLine: bdLineMenu, afterEdit: bdAfterEdit
     };
     bdGestures(ctx);
-    bdEdgeWire(host.querySelector(".bd-main"));
     dndInto(ctx.stage, { accepts: ["bdasset"], onDrop: function (drag) {
       var r = ctx.stage.getBoundingClientRect(), v = ctx.view;
       bdAdd([bdRefOf(drag.id)], { x: (drag.x - r.left - v.x) / v.k, y: (drag.y - r.top - v.y) / v.k });
@@ -20038,7 +20044,7 @@ function __detabaseMain() {
     bl.forEach(function (b) { b.x += dx; b.y += dy; });
     if (g) { g.x += dx; g.y += dy; }
     bdSave(); bdRedraw(); bdShow(spot);
-    if (opts.toast || bd.full) libToast("Added " + bl.length + (bl.length === 1 ? " item" : " items") + " to the Clipboard", { label: "Undo", run: function () { bdUndoRedo(bd.undo, bd.redo); } });
+    if (opts.toast) libToast("Added " + bl.length + (bl.length === 1 ? " item" : " items") + " to the Clipboard", { label: "Undo", run: function () { bdUndoRedo(bd.undo, bd.redo); } });
     return { blocks: bl, group: g };
   }
   function bdTap(node) {
@@ -20206,177 +20212,37 @@ function __detabaseMain() {
   function bdLibButton() {
     if (Object.keys(bd.sel).length && !(bd.side && bdTreeShown() && !bd.showAll)) {
       bd.side = true; bd.libView = "tree"; bd.showAll = false; bd.flyBoard = true;
-    } else { bd.side = !bd.side; bd.full = false; }
+    } else { bd.side = !bd.side; }
     bdBar(); bdSide(); bdShowLater();
   }
-  // ---- the library panel slides (B221) ----
-  // bd.side = open, bd.w = the width it was dragged to (per device: localStorage "detabase.clip.width"; none =
-  // each view's own width), bd.full = it fills the page. One handle (.bd-edge) is all three controls: the
-  // grip between library and board, the "Library" tab at the edge when it is hidden, and the "Slide for
-  // Clipboard" strip when it is full. It is an element of its own, so dragging it never moves the board.
-  var BD_SPLIT = 1400, BD_SPLIT_W = 760, BD_MINW = 240, BD_SNAP = 150, BD_PULL = 60, BD_STRIP = 48, BD_WKEY = "detabase.clip.width";
-  function bdWidthLoad() {
-    try { var w = +localStorage.getItem(BD_WKEY); return w >= BD_MINW && w < 6000 ? Math.round(w) : 0; } catch (e) { return 0; }
-  }
-  // List and Tree side by side: on a wide screen, or whenever the panel was made wide enough
-  function bdSplit() {
-    if (bd && bd.full) return window.innerWidth - BD_STRIP >= BD_SPLIT_W;
-    if (bd && bd.w) return Math.min(bd.w, window.innerWidth - 56) >= BD_SPLIT_W;
-    return window.innerWidth >= BD_SPLIT;
-  }
-  function bdPanelMode() { return !bd.side ? "hide" : bd.full ? "full" : "open"; }
-  function bdPanelShow(side) {
-    if (bd.sliding) return;
-    var main = side.parentNode, edge = main.querySelector(".bd-edge"), mode = bdPanelMode();
-    if (mode === "full" && !main.classList.contains("full")) {
-      var st = bd.ctx.stage;
-      if (st.clientWidth) bd.stageSize = [st.clientWidth, st.clientHeight];     // where "the middle of the screen" is meanwhile
-    }
-    side.hidden = mode === "hide";
-    main.classList.toggle("full", mode === "full");
-    side.style.width = mode === "open" && bd.w ? bd.w + "px" : "";
-    bdEdgeShow(edge, mode);
-  }
-  function bdEdgeShow(edge, mode) {
-    if (edge.__mode === mode) return;
-    edge.__mode = mode;
-    edge.className = "bd-edge m-" + mode;
-    var rtl = document.documentElement.dir === "rtl", out = rtl ? "←" : "→", back = rtl ? "→" : "←";     // which way to slide
-    edge.innerHTML = mode === "open" ? '<span class="bd-eknob"><i></i></span>'
-      : mode === "hide" ? '<span class="bd-etab"><i>' + out + '</i><b>Library</b></span>'
-      : '<span class="bd-estrip"><i>' + back + '</i><b>Slide for Clipboard</b><i>' + back + '</i></span>';
-    var tip = mode === "open" ? "Drag to resize; slide to either edge to hide or fill" : mode === "hide" ? "Tap or slide to open the library" : "Tap or slide to bring the Clipboard back";
-    edge.title = L(tip);
-    edge.setAttribute("aria-label", L(tip));
-    edge.setAttribute("role", mode === "open" ? "separator" : "button");
-  }
+  // ---- the library panel floats (B284) ----
+  // bd.side = open or hidden. The panel floats over the board on the left (CSS: .bd-side), the board stays full
+  // width behind it. Its ‹ arrow hides it; the bar's Library button shows it again.
+  var BD_SPLIT = 1400;                                  // List and Tree side by side from this window width
+  function bdSplit() { return window.innerWidth >= BD_SPLIT; }
+  function bdPanelShow(side) { side.hidden = !bd.side; }
   // what was added while the board was out of sight is brought into view when it is back
   function bdShowLater() {
     var r = bd.showNext;
-    if (!r || bd.full) return;
+    if (!r) return;
     bd.showNext = null;
     bdShow(r);
   }
-  function bdPanelSet(mode) {
-    bd.side = mode !== "hide"; bd.full = mode === "full";
-    bdBar(); bdSide(); bdShowLater();
-  }
-  function bdEdgeWire(main) {
-    var side = main.querySelector(".bd-side"), edge = main.querySelector(".bd-edge"), op = null, queued = false;
-    function saveW() { try { localStorage.setItem(BD_WKEY, String(bd.w)); } catch (e) {} }
-    // the width the panel settles at when it opens
-    function openW(total) {
-      var w = bd.w;
-      if (!w) {                                          // never dragged: the view's own width
-        var keep = side.style.width, hid = side.hidden, full = main.classList.contains("full");
-        side.style.width = ""; side.hidden = false; main.classList.remove("full");
-        w = side.getBoundingClientRect().width;
-        side.style.width = keep; side.hidden = hid; main.classList.toggle("full", full);
-      }
-      return Math.min(w, total - 56);
-    }
-    function slideTo(mode, from, total) {
-      var to = mode === "hide" ? 0 : mode === "full" ? total - BD_STRIP : openW(total);
-      var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (mode !== "hide" && !bd.side) { bd.side = true; bdSide(); }       // there is something to slide in
-      bdEdgeShow(edge, "open");
-      function done() {
-        side.classList.remove("snap"); main.classList.remove("sliding");
-        bd.sliding = false;
-        bdPanelSet(mode);
-      }
-      bd.sliding = true;
-      main.classList.add("sliding"); main.classList.remove("full");
-      side.hidden = false;
-      side.style.width = from + "px";
-      if (still || Math.abs(to - from) < 2) { done(); return; }
-      side.getBoundingClientRect();                      // start the animation from where it is
-      side.classList.add("snap");
-      side.style.width = to + "px";
-      setTimeout(done, 190);
-    }
-    function nowW(total) {
-      var m = bdPanelMode();
-      return m === "hide" ? 0 : m === "full" ? total - BD_STRIP : side.getBoundingClientRect().width;
-    }
-    edge.addEventListener("pointerdown", function (e) {
-      if (op || bd.sliding || (e.pointerType === "mouse" && e.button !== 0)) return;
-      e.preventDefault();
-      try { edge.setPointerCapture(e.pointerId); } catch (x) {}
-      var total = main.getBoundingClientRect().width, w = nowW(total);
-      op = { id: e.pointerId, x: e.clientX, from: bdPanelMode(), w0: w, w: w, total: total, slop: e.pointerType === "mouse" ? 3 : 8, dir: document.documentElement.dir === "rtl" ? -1 : 1 };
-      edge.setAttribute("data-press", "1");
-    });
-    edge.addEventListener("pointermove", function (e) {
-      if (!op || e.pointerId !== op.id) return;
-      var dx = (e.clientX - op.x) * op.dir;
-      if (!op.moved) {
-        if (Math.abs(dx) < op.slop) return;
-        op.moved = true;
-        if (!bd.side) { bd.side = true; bdSide(); }      // sliding it back: there is something to see
-        bd.sliding = true;
-        main.classList.add("sliding"); main.classList.remove("full");
-        bdEdgeShow(edge, "open");
-      }
-      window.SPD.frame("move");
-      op.w = Math.max(0, Math.min(op.total, op.w0 + dx));
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(function () {
-        queued = false;
-        if (!op) return;
-        side.style.width = op.w + "px";
-        edge.classList.toggle("will-snap", op.w < BD_SNAP || op.w > op.total - BD_SNAP);
-      });
-    });
-    function end(e) {
-      if (!op || e.pointerId !== op.id) return;
-      var o = op; op = null;
-      edge.removeAttribute("data-press"); edge.classList.remove("will-snap");
-      if (!o.moved) {                                    // a tap: the tab opens the library, the strip brings the board back
-        if (e.type === "pointerup" && o.from !== "open") slideTo("open", o.w0, o.total);
-        return;
-      }
-      var mode = "open", w = o.w, snap = Math.min(BD_SNAP, o.total * 0.2);
-      if (o.from === "hide" && w < BD_PULL) mode = "hide";
-      else if (o.from === "full" && w > o.total - BD_STRIP - BD_PULL) mode = "full";
-      else if (o.from !== "hide" && w < snap) mode = "hide";
-      else if (o.from !== "full" && w > o.total - snap) mode = "full";
-      else {
-        // a short pull on the tab or the strip opens at the last width; a longer one where it was let go
-        var keep = (o.from === "hide" && w < BD_MINW) || (o.from === "full" && w > o.total - snap);
-        if (!keep) { bd.w = Math.round(Math.max(BD_MINW, Math.min(o.total - 56, w))); saveW(); }
-      }
-      slideTo(mode, w, o.total);
-    }
-    edge.addEventListener("pointerup", end);
-    edge.addEventListener("pointercancel", end);
-    edge.addEventListener("lostpointercapture", end);
-    edge.addEventListener("keydown", function (e) {
-      var m = bdPanelMode();
-      if (m !== "open" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); bdPanelSet("open"); return; }
-      if (m !== "open" || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
-      e.preventDefault();
-      var total = main.getBoundingClientRect().width, d = (e.key === "ArrowRight" ? 24 : -24) * (document.documentElement.dir === "rtl" ? -1 : 1);
-      bd.w = Math.round(Math.max(BD_MINW, Math.min(total - 56, nowW(total) + d))); saveW();
-      bdSide();
-    });
-    // a drop on the strip still lands on the board
-    dndInto(edge, { accepts: ["bdasset"], canDrop: function () { return !!bd.full; }, onDrop: function (drag) { bdAdd([bdRefOf(drag.id)]); } });
-  }
+  function bdPanelSet(open) { bd.side = !!open; bdBar(); bdSide(); bdShowLater(); }
   function bdSide(fresh) {                    // fresh: from typing — says whether that is still the newest search
     var side = $("boardPane").querySelector(".bd-side");
     bdPanelShow(side);
     if (!bd.side) return;
     bd.libView = bd.libView || "list";
     if (!side.firstChild) {
-      side.innerHTML = '<div class="bd-qrow"><input type="search" class="bd-q" placeholder="Search name, tag or words…" autocomplete="off">' +
+      side.innerHTML = '<div class="bd-qrow"><button type="button" class="bd-hide" title="hide the library" aria-label="hide the library">' + (document.documentElement.dir === "rtl" ? "›" : "‹") + '</button><input type="search" class="bd-q" placeholder="Search name, tag or words…" autocomplete="off">' +
         '<button type="button" class="bd-filt" aria-haspopup="dialog" aria-expanded="false" title="filter the library"><span>Filters</span><b class="bd-fn" hidden></b></button></div>' +
         '<div class="bd-libtabs"></div><div class="bd-treebar"></div><div class="bd-panes"><div class="bd-list"></div><div class="bd-tree"></div></div>';
       var q = side.querySelector(".bd-q");
       q.value = bd.q;
       srchTyping(q, function (fresh) { bd.q = q.value; bdSide(fresh); });
       side.querySelector(".bd-filt").addEventListener("click", function (e) { bdFiltersOpen(e.currentTarget); });
+      side.querySelector(".bd-hide").addEventListener("click", function () { bdPanelSet(false); });
     }
     var split = bdSplit(), showTree = split || bd.libView === "tree", showList = split || bd.libView === "list";
     side.classList.toggle("split", split); side.classList.toggle("treeview", !split && bd.libView === "tree");
