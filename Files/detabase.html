@@ -1168,7 +1168,9 @@ if (window.PANEL) (function () {
   .lk-head { min-width: 74px; font-size: .84rem; }
   .bd-page { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; background: var(--bg); }
   .bd-page[hidden] { display: none; }
-  .bd-bar, .bd-sel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--surface-1); }
+  .bd-bar, .bd-sel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; background: var(--surface-1); }
+  .bd-bar { border-bottom: 1px solid var(--border); }
+  .bd-sel { flex-shrink: 0; border-top: 1px solid var(--border); }
   .bd-sel[hidden] { display: none; }
   .bd-bar button, .bd-sel button { min-height: var(--tap); min-width: var(--tap); }
   .bd-bar .ps-back { margin: 0; }
@@ -1187,8 +1189,7 @@ if (window.PANEL) (function () {
   /* The floating controls (B282): the bar floats over the board as a pill, the library panel starts below it, the zoom
      buttons sit at the bottom right. The library panel floats (B284). */
   .bd-page > .bd-bar { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 6; border: 1px solid var(--border); border-radius: 22px; background: var(--surface-1); box-shadow: var(--shadow); padding: 6px 10px; }
-  .bd-page > .bd-sel { margin-top: 64px; }
-  .bd-zoom { position: absolute; right: 16px; bottom: 84px; z-index: 6; display: flex; flex-direction: column; gap: 8px; }
+  .bd-zoom { position: absolute; right: 16px; bottom: 12px; z-index: 6; display: flex; flex-direction: column; gap: 8px; }
   .bd-zbtn { width: var(--tap); height: var(--tap); padding: 0; border-radius: 14px; background: var(--surface-1); border: 1px solid var(--border); box-shadow: var(--shadow); font-size: 1.4rem; }
   .bd-side { position: absolute; top: 66px; bottom: 12px; left: 12px; z-index: 5; width: 340px; max-width: calc(100% - 24px); display: flex; flex-direction: column; gap: 8px; padding: 10px; overflow: hidden; border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); background: var(--surface-1); }
   html[dir="rtl"] .bd-side { left: auto; right: 12px; }
@@ -2480,7 +2481,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B285</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B286</span>
     </div>
   </div>
 </div>
@@ -16004,15 +16005,11 @@ function __detabaseMain() {
   function workSave() {
     clearTimeout(workT); workT = null;
     var old = workOld(), out = { board: old.board, main: old.main };
-    if (bd) out.board = { q: bd.q, ss: bd.ss && { closed: bd.ss.closed }, libView: bd.libView, side: bd.side, showAll: bd.showAll, sel: bd.sel, view: workBoardView(), tree: workTree(bd.tree, (old.board || {}).tree) };
+    if (bd) out.board = { q: bd.q, ss: bd.ss && { closed: bd.ss.closed }, libView: bd.libView, side: bd.side, showAll: bd.showAll, sel: bd.sel, view: { x: bd.view.x, y: bd.view.y, k: bd.view.k }, tree: workTree(bd.tree, (old.board || {}).tree) };
     if (mainTree) out.main = { tree: workTree(mainTree) };
     var s = JSON.stringify(out);
     try { sessionStorage.setItem(WORK_KEY, s); } catch (e) {}
     try { localStorage.setItem(WORK_KEY, s); } catch (e) {}
-  }
-  function workBoardView() {                          // without the selection bar: showing it again shifts the board by its height
-    var bar = $("boardPane") && $("boardPane").querySelector(".bd-sel"), h = bar && !bar.hidden ? bar.getBoundingClientRect().height : 0;
-    return { x: bd.view.x, y: bd.view.y + h, k: bd.view.k };
   }
   function workSoon() { if (!workT) workT = setTimeout(workSave, 700); }
   ["pointerup", "click", "keyup", "wheel"].forEach(function (ev) { document.addEventListener(ev, workSoon, { capture: true, passive: true }); });
@@ -19900,7 +19897,7 @@ function __detabaseMain() {
     if (!bd) bd = { undo: [], redo: [], view: { x: 40, y: 20, k: 1 }, sel: {}, color: BD_COLORS[0], cache: {}, iv: {}, nat: {}, focus: null, open: {}, multi: false, linking: null, q: "", side: window.innerWidth > 700 };
     if (!bd.ctx && !bd.worked) { bd.worked = true; workBoard(); }
     if (bd.ctx && bd.ctx.world.isConnected) { bdSide(); bdRedraw(); return; }
-    host.innerHTML = '<div class="bd-bar"></div><div class="bd-sel" hidden></div><div class="bd-zoom"></div><div class="bd-main"><div class="bd-side"></div><div class="bd-stage"><div class="bd-world"></div><p class="bd-hint muted">The board is empty</p></div></div>';
+    host.innerHTML = '<div class="bd-bar"></div><div class="bd-main"><div class="bd-zoom"></div><div class="bd-side"></div><div class="bd-stage"><div class="bd-world"></div><p class="bd-hint muted">The board is empty</p></div></div><div class="bd-sel" hidden></div>';
     var zoomBox = host.querySelector(".bd-zoom");
     zoomBox.appendChild(actBtn("＋", "zoom in", function () { bdZoomBy(1.25); }, "btn-quiet bd-zbtn"));
     zoomBox.appendChild(actBtn("−", "zoom out", function () { bdZoomBy(0.8); }, "btn-quiet bd-zbtn"));
