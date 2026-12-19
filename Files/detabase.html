@@ -2435,7 +2435,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B278</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B279</span>
     </div>
   </div>
 </div>
@@ -2687,6 +2687,7 @@ if (window.PANEL) (function () {
 <div id="folderPage" class="folder-page" hidden></div>
 <div id="coathPane" class="folder-page" hidden></div>
 <div id="scopePane" hidden></div>
+<div id="libOverPane" class="folder-page" hidden></div>
 <div id="sheetsPane" class="folder-page" hidden></div>
 <aside id="bldPanel" hidden></aside>
 <div id="boardPane" class="bd-page" hidden></div>
@@ -5307,6 +5308,7 @@ function __detabaseMain() {
   var activeProblem = null;   // the problem you're currently working on (pin target)
   var viewingProblem = false; // is the problem page the thing on screen right now?
   var lastEtiFolder = "trig";
+  var libOverview = false;    // the Library with nothing picked in it: its overview (B279; session only, set by the bottom bar)
 
   function topName(id) { return BUILTIN_TOP[id] ? BUILTIN_TOP[id].name : (store.folders.filter(function (f) { return f.id === id; })[0] || {}).name || id; }
 
@@ -5435,7 +5437,7 @@ function __detabaseMain() {
       b.dataset.treekey = key;
       spTabInto(b, key);
       // selected only while that subject is what is on screen — not on the main page or a method
-      b.classList.toggle("on", activeTop === "eti" && !activeSubject && !viewingProblem && !miningScreen && !activePsPage && lastEtiFolder === fid);
+      b.classList.toggle("on", activeTop === "eti" && !activeSubject && !viewingProblem && !miningScreen && !activePsPage && !libOverview && lastEtiFolder === fid);
       return b;
     }
     var sid = key.slice(2);
@@ -5778,7 +5780,9 @@ function __detabaseMain() {
     var onPs = !onProblem && !onSum && !onOwn && !onMining && activeTop === "eti" && !activeSubject && !!activePsPage && !!psPageById(activePsPage);
     var onSub = !onProblem && !onSum && !onOwn && !onMining && !onPs && activeTop === "eti" && subOpen();
     var onFolder = !onProblem && !onSum && !onScope && !onOwn && !onMining && !onPs && !onSub && activeTop === "eti" && !activeSubject && !!folderPage && groupExists(folderPage);
-    var builtin = !onProblem && !onSum && !onScope && !onOwn && !onPs && !onMining && !onSub && !onFolder && activeTop === "eti" && !activeSubject && groupHasBuiltins(activeGroup);
+    var libOver = libOverview && activeTop === "eti" && !miningScreen && !sheetsLib && !boardOpen && !stratPage && !activeSummary && !scopeSum && !activePsPage && !viewingProblem && !activeSubject && !folderPage && !activeSub;
+    libOverview = libOver;   // any pick (a subject, a folder, a page) ends the overview
+    var builtin = !libOver && !onProblem && !onSum && !onScope && !onOwn && !onPs && !onMining && !onSub && !onFolder && activeTop === "eti" && !activeSubject && groupHasBuiltins(activeGroup);
     var onCoath = !onProblem && activeTop === "coath" && !activeSubject;
     document.body.classList.toggle("is-coath", activeTop === "coath");
     $("coathNav").hidden = activeTop !== "coath";
@@ -5812,7 +5816,8 @@ function __detabaseMain() {
     $("psNewBtn").hidden = !(onMining || !$("subjectPage").hidden);
     $("pageGroup").hidden = true;   // only a subject page shows its group above the title (B267)
     if ($("etiMiningBtn")) $("etiMiningBtn").classList.toggle("on", onMining || onPs);   // a method lives in Methods & concepts
-    $("emptyPane").hidden = onProblem || onPs || onSub || onFolder || onScope || onOwn || onSum || onMining || onCoath || onNbBank || !(!activeSubject && !builtin);
+    $("emptyPane").hidden = onProblem || onPs || onSub || onFolder || onScope || onOwn || onSum || onMining || onCoath || onNbBank || libOver || !(!activeSubject && !builtin);
+    $("libOverPane").hidden = !libOver;
     $("problemPane").hidden = !onProblem;
     if ($("nbBank")) {
       $("nbBank").hidden = !onNbBank;
@@ -5896,6 +5901,11 @@ function __detabaseMain() {
       $("pageSubtitle").innerHTML = "";
       pageGroupShow();
       history.replaceState(null, "", "#" + activeSubject);
+    } else if (libOver) {
+      $("pageTitle").textContent = "Library";
+      $("pageSubtitle").innerHTML = "";
+      history.replaceState(null, "", "#library");
+      renderLibOverview();
     } else if (builtin) {
       var fm = folderMeta[lastEtiFolder] || { title: subjectName("f:" + lastEtiFolder), sub: "" };
       noteSubject("f:" + lastEtiFolder);
@@ -7405,6 +7415,7 @@ function __detabaseMain() {
   folderButtons.forEach(function (b) {
     b.addEventListener("click", function () {
       var fid = b.getAttribute("data-folder");
+      libOverview = false;
       lastEtiFolder = fid; activeSubject = null; viewingProblem = false; activePsPage = null; activeSummary = null; activeSub = null; miningScreen = false; folderPage = null; scopeSum = null; sheetsLib = false; boardOpen = false; stratPage = null;
       activeGroup = effGroupOfBuiltin(fid); store.ui.group = activeGroup;
       setGroupClosed(activeGroup, false);
@@ -7571,6 +7582,12 @@ function __detabaseMain() {
     $("dockSettings").classList.toggle("on", sidePanelKind === "settings");
     $("dockAccount").classList.toggle("on", sidePanelKind === "account");
   }
+  // Library: keep the library item on screen (a subject, a folder, a built-in subject); with nothing picked, the overview (B279)
+  function openLibOverview() {
+    activeTop = "eti"; activeSubject = null; viewingProblem = false; activePsPage = null; activeSummary = null; activeSub = null;
+    miningScreen = false; folderPage = null; scopeSum = null; sheetsLib = false; boardOpen = false; stratPage = null;
+    libOverview = true; applyView(); renderEtiTree();
+  }
   document.querySelectorAll("#dock [data-view]").forEach(function (b) {
     b.addEventListener("click", function () {
       closeSidePanel();
@@ -7578,8 +7595,10 @@ function __detabaseMain() {
       if (v === "map") openMiningScreen();
       else if (v === "sheets") openSheetsLib();
       else if (v === "board") openBoard();
-      else {   // Library: keep the subject on screen, else open the last ETI folder
+      else {
         if (activeTop !== "eti") selectTop("eti");
+        var onItem = !!(activeSubject || folderPage || (!libOverview && !miningScreen && !sheetsLib && !boardOpen && !stratPage && !activeSummary && !scopeSum && !activePsPage && !viewingProblem));
+        if (!onItem) { openLibOverview(); return; }
         var f = !activeSubject && document.querySelector('[data-folder="' + lastEtiFolder + '"]');
         if (f) f.click();
       }
@@ -11453,6 +11472,7 @@ function __detabaseMain() {
     el.classList.add("flash"); setTimeout(function () { el.classList.remove("flash"); }, 1200);
   }
   function openSubjectRef(key, then, sub) {
+    libOverview = false;
     activePsPage = null; activeSummary = null; activeSub = sub || null; miningScreen = false; folderPage = null; scopeSum = null; sheetsLib = false; boardOpen = false; stratPage = null; viewingProblem = false;
     if (key.slice(0, 2) === "s:") selectSubject(key.slice(2), sub);
     else {
@@ -17207,6 +17227,35 @@ function __detabaseMain() {
     activeTop = "eti"; activeSubject = null; viewingProblem = false; activePsPage = null; activeSummary = null; activeSub = null; miningScreen = false; folderPage = null; scopeSum = null;
     sheetsLib = true; boardOpen = false; stratPage = null;
     applyView(); renderEtiTree();
+  }
+  // THE LIBRARY'S OVERVIEW (B279) — the Library with nothing picked: one section per top folder, a tile per
+  // subject (colour dot, name, "n concepts · n methods"); a tile opens its subject. Looks like the sheets page.
+  function libOverKeys(gid) {                       // a folder's subjects, the subjects of its sub-folders included
+    return groupSubjectKeys(gid).concat(groupKidsOf(gid).reduce(function (a, g) { return a.concat(libOverKeys(g)); }, []));
+  }
+  function renderLibOverview() {
+    var host = $("libOverPane"); if (!host) return;
+    host.innerHTML = '<div class="cp-head"><span class="ps-actions"></span></div>';   // the page title already says "Library"
+    var acts = host.querySelector(".ps-actions");
+    acts.appendChild(actBtn("＋ Folder", "a new folder for subjects", function () { $("addGroupRow").querySelector(".add-btn").click(); }, "btn-quiet"));
+    acts.appendChild(actBtn("＋ Subject", "a new subject", function () { $("addSubjectRow").querySelector(".add-btn").click(); }, "btn-primary"));
+    groupKidsOf(null).forEach(function (g) {
+      var keys = libOverKeys(g);
+      var sec = document.createElement("section");
+      sec.className = "subj-sums";
+      sec.innerHTML = '<header class="sums-head"><h3></h3></header><div class="sums-grid"></div>';
+      sec.querySelector("h3").innerHTML = escapeHtml(groupName(g)) + ' <span class="side-count">' + keys.length + (keys.length === 1 ? " subject" : " subjects") + '</span>';
+      var grid = sec.querySelector(".sums-grid");
+      keys.forEach(function (k) {
+        var c = libTabs(k).length, m = psPagesOf(k).length;
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "sum-card";
+        b.innerHTML = '<b>' + subjColorMark(k) + escapeHtml(subjectName(k)) + '</b><small>' + c + (c === 1 ? " concept" : " concepts") + " · " + m + (m === 1 ? " method" : " methods") + '</small>';
+        b.addEventListener("click", function () { openSubjectRef(k); });
+        grid.appendChild(b);
+      });
+      host.appendChild(sec);
+    });
   }
   function renderSheetsLib() {
     var host = $("sheetsPane"); if (!host) return;
