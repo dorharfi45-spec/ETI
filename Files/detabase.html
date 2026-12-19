@@ -2430,7 +2430,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B299</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B300</span>
     </div>
   </div>
 </div>
@@ -9054,9 +9054,21 @@ function __detabaseMain() {
       var groups = [];                                    // a button row belongs to the tool after it
       parts.ill.forEach(function (n, i) { if (i && parts.ill[i - 1].matches(".btnrow")) groups[groups.length - 1].push(n); else groups.push([n]); });
       groups.forEach(function (g) { addSketch("bi" + M.sketches.length, null, g); });
+      // data-for="1 3" on an Explanation block or on a sketch (its svg, or the tool's button row / box) says which lines it belongs to
+      // (line numbers from 1). Without it: all explanations and the first sketch go with line 1 (B296). One sketch for several lines = shared.
+      function forLines(nodes) {
+        var out = [];
+        nodes.forEach(function (n) { (n.getAttribute("data-for") || "").split(/\s+/).forEach(function (x) { var i = parseInt(x, 10) - 1; if (M.lines[i] && out.indexOf(i) < 0) out.push(i); }); });
+        return out;
+      }
       if (M.lines.length) {
-        M.lines[0].biOn = parts.expl.slice();
-        if (M.sketches.length) attach(M.lines[0], M.sketches[0]);
+        parts.expl.forEach(function (n) { var at = forLines([n]); (at.length ? at : [0]).forEach(function (i) { M.lines[i].biOn.push(n); }); });
+        var explicit = M.sketches.some(function (sk) { return forLines(sk.real).length; });
+        M.sketches.forEach(function (sk, i) {
+          var at = forLines(sk.real);
+          if (explicit) at.forEach(function (j) { attach(M.lines[j], sk); });
+          else if (!i) attach(M.lines[0], sk);
+        });
       } else if (parts.expl.length) M.notes.push({ key: "bx", name: "Explanation", biOn: parts.expl.slice() });
     }
     cl.sketches.forEach(function (s) { addSketch(s.id, function () { return elStatic(s.doc); }); });
