@@ -496,7 +496,7 @@ if (window.PANEL) (function () {
   #pdfView.cutting .pv-scroll { background: var(--surface-3, var(--surface-2)); }
   .pv-marks { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
   .pv-marks polygon { fill: color-mix(in srgb, var(--accent) 14%, transparent); stroke: var(--accent);
-    stroke-width: 2; vector-effect: non-scaling-stroke; }
+    stroke-width: 2; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
   .pv-marks.draft polyline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 4;
     vector-effect: non-scaling-stroke; }
   .pv-mark-tag { position: absolute; display: flex; align-items: center; gap: 2px; transform: translate(-2px, -50%); }
@@ -1297,6 +1297,18 @@ if (window.PANEL) (function () {
   .cd-title { font-size: 1rem; font-weight: 750; line-height: 1.2; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
   .cd-open:hover .cd-title { color: var(--accent); }
   .cd-foot { font-size: .72rem; color: var(--text-secondary); }
+  /* B287: the subject page's concept boxes list their cards as rows with a hairline between them (plan stage 4) */
+  .cc-list { max-width: 68ch; }
+  .cd-grid.cd-rows { display: flex; flex-direction: column; gap: 0; padding: 0 10px 4px; }
+  .cd-tile.cd-row { aspect-ratio: auto; flex-direction: row; align-items: center; gap: 6px; min-height: 52px; border: 0; border-radius: 0;
+    border-top: 1px solid var(--border); background: none; }
+  .cd-row:first-child { border-top: 0; }
+  .cd-row .cd-open { order: 1; flex: 1; min-width: 0; padding: 8px 6px; }
+  .cd-row .cd-top { order: 2; padding: 0; }
+  .cd-row .cd-bottom { order: 3; min-height: 44px; padding: 0 4px 0 0; }
+  .cd-row .cd-title { -webkit-line-clamp: 2; font-size: .98rem; }
+  .cd-row .cd-foot { white-space: nowrap; }
+  .cd-tile .used-badge { margin: 0; flex-shrink: 0; }
 
   .cd-check { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 24px; height: 24px; border: 2px solid var(--border-strong);
     border-radius: 50%; background: var(--bg); font-size: .8rem; font-weight: 900; color: var(--on-accent); }
@@ -2481,7 +2493,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B286</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B287</span>
     </div>
   </div>
 </div>
@@ -10282,7 +10294,7 @@ function __detabaseMain() {
     opts = opts || {};
     var sel = opts.sel;
     var t = document.createElement("div");
-    t.className = "cd-tile" + (sel ? " selecting" : "") + (sel && sel.ids[cref.id] ? " picked" : "");
+    t.className = "cd-tile" + (opts.rows ? " cd-row" : "") + (sel ? " selecting" : "") + (sel && sel.ids[cref.id] ? " picked" : "");
     t.setAttribute("data-card", cref.id);
     t.innerHTML = '<div class="cd-top"></div><button type="button" class="cd-open"><span class="cd-title"></span></button><div class="cd-bottom"><span class="cd-foot"></span></div>';
     t.querySelector(".cd-title").textContent = cardLabel(cref.id);
@@ -10293,8 +10305,15 @@ function __detabaseMain() {
     if (!sel) t.querySelector(".cd-bottom").appendChild(dotsBtn(cref));
     var bits = [], ne = libElements(cref.id).length, nm = ((opts.methods || {})[cref.id] || []).length;
     if (!isBuiltinRef(cref)) bits.push(ne ? ne + (ne === 1 ? " element" : " elements") : "empty");
-    if (nm) bits.push("🧩 " + nm + (nm === 1 ? " method" : " methods"));
     t.querySelector(".cd-foot").textContent = bits.join(" · ");
+    if (nm) {   // "n methods": a link that opens the methods using this card (the same link as the heads' badge)
+      var mb = document.createElement("button");
+      mb.type = "button"; mb.className = "used-badge"; mb.textContent = nm + (nm === 1 ? " method" : " methods");
+      mb.title = "used in " + nm + (nm === 1 ? " method" : " methods");
+      mb.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+      mb.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); openUsedMenu(cref, mb); });
+      t.querySelector(".cd-bottom").insertBefore(mb, t.querySelector(".cd-bottom .lib-dots"));
+    }
     t.querySelector(".cd-open").addEventListener("click", function () {
       if (!sel) { openCardPage(cref.id); return; }
       if (sel.ids[cref.id]) delete sel.ids[cref.id]; else sel.ids[cref.id] = 1;
@@ -10305,12 +10324,13 @@ function __detabaseMain() {
   }
   // a concept's cards as a grid of tiles; long-press a tile to reorder it, or drag it into another concept
   //   opts: as cardTileEl, plus empty: what an empty grid says
+  //   opts.rows: the cards as rows with a hairline between them (the subject page's concept boxes), not tiles
   function cardGridEl(tabId, cards, opts) {
     var grid = document.createElement("div");
-    grid.className = "cd-grid";
+    grid.className = "cd-grid" + (opts.rows ? " cd-rows" : "");
     if (!cards.length) grid.innerHTML = '<p class="muted sp-empty">' + escapeHtml(opts.empty || "No cards in this concept yet.") + '</p>';
     cards.forEach(function (c) { grid.appendChild(cardTileEl(c, opts)); });
-    dndList(grid, { type: "card", item: ".cd-tile", axis: "grid", handle: ".cd-open", id: function (x) { return x.getAttribute("data-card"); },
+    dndList(grid, { type: "card", item: ".cd-tile", axis: opts.rows ? "y" : "grid", handle: ".cd-open", id: function (x) { return x.getAttribute("data-card"); },
       onDrop: function (drag, index) { cardTo(drag, tabId, index); } });
     return grid;
   }
@@ -10588,18 +10608,21 @@ function __detabaseMain() {
   // ============================================================
   // A CONCEPT'S PAGE — its cards as tiles: add, reorder, move, delete, label; its summary
   // ============================================================
+  // the concept's letter badge (the first letter of its name; a number prefix like "2.1 " is skipped): concept page and subject page
+  function conceptLetterEl(tabId) {
+    var letter = document.createElement("span");
+    letter.className = "cp-letter";
+    letter.setAttribute("aria-hidden", "true");
+    var firstLetter = (tabLabel(tabId) || "").match(/\p{L}/u);
+    letter.textContent = firstLetter ? firstLetter[0] : "";
+    return letter;
+  }
   function renderConceptPage(host) {
     var tref = { lvl: "t", id: activeSub.id }, key = subSubjectOf(activeSub);
     var cards = libKids(tref).filter(function (c) { return courseIs(c); }), sel = selecting("t|" + tref.id);
     if (sel) sel.allPaints = [];
     var acts = subHeadEl(host, { label: "‹ " + subjectName(key), title: "back to the subject", run: function () { openTabRef(tref.id); } }, tabLabel(tref.id));
-    var letter = document.createElement("span");
-    letter.className = "cp-letter";
-    letter.setAttribute("aria-hidden", "true");
-    // the first letter of the name (a number prefix like "2.1 " is skipped)
-    var firstLetter = (tabLabel(tref.id) || "").match(/\p{L}/u);
-    letter.textContent = firstLetter ? firstLetter[0] : "";
-    acts.parentNode.insertBefore(letter, acts.parentNode.querySelector("h2"));
+    acts.parentNode.insertBefore(conceptLetterEl(tref.id), acts.parentNode.querySelector("h2"));
     if (cards.length) acts.appendChild(selectBtn("t|" + tref.id, "cards to give them a type"));
     acts.appendChild(actBtn("＋ New asset", "a card in this concept, or anything else", function () { newAssetHere("c", { lvl: "t", id: tref.id }); }, "btn-primary"));
     acts.appendChild(frPracticeEl(tref, renderSubPage));
@@ -11452,6 +11475,7 @@ function __detabaseMain() {
         '<button type="button" class="cc-name" title="open the concept"><span class="cc-title"></span><span class="side-count">' + cards.length + '</span></button>';
       head.querySelector(".cc-title").textContent = tabLabel(t.id);
       head.querySelector(".cc-name").appendChild(courseBadgeEl(t));
+      head.insertBefore(conceptLetterEl(t.id), head.querySelector(".cc-name"));
       head.querySelector(".cc-caret").addEventListener("click", function () {
         conceptToggle("tiles", t.id);
         saveStore(); renderSubjectPage();
@@ -11460,7 +11484,7 @@ function __detabaseMain() {
       sec.appendChild(head);
       dndInto(head, { accepts: ["card"], onDrop: function (drag) { cardTo(drag, t.id, null); } });
       if (!closed) {
-        var grid = cardGridEl(t.id, cards, { sel: sel, methods: methods });
+        var grid = cardGridEl(t.id, cards, { sel: sel, methods: methods, rows: true });
         if (sel && cards.length) head.appendChild(selAllBtn(sel, cards.map(function (c) { return c.id; }), grid));
         sec.appendChild(grid);
       }
@@ -20602,7 +20626,7 @@ function __detabaseMain() {
   function usedBadge(ref) {
     var n = usedInPages(ref).length; if (!n) return null;
     var b = document.createElement("button");
-    b.type = "button"; b.className = "used-badge"; b.textContent = "🧩 " + n; b.title = "used in " + n + " method" + (n === 1 ? "" : "s");
+    b.type = "button"; b.className = "used-badge"; b.textContent = n + (n === 1 ? " method" : " methods"); b.title = "used in " + n + " method" + (n === 1 ? "" : "s");
     b.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
     b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); openUsedMenu(ref, b); });
     return b;
