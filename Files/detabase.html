@@ -128,18 +128,33 @@ if (window.PANEL) (function () {
   }
   /* a tablet or computer: the side list and the page are two scroll areas; neither waits for the other,
      and reaching the end of one never scrolls the other or bounces the page. A phone scrolls as one page. */
-  @media (min-width: 761px) {
+  @media (min-width: 900px) {
     html, body { height: 100%; overflow: hidden; }
     .wrap { height: 100vh; height: 100dvh; padding-top: 0; padding-bottom: 0; box-sizing: border-box; display: flex; flex-direction: column; }
     .layout { flex: 1; min-height: 0; flex-wrap: nowrap; align-items: stretch; }
     .layout > .sidebar { position: static; height: 100%; box-sizing: border-box; padding: 18px 0 60px; padding-inline-end: 14px; border-inline-end: 1px solid var(--border); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     .layout > .content { height: 100%; box-sizing: border-box; padding: 32px 4px 80px 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   }
-  @media (max-width: 760px) {
+  header.page > .lib-menu-btn { display: none; }   /* (the page's own button rules come later in the sheet: the selector outranks them) */
+  /* Below 900 px (a phone, an iPad in portrait) the side library is a drawer (B281): "☰ Library" in the page head
+     and the bottom bar's Library button open it over a dimmed page; a pick, the scrim or Esc closes it. The page
+     scrolls as one page. Hebrew (dir rtl) slides it in from the right. */
+  @media (max-width: 899px) {
     .layout { flex-direction: column; gap: 12px; }
     .content { width: 100%; }
-    .sidebar { position: static; width: auto; }
-    .sidebar-label { display: none; }
+    .sidebar {
+      position: fixed; top: 0; bottom: 0; inset-inline-start: 0; z-index: 50;
+      width: min(304px, 84vw); height: auto; box-sizing: border-box; padding: 18px 14px 60px;
+      overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+      background: var(--bg); border-inline-end: 1px solid var(--border); box-shadow: var(--shadow);
+      translate: -104% 0; transition: translate .25s ease-out;
+    }
+    html[dir="rtl"] .sidebar { translate: 104% 0; }
+    body.lib-drawer .sidebar { translate: 0 0; }
+    header.page > .lib-menu-btn { display: inline-flex; flex-basis: 100%; align-items: center; min-height: var(--tap); padding: 0 14px; border-radius: 99px; font-weight: 600; }
+    header.page .page-ttl { flex-basis: 100%; }
+    body:not(.top-eti) .lib-menu-btn { display: none; }
+    @media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
   }
   /* ---- swipe a list row to uncover its delete button ----
      The button lives inside the row and the row clips it, so it is nowhere to be seen until a
@@ -214,6 +229,10 @@ if (window.PANEL) (function () {
     background: var(--bg); border: 1px solid var(--border); border-radius: 99px; box-shadow: var(--shadow); }
   .dock-isle:first-child { left: 50%; transform: translateX(-50%); }
   .dock-isle:last-child { right: 16px; }
+  @media (max-width: 899px) {   /* B281: the views island sits at the left, Settings / Account at the right */
+    .dock-isle:first-child { left: 12px; transform: none; }
+    .dock-isle:last-child { right: 12px; }
+  }
   .dock-btn { position: relative; display: flex; align-items: center; gap: 8px; height: 50px; min-width: var(--tap); padding: 0 16px; border-radius: 99px;
     font-size: .9rem; font-weight: 600; white-space: nowrap; color: var(--text-secondary); transition: background .15s, color .15s; }
   .dock-btn svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -221,8 +240,6 @@ if (window.PANEL) (function () {
   .dock-btn.on { background: var(--accent); color: var(--on-accent); }
   @media (hover: hover) { .dock-btn:hover:not(.on) { background: var(--surface-2); color: var(--text-primary); } }
   @media (max-width: 700px) {
-    .dock-isle:first-child { left: 12px; transform: none; }
-    .dock-isle:last-child { right: 12px; }
     .dock-btn span { display: none; }
     .dock-btn { padding: 0 12px; }
     .side-panel { left: 8px; right: 8px; width: auto; max-width: none; }
@@ -2360,9 +2377,10 @@ if (window.PANEL) (function () {
     </form>
   </div>
 </aside>
-
+<div id="libDrawerScrim" class="side-scrim" hidden></div>
 <div class="content">
 <header class="page">
+  <button type="button" id="libMenuBtn" class="lib-menu-btn btn-quiet">☰ Library</button>
   <div class="page-ttl"><span id="pageGroup" class="page-group" hidden></span><h1 id="pageTitle">ETI</h1></div>
   <span id="pageCtl" class="page-ctl" hidden></span>
   <button type="button" id="psNewBtn" class="btn-primary" hidden>＋ New</button>
@@ -2442,7 +2460,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B280</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B281</span>
     </div>
   </div>
 </div>
@@ -7605,9 +7623,9 @@ function __detabaseMain() {
       else {
         if (activeTop !== "eti") selectTop("eti");
         var onItem = !!(activeSubject || folderPage || (!libOverview && !miningScreen && !sheetsLib && !boardOpen && !stratPage && !activeSummary && !scopeSum && !activePsPage && !viewingProblem));
-        if (!onItem) { openLibOverview(); return; }
-        var f = !activeSubject && document.querySelector('[data-folder="' + lastEtiFolder + '"]');
-        if (f) f.click();
+        if (!onItem) openLibOverview();
+        else { var f = !activeSubject && document.querySelector('[data-folder="' + lastEtiFolder + '"]'); if (f) f.click(); }
+        if (drawerMQ && drawerMQ.matches) libDrawer(true);   // on a narrow screen the side library is the drawer (B281)
       }
     });
   });
@@ -7633,9 +7651,19 @@ function __detabaseMain() {
       }
     });
   }
+  // THE UPRIGHT DRAWER (B281): below 900 px the side library is a drawer over a dimmed page. It closes on a pick
+  // (a subject, a folder, a concept, a result, a top folder), on the scrim, on Esc, and when the width changes.
+  var drawerMQ = window.matchMedia ? matchMedia("(max-width: 899px)") : null;
+  function libDrawer(open) { document.body.classList.toggle("lib-drawer", !!open); $("libDrawerScrim").hidden = !open; }
+  $("libMenuBtn").addEventListener("click", function () { libDrawer(true); });
+  $("libDrawerScrim").addEventListener("click", function () { libDrawer(false); });
+  if (drawerMQ) drawerMQ.addEventListener("change", function () { libDrawer(false); });
+  document.querySelector("aside.sidebar").addEventListener("click", function (e) {
+    if (e.target.closest(".sum-card, .sr-row, [data-folder], [data-subject], [data-top], #etiMiningBtn, #etiHiddenBtn")) libDrawer(false);
+  });
   srchTyping($("libSearchIn"), function (fresh) { sideQ = $("libSearchIn").value; sideSearch(fresh); });
   $("libSearchClear").addEventListener("click", function () { sideQ = $("libSearchIn").value = ""; sideSearch(); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSidePanel(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeSidePanel(); libDrawer(false); } });
   $("setNaming").addEventListener("click", function () { closeSidePanel(); openNamingCheck(); });
   // Appearance: apply the saved look at boot, follow the device while Mode is Auto, and the reset button
   applyAppearance(); apRender();
