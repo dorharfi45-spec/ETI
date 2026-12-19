@@ -2430,7 +2430,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B303</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B304</span>
     </div>
   </div>
 </div>
@@ -11325,7 +11325,7 @@ function __detabaseMain() {
   }
   // a one-line preview of a part for its row: its text without the formula marks, else "Picture"
   function psPreview(part) {
-    if (part.text) return String(L(part.text)).replace(/\$[^$]*\$/g, "[formula]").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 90);
+    if (part.text) return String(L(part.text)).replace(/\$[^$]*\$/g, "[formula]").replace(/`([^`]*)`/g, "$1").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 90);
     return part.clip ? "Picture" : "";
   }
   // which part the display panel shows: the one pressed last on this page, else the first one
