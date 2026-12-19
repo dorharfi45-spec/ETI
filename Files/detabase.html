@@ -1157,6 +1157,13 @@ if (window.PANEL) (function () {
   .ap-row .course-sw.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
   .ap-pick { width: var(--tap); height: var(--tap); padding: 0; border: 0; background: none; cursor: pointer; }
   .bd-main { position: relative; flex: 1; min-height: 0; display: flex; overflow: hidden; }
+  /* The floating controls (B282): the bar floats over the board as a pill, the library panel starts below it, the zoom
+     buttons sit at the bottom right. The library itself is unchanged (its edge still resizes and slides). */
+  .bd-page > .bd-bar { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 6; border: 1px solid var(--border); border-radius: 22px; background: var(--surface-1); box-shadow: var(--shadow); padding: 6px 10px; }
+  .bd-page > .bd-sel { margin-top: 64px; }
+  .bd-main > .bd-side { padding-top: 66px; }
+  .bd-zoom { position: absolute; right: 16px; bottom: 84px; z-index: 6; display: flex; flex-direction: column; gap: 8px; }
+  .bd-zbtn { width: var(--tap); height: var(--tap); padding: 0; border-radius: 14px; background: var(--surface-1); border: 1px solid var(--border); box-shadow: var(--shadow); font-size: 1.4rem; }
   .bd-side { width: 270px; max-width: calc(100% - 56px); flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; overflow: hidden; border-inline-end: 1px solid var(--border); background: var(--surface-1); }
   .bd-side[hidden] { display: none; }
   .bd-q { width: 100%; min-height: var(--tap); padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--bg); color: var(--text-primary); font: inherit; }
@@ -2460,7 +2467,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B281</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B282</span>
     </div>
   </div>
 </div>
@@ -19867,7 +19874,10 @@ function __detabaseMain() {
     if (!bd) bd = { undo: [], redo: [], view: { x: 40, y: 20, k: 1 }, sel: {}, color: BD_COLORS[0], cache: {}, iv: {}, nat: {}, focus: null, open: {}, multi: false, linking: null, q: "", side: window.innerWidth > 700, full: false, w: bdWidthLoad() };
     if (!bd.ctx && !bd.worked) { bd.worked = true; workBoard(); }
     if (bd.ctx && bd.ctx.world.isConnected) { bdSide(); bdRedraw(); return; }
-    host.innerHTML = '<div class="bd-bar"></div><div class="bd-sel" hidden></div><div class="bd-main"><div class="bd-side"></div><div class="bd-edge" tabindex="0"></div><div class="bd-stage"><div class="bd-world"></div><p class="bd-hint muted">The board is empty</p></div></div>';
+    host.innerHTML = '<div class="bd-bar"></div><div class="bd-sel" hidden></div><div class="bd-zoom"></div><div class="bd-main"><div class="bd-side"></div><div class="bd-edge" tabindex="0"></div><div class="bd-stage"><div class="bd-world"></div><p class="bd-hint muted">The board is empty</p></div></div>';
+    var zoomBox = host.querySelector(".bd-zoom");
+    zoomBox.appendChild(actBtn("＋", "zoom in", function () { bdZoomBy(1.25); }, "btn-quiet bd-zbtn"));
+    zoomBox.appendChild(actBtn("−", "zoom out", function () { bdZoomBy(0.8); }, "btn-quiet bd-zbtn"));
     var ctx = bd.ctx = {
       stage: host.querySelector(".bd-stage"), world: host.querySelector(".bd-world"), ps: bdData, ro: false, view: bd.view, cache: bd.cache, sel: bd.sel, iv: bd.iv, nat: bd.nat, focus: bd.focus,
       linking: null,
@@ -20102,11 +20112,22 @@ function __detabaseMain() {
       pal.appendChild(s);
     });
     bar.appendChild(pal);
-    bar.appendChild(actBtn("Clear board", "erase everything on it", function () {
-      if (!confirm("Clear the whole board?")) return;
-      bdChange(function (ps) { ps.blocks = []; ps.groups = []; ps.links = []; });
-      Object.keys(bd.sel).forEach(function (k) { delete bd.sel[k]; });
-    }, "btn-danger"));
+    // ⋯ holds the rare, destructive action (B282): Clear board asks first
+    var more = actBtn("⋯", "more", function () {
+      libMenu(more, [{ label: "Clear board", danger: true, run: function () {
+        if (!confirm("Clear the whole board?")) return;
+        bdChange(function (ps) { ps.blocks = []; ps.groups = []; ps.links = []; });
+        Object.keys(bd.sel).forEach(function (k) { delete bd.sel[k]; });
+      } }]);
+    }, "btn-quiet");
+    bar.appendChild(more);
+  }
+  // the zoom buttons (B282): zoom about the middle of the stage, the same view the pinch and wheel change
+  function bdZoomBy(f) {
+    var ctx = bd && bd.ctx; if (!ctx) return;
+    var v = ctx.view, px = ctx.stage.clientWidth / 2, py = ctx.stage.clientHeight / 2, k2 = Math.max(0.12, Math.min(3, v.k * f));
+    v.x = px - (px - v.x) * k2 / v.k; v.y = py - (py - v.y) * k2 / v.k; v.k = k2;
+    bdApplyView(ctx);
   }
   function bdBarSel() {
     var el = $("boardPane").querySelector(".bd-sel"), ids = Object.keys(bd.sel), ps = bdData();
