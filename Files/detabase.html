@@ -119,7 +119,7 @@ if (window.PANEL) (function () {
   .sidebar { order: 1; }
   .content { order: 2; flex: 1; min-width: 0; }
   .sidebar {
-    width: 224px; flex-shrink: 0;
+    width: 224px; flex-shrink: 0; display: flex; flex-direction: column;   /* B291: the foot (Settings, Account) sits at the bottom */
     position: sticky; top: 14px;
   }
   .sidebar-label {
@@ -132,7 +132,7 @@ if (window.PANEL) (function () {
     html, body { height: 100%; overflow: hidden; }
     .wrap { height: 100vh; height: 100dvh; padding-top: 0; padding-bottom: 0; box-sizing: border-box; display: flex; flex-direction: column; }
     .layout { flex: 1; min-height: 0; flex-wrap: nowrap; align-items: stretch; }
-    .layout > .sidebar { position: static; height: 100%; box-sizing: border-box; padding: 18px 0 60px; padding-inline-end: 14px; border-inline-end: 1px solid var(--border); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    .layout > .sidebar { position: static; height: 100%; box-sizing: border-box; padding: 18px 0 0; padding-inline-end: 14px; border-inline-end: 1px solid var(--border); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     .layout > .content { height: 100%; box-sizing: border-box; padding: 32px 4px 80px 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   }
   header.page > .lib-menu-btn { display: none; }   /* (the page's own button rules come later in the sheet: the selector outranks them) */
@@ -144,7 +144,7 @@ if (window.PANEL) (function () {
     .content { width: 100%; }
     .sidebar {
       position: fixed; top: 0; bottom: 0; inset-inline-start: 0; z-index: 50;
-      width: min(304px, 84vw); height: auto; box-sizing: border-box; padding: 18px 14px 60px;
+      width: min(304px, 84vw); height: auto; box-sizing: border-box; padding: 18px 14px 0;
       overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
       background: var(--bg); border-inline-end: 1px solid var(--border); box-shadow: var(--shadow);
       translate: -104% 0; transition: translate .25s ease-out;
@@ -223,16 +223,11 @@ if (window.PANEL) (function () {
   body:not(.top-eti) #libSearchRow { display: none; }
   #libSearchRow { margin: 4px 0 10px; }
   #libSearchRes { margin-top: 4px; }
-  /* The bottom bar (B268): a centre island with the four views and a right island with Settings and Account. */
+  /* The bottom bar (B268): one centre island with the four views (Settings and Account live at the side list's foot, B291). */
   .dock { position: fixed; left: 0; right: 0; bottom: 16px; height: 0; z-index: 40; pointer-events: none; }
   .dock-isle { position: absolute; bottom: 0; display: flex; gap: 2px; padding: 6px; pointer-events: auto;
     background: var(--bg); border: 1px solid var(--border); border-radius: 99px; box-shadow: var(--shadow); }
-  .dock-isle:first-child { left: 50%; transform: translateX(-50%); }
-  .dock-isle:last-child { right: 16px; }
-  @media (max-width: 899px) {   /* B281: the views island sits at the left, Settings / Account at the right */
-    .dock-isle:first-child { left: 12px; transform: none; }
-    .dock-isle:last-child { right: 12px; }
-  }
+  .dock-isle { left: 50%; transform: translateX(-50%); }
   .dock-btn { position: relative; display: flex; align-items: center; gap: 8px; height: 50px; min-width: var(--tap); padding: 0 16px; border-radius: 99px;
     font-size: .9rem; font-weight: 600; white-space: nowrap; color: var(--text-secondary); transition: background .15s, color .15s; }
   .dock-btn svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -679,8 +674,6 @@ if (window.PANEL) (function () {
   .ue-body { overflow-x: auto; }
   .ue-extra { margin-top: 22px; padding-top: 6px; border-top: 1px dashed var(--border-strong); }
 
-  .cp-notes { margin-top: 22px; }
-  .cp-notes summary { cursor: pointer; font-weight: 700; color: var(--text-secondary); font-size: .85rem; }
   .ps-crumb { font-size: .8rem; color: var(--text-muted); margin-top: 8px; }
   .ps-doc { margin-top: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); overflow-x: auto; }
   .ps-assets { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -758,11 +751,6 @@ if (window.PANEL) (function () {
   @media (max-width: 560px) { .lw-kinds { grid-template-columns: 1fr; } }
 
   /* ---- ETI Mining screen: same component, bigger ---- */
-  /* the side list's way into Methods & concepts (B265): a side-list row in the accent */
-  .eti-mining-btn { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--tap); margin: 4px 0 10px; padding: 8px 10px; border-radius: var(--r-md);
-    border: 1px solid transparent; background: transparent; color: var(--accent-ink); font-weight: 600; font-size: .95rem; line-height: 1.3; text-align: start; cursor: pointer; }
-  .eti-mining-btn.on { background: var(--accent-soft); border-color: transparent; color: var(--accent-ink); }
-  body:not(.top-eti) #etiMiningBtn { display: none; }
 
   .mb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 6px; }
   .mb-card { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-1); text-align: start; color: var(--text-primary); font-size: .86rem; }
@@ -932,7 +920,7 @@ if (window.PANEL) (function () {
   .sp-cards > .dnd-ph { grid-column: 1 / -1; margin: 16px 0; }
   .dnd-hot { outline: 2px solid var(--accent) !important; outline-offset: 2px; background: color-mix(in srgb, var(--accent) 10%, var(--bg)) !important; }
   body.dnd-active, body.dnd-active * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
-  .dnd-handle, .sp-tab-head, .ue-head, .tree-ghead, .tree-kids > button, #topbar > button, .ps-stage-head, .pl-tpl-item, .pl-goal-group, .pl-fmt-block-row {
+  .dnd-handle, .sp-tab-head, .ue-head, .tree-ghead, .tree-kids > button, .ps-stage-head, .pl-tpl-item, .pl-goal-group, .pl-fmt-block-row {
     -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   /* a summary's own page */
   #sumPane .cp-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 2px; }
@@ -1043,7 +1031,6 @@ if (window.PANEL) (function () {
   .ls-shead { display: block; width: 100%; min-height: var(--tap); margin: 18px 0 0; padding: 4px 2px 6px; border: 0; border-bottom: 2px solid var(--accent); background: none; font: inherit; font-size: 1.35rem; font-weight: 800; color: var(--text-primary); text-align: start; cursor: pointer; }
   .ls-subj:first-child > .ls-shead, .ls-body > .ls-shead:first-child { margin-top: 0; }
   .ls-shead:hover { color: var(--accent); }
-  .em-libbar { margin: 0 0 12px; }
   /* freshness (B234–B236): the ✓ Practiced control and its line (the main page's Needs review strip went in B264) */
   .fr-ctl { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .fr-ctl .fr-rate { min-height: var(--tap); padding: 0 12px; }
@@ -1241,8 +1228,17 @@ if (window.PANEL) (function () {
   #sheetsPane .subj-sums { margin-top: 18px; }
   /* subject colour (B276): a dot in the subject's colour; .none = no colour yet (a ring) */
   .sj-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: middle; margin-inline-end: 4px; background: var(--c, transparent); box-shadow: inset 0 0 0 2px var(--c, var(--text-muted)); }
+  /* a subject's own notes (the box moves under its material on the subject page; #notesHold parks it) */
+  .cp-notes { margin-top: 22px; }
+  .cp-notes summary { cursor: pointer; font-weight: 700; color: var(--text-secondary); font-size: .85rem; }
+  #cpNotes {
+    width: 100%; min-height: 340px; margin-top: 12px;
+    font-family: inherit; font-size: 1rem; line-height: 1.7;
+    padding: 16px; border-radius: 14px;
+    border: 1px solid var(--border-strong); background: var(--surface-1); color: var(--text-primary);
+    box-sizing: border-box; resize: vertical;
+  }
   .sj-dot.none { background: transparent; box-shadow: inset 0 0 0 2px var(--text-muted); }
-  .sj-colbtn { padding-inline: 8px; }
   #bldPanel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 60; width: 300px; max-width: 86vw; display: flex; flex-direction: column; gap: 10px; padding: 14px; overflow-y: auto; background: var(--surface-1); border-left: 1px solid var(--border-strong); box-shadow: -4px 0 18px rgba(0,0,0,.18); }
   #bldPanel[hidden] { display: none; }
   #bldPanel.min { top: auto; bottom: 16px; width: auto; padding: 0; border: 1px solid var(--accent); border-radius: var(--r-md) 0 0 var(--r-md); overflow: hidden; }
@@ -1810,7 +1806,7 @@ if (window.PANEL) (function () {
   .page-ctl .cs-ctl { border-radius: 999px; }
   header.page .subtitle { flex-basis: 100%; margin: 0; }
   header.page .subtitle:empty { display: none; }
-  #dockAccount.sync-bad::after { content: ""; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }   /* sync trouble: the cloud badge inside is red */
+  #navAccount.sync-bad::after { content: ""; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }   /* sync trouble: the cloud badge inside is red */
   h1 { font-size: 2rem; font-weight: 700; line-height: 1.2; margin: 0 0 6px; letter-spacing: -.02em; }
   .subtitle { color: var(--text-secondary); font-size: .95rem; margin: 0 0 22px; }
 
@@ -2007,12 +2003,12 @@ if (window.PANEL) (function () {
 
   /* ---- folder selector: vertical subject list in the sidebar ---- */
   /* the side list's rows (B265): flat rows on the ground, the chosen one tinted with the accent.
-     The folder rows (.topbar), subject rows (.folderbar) and group heads (.tree-ghead) share this look. */
+     The subject rows (.folderbar) and group heads (.tree-ghead) share this look. */
   .folderbar {
     display: flex; flex-direction: column; gap: 2px;
     margin: 0;
   }
-  .folderbar button, .topbar button, .tree-ghead {
+  .folderbar button, .tree-ghead {
     display: flex; align-items: center; gap: 10px;
     width: 100%; min-height: var(--tap);
     overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto;   /* a long one-word name (Thermodynamics) wraps instead of widening the side list (B264) */
@@ -2024,11 +2020,11 @@ if (window.PANEL) (function () {
     border: 1px solid transparent;
     color: var(--text-primary);
   }
-  .folderbar button .ficon, .topbar button .ficon { font-size: 1rem; width: 1.25em; text-align: center; flex-shrink: 0; }
+  .folderbar button .ficon { font-size: 1rem; width: 1.25em; text-align: center; flex-shrink: 0; }
   @media (hover: hover) {
-    .folderbar button:hover, .topbar button:hover, .tree-ghead:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+    .folderbar button:hover, .tree-ghead:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
   }
-  .folderbar button.on, .topbar button.on { background: var(--accent-soft); border-color: transparent; color: var(--accent-ink); font-weight: 600; }
+  .folderbar button.on { background: var(--accent-soft); border-color: transparent; color: var(--accent-ink); font-weight: 600; }
   @media (max-width: 760px) {
     .folderbar { flex-direction: row; flex-wrap: wrap; }
     .folderbar button { width: auto; }
@@ -2039,18 +2035,24 @@ if (window.PANEL) (function () {
   .tabbar[data-folder] { display: none; }
   .tabbar[data-folder].on { display: flex; }
 
-  /* ---- top-level folder list (separate from the ETI subject list) ---- */
-  .topbar {
-    display: flex; flex-direction: column; gap: 2px;
-    margin: 0 0 14px;
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--border);
-  }
-  .topbar button { font-weight: 600; }
-  @media (max-width: 760px) {
-    .topbar { flex-direction: row; flex-wrap: wrap; border-bottom: none; padding-bottom: 0; margin-bottom: 12px; }
-    .topbar button { width: auto; }
-  }
+  /* ---- the side list's top: the app's name (B291) and foot: Settings and Account under a line ---- */
+  .sidebar > * { flex-shrink: 0; }
+  .side-app { padding: 4px 10px 14px; font-size: 1.6rem; font-weight: 800; letter-spacing: -.01em; color: var(--text-primary); line-height: 1.1; }
+  .side-foot { position: sticky; bottom: 0; margin-top: auto; padding: 10px 0 16px; border-top: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: column; gap: 2px; }
+  .side-foot-btn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--tap); padding: 8px 10px; border-radius: var(--r-md);
+    border: 1px solid transparent; background: transparent; color: var(--text-primary); font-size: .95rem; font-weight: 500; text-align: start; position: relative; }
+  .side-foot-btn svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .side-foot-btn.on { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+  @media (hover: hover) { .side-foot-btn:hover:not(.on) { background: color-mix(in srgb, var(--accent) 6%, transparent); } }
+  /* "+ folder" icon buttons (B291): a plus and a plain line folder, no colour */
+  .ico-btn { display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
+  .ico-folder { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+  .add-btn.ico-btn { width: auto; min-width: var(--tap); min-height: var(--tap); padding: 0 12px; font-size: 1.05rem; }
+  header.page .ico-btn { min-width: var(--tap); min-height: var(--tap); padding: 0 12px; border-radius: 999px; font-size: 1.05rem; }
+  /* the subject's colour as a tappable dot before the title (B291) */
+  .page-ttl-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .page-dot { flex: none; width: var(--tap); height: var(--tap); margin-inline-start: -12px; margin-inline-end: -8px; padding: 0; border: 0; background: transparent; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+  .page-dot::before { content: ""; width: 18px; height: 18px; border-radius: 5px; background: var(--c, transparent); box-shadow: inset 0 0 0 2px var(--c, var(--text-muted)); }
 
   .topfolder { display: none; }
   .topfolder.on { display: block; }
@@ -2058,7 +2060,6 @@ if (window.PANEL) (function () {
   #topfolder-eti, .tabbar[data-folder] { display: none !important; }
 
   /* ---- ETI subject tree (groups + nested subjects) ---- */
-  #subjectsLabel { margin-top: 14px; }
   #etiTree { display: flex; flex-direction: column; gap: 4px; }
   .tree-group { display: flex; flex-direction: column; }
   .tree-ghead { gap: 8px; font-weight: 700; cursor: pointer; }
@@ -2106,14 +2107,7 @@ if (window.PANEL) (function () {
   /* which subject UI shows for which top folder */
   #folderbar { display: none; }                 /* source holder, never shown directly */
   body:not(.top-eti) #etiTree,
-  body:not(.top-eti) #addGroupRow,
-  body.top-eti #customSubjectList,
-  body.top-eti #addSubjectRow { display: none; }
-  body:not(.top-eti) #customSubjectList:empty { display: none; }
-  body.top-notebook #subjectsLabel,
-  body.top-notebook #customSubjectList,
-  body.top-notebook #addSubjectRow,
-  body.top-notebook #addGroupRow { display: none; }
+  body:not(.top-eti) #addGroupRow { display: none; }
   .pl-day-col.dnd-hot, .pl-mcell.dnd-hot { background: color-mix(in srgb, var(--accent) 12%, transparent); outline: 2px dashed var(--accent); outline-offset: -2px; }
 
   .empty-note {
@@ -2145,31 +2139,17 @@ if (window.PANEL) (function () {
     padding: 6px 10px; font-size: .8rem; border-radius: 8px;
     background: var(--accent); border-color: var(--accent); color: var(--on-accent);
   }
-  #customSubjectList:empty { display: none; }
   .folderbar button .del-x {
     margin-left: auto; opacity: 0; font-weight: 700;
     padding: 0 4px; border-radius: 5px; flex-shrink: 0;
   }
   .folderbar button:hover .del-x { opacity: .55; }
   .folderbar button .del-x:hover { opacity: 1; background: rgba(0,0,0,.15); }
-  .topbar button .del-x {
-    margin-left: auto; opacity: 0; font-weight: 700; padding: 0 4px; border-radius: 5px; flex-shrink: 0;
-  }
-  .topbar button:hover .del-x { opacity: .6; }
 
-  /* ---- custom subject notes pane ---- */
-
-  #cpNotes {
-    width: 100%; min-height: 340px; margin-top: 12px;
-    font-family: inherit; font-size: 1rem; line-height: 1.7;
-    padding: 16px; border-radius: 14px;
-    border: 1px solid var(--border-strong); background: var(--surface-1); color: var(--text-primary);
-    box-sizing: border-box; resize: vertical;
-  }
 
   /* ---- drag-to-rearrange ---- */
-  #topbar > button, #customSubjectList > button, .tree-kids > button[data-treekey], .tree-ghead, .sp-tab-head, .ue-head { cursor: grab; }
-  #topbar > button:active, #customSubjectList > button:active, .tree-kids > button:active { cursor: grabbing; }
+  .tree-kids > button[data-treekey], .tree-ghead, .sp-tab-head, .ue-head { cursor: grab; }
+  .tree-kids > button:active { cursor: grabbing; }
 
   /* ---- collapsible subject containers ---- */
   .subject {
@@ -2273,29 +2253,17 @@ if (window.PANEL) (function () {
 <div class="layout">
 
 <aside class="sidebar">
-  <div class="sidebar-label">Folders</div>
-  <nav class="topbar" id="topbar">
-    <button data-top="eti" class="on"><span class="ficon">📚</span>ETI</button>
-  </nav>
+  <!-- the app's name (B291): ETI is the whole app; no top folders any more -->
+  <div class="side-app">ETI</div>
   <!-- the side search (B280): the library's shared search; typing lists the matches in place of the subjects tree -->
   <div class="em-searchrow" id="libSearchRow"><input type="search" id="libSearchIn" class="em-search" placeholder="Search the library" autocomplete="off"><button type="button" id="libSearchClear" class="em-clear" title="clear" hidden>✕</button></div>
-  <div class="add-row" id="addFolderRow">
-    <button class="add-btn" data-add="folder">+ Folder</button>
-    <form class="add-form" hidden>
-      <input type="text" maxlength="28" placeholder="Folder name" autocomplete="off">
-      <button type="submit">Add</button>
-    </form>
-  </div>
-
-  <button type="button" id="etiMiningBtn" class="eti-mining-btn" title="the map of every subject, concept and method, and the search">⌂ Map</button>
   <button type="button" id="etiHiddenBtn" class="eti-hidden-btn" hidden title="built-in content you hid — tap to bring it back">🙈 Hidden</button>
-  <div class="sidebar-label" id="subjectsLabel">Subjects</div>
 
   <!-- ETI: groups + subjects as one collapsible tree -->
   <div id="libSearchRes" hidden></div>
   <div id="etiTree"></div>
   <div class="add-row" id="addGroupRow">
-    <button class="add-btn" data-add="group">+ Group</button>
+    <button class="add-btn ico-btn" data-add="group" title="New folder" aria-label="New folder">+<svg class="ico-folder" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 014.5 5H9l2 2.5h8.5A1.5 1.5 0 0121 9v9.5a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 18.5z"/></svg></button>
     <form class="add-form" hidden>
       <input type="text" maxlength="28" placeholder="Group name" autocomplete="off">
       <button type="submit">Add</button>
@@ -2326,22 +2294,19 @@ if (window.PANEL) (function () {
     <button data-folder="elm" data-group="physics"><span class="ficon">🧲</span>Electricity and magnetism</button>
     <button data-folder="mod" data-group="physics"><span class="ficon">⚛</span>Modern physics</button>
   </nav>
-  <!-- flat subject list, used only for non-ETI custom folders -->
-  <nav class="folderbar" id="customSubjectList"></nav>
-  <div class="add-row" id="addSubjectRow">
-    <button class="add-btn" data-add="subject">+ Subject</button>
-    <form class="add-form" hidden>
-      <input type="text" maxlength="28" placeholder="Subject name" autocomplete="off">
-      <button type="submit">Add</button>
-    </form>
+  <!-- Settings and Account (B291): their own section at the bottom of the side list, under a line -->
+  <div class="side-foot">
+    <button type="button" id="navSettings" class="side-foot-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span>Settings</span></button>
+    <button type="button" id="navAccount" class="side-foot-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg><span>Account</span></button>
   </div>
 </aside>
 <div id="libDrawerScrim" class="side-scrim" hidden></div>
 <div class="content">
 <header class="page">
   <button type="button" id="libMenuBtn" class="lib-menu-btn btn-quiet">☰ Library</button>
-  <div class="page-ttl"><span id="pageGroup" class="page-group" hidden></span><h1 id="pageTitle">ETI</h1></div>
+  <div class="page-ttl"><span id="pageGroup" class="page-group" hidden></span><div class="page-ttl-row"><button type="button" id="pageDot" class="page-dot" title="the subject's colour" aria-label="the subject's colour" hidden></button><h1 id="pageTitle">ETI</h1></div></div>
   <span id="pageCtl" class="page-ctl" hidden></span>
+  <button type="button" id="psFolderBtn" class="btn-quiet ico-btn" title="New folder" aria-label="New folder" hidden>+<svg class="ico-folder" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 014.5 5H9l2 2.5h8.5A1.5 1.5 0 0121 9v9.5a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 18.5z"/></svg></button>
   <button type="button" id="psNewBtn" class="btn-primary" hidden>＋ New</button>
   <p class="subtitle" id="pageSubtitle"></p>
 </header>
@@ -2419,7 +2384,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B290</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B291</span>
     </div>
   </div>
 </div>
@@ -2656,15 +2621,12 @@ if (window.PANEL) (function () {
 
 <div id="etiContentSlot" hidden></div>
 
-<div id="customPane" hidden>
-
-
+<div id="notesHold" hidden>
   <details id="cpNotesWrap" class="cp-notes">
     <summary>Notes</summary>
     <textarea id="cpNotes" placeholder="Write anything here — it's saved automatically."></textarea>
   </details>
 </div>
-
 <div id="subjectPage" hidden></div>
 
 <div id="subPage" hidden></div>
@@ -5297,7 +5259,6 @@ function __detabaseMain() {
   var lastEtiFolder = "trig";
   var libOverview = false;    // the Library with nothing picked in it: its overview (B279; session only, set by the bottom bar)
 
-  function topName(id) { return BUILTIN_TOP[id] ? BUILTIN_TOP[id].name : (store.folders.filter(function (f) { return f.id === id; })[0] || {}).name || id; }
 
   // ---- groups: a level between the ETI folder and its subjects ----
   var BUILTIN_GROUPS = {
@@ -5713,42 +5674,6 @@ function __detabaseMain() {
     });
   }
 
-  function subjectsFor(top) {
-    return store.subjects.filter(function (s) { return s.folder === top; });
-  }
-
-  // ---- sidebar: custom top-folder buttons ----
-  function renderTopbar() {
-    var bar = $("topbar");
-    Array.prototype.slice.call(bar.querySelectorAll("button[data-custom]")).forEach(function (b) { b.remove(); });
-    store.folders.forEach(function (f) {
-      var b = document.createElement("button");
-      b.setAttribute("data-top", f.id);
-      b.setAttribute("data-custom", "1");
-      b.innerHTML = '<span class="ficon">📁</span>' + escapeHtml(f.name) + '<span class="del-x" title="delete folder">✕</span>';
-      b.addEventListener("click", function (e) {
-        if (e.target.classList.contains("del-x")) { e.stopPropagation(); delFolder(f.id); return; }
-        selectTop(f.id);
-      });
-      bar.appendChild(b);
-    });
-    applySavedOrder($("topbar"), "> button", function (b) { return b.getAttribute("data-top"); }, store.order.top);
-  }
-  // ---- sidebar: custom subject list for the active top folder ----
-  function renderSubjectList() {
-    if (activeTop === "eti") { renderEtiTree(); return; }
-    var list = $("customSubjectList");
-    list.innerHTML = "";
-    subjectsFor(activeTop).forEach(function (s) {
-      var b = document.createElement("button");
-      b.setAttribute("data-subject", s.id);
-      b.innerHTML = '<span class="ficon">📄</span>' + escapeHtml(s.name);
-      b.classList.toggle("on", s.id === activeSubject);
-      b.addEventListener("click", function () { selectSubject(s.id); });
-      makeSwipeRow(b, function () { return s.name; }, function () { delSubject(s.id); });
-      list.appendChild(b);
-    });
-  }
   function escapeHtml(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   // ---- master view update ----
@@ -5774,15 +5699,7 @@ function __detabaseMain() {
     document.body.classList.toggle("top-notebook", activeTop === "notebook");
     document.body.classList.toggle("viewing-problem", onProblem);
     if (!onProblem && document.body.classList.contains("ink-full") && typeof window.exitInkFull === "function") window.exitInkFull();
-    Array.prototype.slice.call(document.querySelectorAll("#topbar button")).forEach(function (b) {
-      var t = b.getAttribute("data-top");
-      b.classList.toggle("on", !onProblem && t === activeTop);
-    });
-    Array.prototype.slice.call($("customSubjectList").children).forEach(function (b) {
-      b.classList.toggle("on", b.getAttribute("data-subject") === activeSubject);
-    });
     syncGroupButtons();
-    $("customPane").hidden = onProblem || onMining || onSum || !activeSubject || activeTop === "eti";
     $("subjectPage").hidden = !(!onProblem && !onSum && !onScope && !onOwn && !onPs && !onMining && !onSub && !onFolder && activeTop === "eti" && (!!activeSubject || builtin));
     $("subPage").hidden = !onSub;
     $("folderPage").hidden = !onFolder;
@@ -5796,9 +5713,9 @@ function __detabaseMain() {
     $("sumPane").hidden = !onSum;
     if (!onSum) parkSumPane();
     $("miningPane").hidden = !onMining;
-    $("psNewBtn").hidden = !(onMining || !$("subjectPage").hidden);
+    $("psNewBtn").hidden = !(onMining || libOver || onFolder || !$("subjectPage").hidden);   // New: the Map, the Library (overview, a folder, a subject) — B291
+    $("psFolderBtn").hidden = !(libOver || onFolder);                                         // "+ folder" sits beside New in the Library
     $("pageGroup").hidden = true;   // only a subject page shows its group above the title (B267)
-    if ($("etiMiningBtn")) $("etiMiningBtn").classList.toggle("on", onMining || onPs);   // a method lives in Methods & concepts
     $("emptyPane").hidden = onProblem || onPs || onSub || onFolder || onScope || onOwn || onSum || onMining || onNbBank || libOver || !(!activeSubject && !builtin);
     $("libOverPane").hidden = !libOver;
     $("problemPane").hidden = !onProblem;
@@ -5874,12 +5791,7 @@ function __detabaseMain() {
       renderFolderPage();
     } else if (activeSubject) {
       var s = store.subjects.filter(function (x) { return x.id === activeSubject; })[0];
-      if (activeTop === "eti") { noteSubject("s:" + activeSubject); renderSubjectPage(); }
-      else {                                     // a subject outside ETI is a page of notes
-        var nw = $("cpNotesWrap"); if (nw && nw.parentNode !== $("customPane")) $("customPane").appendChild(nw);
-        $("cpNotes").value = store.notes[activeSubject] || "";
-        if (nw) nw.open = !!(store.notes[activeSubject] || "").trim();
-      }
+      noteSubject("s:" + activeSubject); renderSubjectPage();
       $("pageTitle").textContent = s ? s.name : "–";
       $("pageSubtitle").innerHTML = "";
       pageGroupShow();
@@ -5902,11 +5814,6 @@ function __detabaseMain() {
       $("pageTitle").textContent = groupName(activeGroup);
       $("pageSubtitle").innerHTML = 'An empty group in <b>ETI</b>';
       history.replaceState(null, "", "#" + activeGroup);
-    } else {
-      $("epName").textContent = topName(activeTop);
-      $("pageTitle").textContent = topName(activeTop);
-      $("pageSubtitle").innerHTML = 'An empty folder';
-      history.replaceState(null, "", "#" + activeTop);
     }
     pageTo(0, true);
   }
@@ -5916,7 +5823,6 @@ function __detabaseMain() {
     activeTop = id; activeSubject = null; viewingProblem = false; activePsPage = null; activeSummary = null; activeSub = null;
     miningScreen = id === "eti"; folderPage = null; scopeSum = null; sheetsLib = false; boardOpen = false; stratPage = null;           // ETI's main page is its landing page
     if (id === "notebook") { openNotebook(); return; }
-    if (id !== "eti") renderSubjectList();              // ETI's side list is drawn by applyView
     applyView();
   }
   function openNotebook() {
@@ -5927,38 +5833,15 @@ function __detabaseMain() {
   // sub: open a page inside it — a card, a concept, a summary (openSub)
   function selectSubject(id, sub) {
     var s = store.subjects.filter(function (x) { return x.id === id; })[0];
-    if (!s) return;
+    if (!s || s.folder !== "eti") return;   // ETI is the whole app (B291); a subject of an old custom top folder stays saved, unopened
     activeTop = s.folder; activeSubject = id; viewingProblem = false; activePsPage = null; activeSummary = null; activeSub = sub || null; miningScreen = false; folderPage = null; scopeSum = null; sheetsLib = false; boardOpen = false; stratPage = null;
-    if (s.folder === "eti") noteSubject("s:" + id);
-    if (s.folder === "eti") {
-      activeGroup = (s.group && groupExists(s.group)) ? s.group : "base";
-      store.ui.group = activeGroup;
-      setGroupClosed(activeGroup, false);
-      saveStore();
-    }
-    renderSubjectList();
+    noteSubject("s:" + id);
+    activeGroup = (s.group && groupExists(s.group)) ? s.group : "base";
+    store.ui.group = activeGroup;
+    setGroupClosed(activeGroup, false);
+    saveStore();
+    renderEtiTree();
     applyView();
-  }
-  function addFolder(name) {
-    name = (name || "").trim(); if (!name) return;
-    var f = { id: uid("f_"), name: name };
-    store.folders.push(f); saveStore();
-    renderTopbar(); selectTop(f.id);
-  }
-  function addSubject(name) {
-    name = (name || "").trim(); if (!name) return;
-    var s = { id: uid("s_"), folder: activeTop, name: name };
-    if (activeTop === "eti") s.group = activeGroup;
-    store.subjects.push(s); saveStore();
-    renderSubjectList(); selectSubject(s.id);
-  }
-  function delFolder(id) {
-    if (!confirmDelete(topName(id))) return;   // and all its subjects
-    store.folders = store.folders.filter(function (f) { return f.id !== id; });
-    store.subjects.filter(function (s) { return s.folder === id; }).forEach(function (s) { delete store.notes[s.id]; });
-    store.subjects = store.subjects.filter(function (s) { return s.folder !== id; });
-    saveStore(); renderTopbar();
-    if (activeTop === id) selectTop("eti"); else applyView();
   }
 
   // ---- swipe a row to the left to uncover its delete button ---------------------------
@@ -6044,12 +5927,7 @@ function __detabaseMain() {
   }
   function delSubject(id) {
     var s = store.subjects.filter(function (x) { return x.id === id; })[0];
-    if (s && s.folder === "eti") { libDelete({ lvl: "s", id: "s:" + id }); return; }   // ETI subjects cascade through the library
-    if (!s || !confirmDelete(s.name)) return;
-    store.subjects = store.subjects.filter(function (x) { return x.id !== id; });
-    delete store.notes[id]; saveStore();
-    if (activeSubject === id) activeSubject = null;
-    renderSubjectList(); applyView();
+    if (s && s.folder === "eti") libDelete({ lvl: "s", id: "s:" + id });   // ETI subjects cascade through the library
   }
 
   $("cpNotes").addEventListener("input", function () {
@@ -6058,11 +5936,6 @@ function __detabaseMain() {
 
 
 
-  // built-in top-folder buttons
-  Array.prototype.slice.call(document.querySelectorAll('#topbar button[data-top]')).forEach(function (b) {
-    if (b.getAttribute("data-custom")) return;
-    b.addEventListener("click", function () { selectTop(b.getAttribute("data-top")); });
-  });
   // remember which ETI math subject is open
   folderButtons.forEach(function (b) {
     b.addEventListener("click", function () {
@@ -6076,10 +5949,9 @@ function __detabaseMain() {
     });
   });
 
-  // "+ Folder" / "+ Group" / "+ Subject" inline forms
+  // the side list's "+ folder" inline form (code: a group)
   document.querySelectorAll(".add-row").forEach(function (row) {
     var btn = row.querySelector(".add-btn"), form = row.querySelector(".add-form");
-    var kind = btn.getAttribute("data-add");
     if (!form) return;
     var input = form.querySelector("input");
     btn.addEventListener("click", function () { form.hidden = false; btn.hidden = true; input.value = ""; input.focus(); });
@@ -6087,7 +5959,7 @@ function __detabaseMain() {
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var v = input.value.trim();
-      if (v) { kind === "folder" ? addFolder(v) : kind === "group" ? addGroup(v) : addSubject(v); }
+      if (v) addGroup(v);
       close();
     });
     input.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
@@ -6231,8 +6103,8 @@ function __detabaseMain() {
       var v = b.getAttribute("data-view");
       b.classList.toggle("on", v === "library" ? activeTop === "eti" && !on.map && !on.sheets && !on.board : !!on[v]);
     });
-    $("dockSettings").classList.toggle("on", sidePanelKind === "settings");
-    $("dockAccount").classList.toggle("on", sidePanelKind === "account");
+    $("navSettings").classList.toggle("on", sidePanelKind === "settings");
+    $("navAccount").classList.toggle("on", sidePanelKind === "account");
   }
   // Library: keep the library item on screen (a subject, a folder, a built-in subject); with nothing picked, the overview (B279)
   function openLibOverview() {
@@ -6256,8 +6128,8 @@ function __detabaseMain() {
       }
     });
   });
-  $("dockSettings").addEventListener("click", function () { openSidePanel("settings"); });
-  $("dockAccount").addEventListener("click", function () { openSidePanel("account"); });
+  $("navSettings").addEventListener("click", function () { openSidePanel("settings"); });
+  $("navAccount").addEventListener("click", function () { openSidePanel("account"); });
   $("sideClose").addEventListener("click", function () { closeSidePanel(); });
   $("sideScrim").addEventListener("click", function () { closeSidePanel(); });
   // THE SIDE SEARCH (B280): the library's search in the sidebar. Typing lists the matches where the subjects tree is;
@@ -6287,7 +6159,7 @@ function __detabaseMain() {
   $("libDrawerScrim").addEventListener("click", function () { libDrawer(false); });
   if (drawerMQ) drawerMQ.addEventListener("change", function () { libDrawer(false); });
   document.querySelector("aside.sidebar").addEventListener("click", function (e) {
-    if (e.target.closest(".sum-card, .sr-row, [data-folder], [data-subject], [data-top], #etiMiningBtn, #etiHiddenBtn")) libDrawer(false);
+    if (e.target.closest(".sum-card, .sr-row, [data-folder], [data-subject], #etiHiddenBtn")) libDrawer(false);
   });
   srchTyping($("libSearchIn"), function (fresh) { sideQ = $("libSearchIn").value; sideSearch(fresh); });
   $("libSearchClear").addEventListener("click", function () { sideQ = $("libSearchIn").value = ""; sideSearch(); });
@@ -15487,11 +15359,7 @@ function __detabaseMain() {
     mapHits();
   }
   function etiMainMake(host) {
-    host.innerHTML =
-      '<div class="cc-bar em-libbar"></div>' +
-      '<div class="em-tree"></div>';
-    host.querySelector(".em-libbar").appendChild(actBtn("📚 Study sheets and strategies", "every study sheet, and make new ones", openSheetsLib, "btn-quiet"));
-    host.querySelector(".em-libbar").appendChild(actBtn("🧷 Clipboard", "a big board to lay out and connect library items", openBoard, "btn-quiet"));
+    host.innerHTML = '<div class="em-tree"></div>';   // Study sheets and Clipboard are in the bottom bar (B291)
     mainTree = mainTree || ctTree({ mode: "open" });
   }
   // ============================================================
@@ -15919,10 +15787,7 @@ function __detabaseMain() {
   }
   function renderLibOverview() {
     var host = $("libOverPane"); if (!host) return;
-    host.innerHTML = '<div class="cp-head"><span class="ps-actions"></span></div>';   // the page title already says "Library"
-    var acts = host.querySelector(".ps-actions");
-    acts.appendChild(actBtn("＋ Folder", "a new folder for subjects", function () { $("addGroupRow").querySelector(".add-btn").click(); }, "btn-quiet"));
-    acts.appendChild(actBtn("＋ Subject", "a new subject", function () { $("addSubjectRow").querySelector(".add-btn").click(); }, "btn-primary"));
+    host.innerHTML = "";   // the page title says "Library"; New and "+ folder" are in the page head (B291)
     groupKidsOf(null).forEach(function (g) {
       var keys = libOverKeys(g);
       var sec = document.createElement("section");
@@ -16479,7 +16344,7 @@ function __detabaseMain() {
   }
   // which subject is on screen, built-in or custom
   function shownSubjectKey() {
-    if (activeTop !== "eti" || viewingProblem || miningScreen || sheetsLib || boardOpen || stratPage || activePsPage || activeSummary || subOpen() || (folderPage && groupExists(folderPage)) || scopeValid(scopeSum)) return null;
+    if (activeTop !== "eti" || viewingProblem || miningScreen || libOverview || sheetsLib || boardOpen || stratPage || activePsPage || activeSummary || subOpen() || (folderPage && groupExists(folderPage)) || scopeValid(scopeSum)) return null;   // the Library overview shows no subject (B291)
     if (activeSubject) return "s:" + activeSubject;
     return groupHasBuiltins(activeGroup) ? "f:" + lastEtiFolder : null;
   }
@@ -16489,7 +16354,6 @@ function __detabaseMain() {
     applyView();
   }
   function renderMiningScreen() { renderEtiMain(); }
-  if ($("etiMiningBtn")) $("etiMiningBtn").addEventListener("click", openMiningScreen);
 
   DECOMPOSE.asset.can = function (clip) { var r = clip.ref || {}; return refExists(r) && (r.lvl === "p" || refKids(r).length > 0); };
 
@@ -19580,17 +19444,17 @@ function __detabaseMain() {
       { label: "Close", primary: true, right: true, run: function () { box.close(); } }
     ]);
   }
-  // the subject page's header controls (B267): the subject's colour, the course pill and the ⋯ menu (rename, hide / delete, new asset, …)
+  // the subject page's header controls (B267; B291: only while a subject page is open): the subject's colour as a tappable
+  // dot before the title, then the used badge and the ⋯ menu (Add asset here, Clear this subject, rename, hide / delete, …)
   function renderLibBar() {
-    var bar = $("pageCtl"); if (!bar) return;
-    var cur = currentEtiRefs();
-    bar.hidden = !cur;
+    var bar = $("pageCtl"), dot = $("pageDot"); if (!bar || !dot) return;
+    var cur = $("subjectPage").hidden ? null : currentEtiRefs();
+    bar.hidden = dot.hidden = !cur;
     bar.innerHTML = "";
     if (!cur) return;
-    var ref = cur.s;
-    var sc = actBtn("", "the subject's colour", function () { subjColorPick(ref.id); }, "btn-quiet sj-colbtn");
-    sc.innerHTML = '<i class="sj-dot' + (subjColorOf(ref.id) ? "" : " none") + '"' + (subjColorOf(ref.id) ? ' style="--c:' + subjColorOf(ref.id) + '"' : "") + '></i>';
-    bar.appendChild(sc);
+    var ref = cur.s, col = subjColorOf(ref.id);
+    if (col) dot.style.setProperty("--c", col); else dot.style.removeProperty("--c");
+    dot.onclick = function () { subjColorPick(ref.id); };
     var bd = usedBadge(ref); if (bd) bar.appendChild(bd);
     bar.appendChild(dotsBtn(ref));
   }
@@ -19900,7 +19764,6 @@ function __detabaseMain() {
     }, { passive: false });
   })();
 
-  renderTopbar();
   if (store.ui && store.ui.group && groupExists(store.ui.group)) activeGroup = store.ui.group;
   renderGroupbar();
 
@@ -19946,34 +19809,15 @@ function __detabaseMain() {
 
   function initSortables() {
 
-    // 1 · top-level folders
-    makeSortable($("topbar"), {
-      itemSel: "> button", axis: "y",
-      keyOf: function (b) { return b.getAttribute("data-top"); },
-      onDrop: function (keys) { store.order.top = keys; saveStore(); }
-    });
-    // 2a · built-in subjects
+    // built-in subjects
     makeSortable($("folderbar"), {
       itemSel: "> button", axis: "y",
       keyOf: function (b) { return b.getAttribute("data-folder"); },
       onDrop: function (keys) { store.order.subjects = keys; saveStore(); }
     });
-    // 2b · custom subjects (per active folder)
-    makeSortable($("customSubjectList"), {
-      itemSel: "> button", axis: "y",
-      keyOf: function (b) { return b.getAttribute("data-subject"); },
-      onDrop: function (keys) {
-        var mine = keys.map(function (id) {
-          return store.subjects.filter(function (s) { return s.id === id; })[0];
-        }).filter(Boolean);
-        store.subjects = store.subjects.filter(function (s) { return s.folder !== activeTop; }).concat(mine);
-        saveStore();
-      }
-    });
   }
 
   function applyAllOrders() {
-    applySavedOrder($("topbar"), "> button", function (b) { return b.getAttribute("data-top"); }, store.order.top);
     applySavedOrder($("folderbar"), "> button", function (b) { return b.getAttribute("data-folder"); }, store.order.subjects);
   }
 
@@ -20086,7 +19930,7 @@ function __detabaseMain() {
     libEnsure();
     (store.deadCanvases || []).forEach(function (id) { if (canvasCache[id]) { canvasPushDrop(id); delete canvasCache[id]; } });
     var box = pageBox(), y = box ? box.scrollTop : window.scrollY;
-    applyEtiEdits(); heOwnerNames(); renderTopbar(); renderSubjectList(); renderEtiTree(); renderHiddenBtn();
+    applyEtiEdits(); heOwnerNames(); renderEtiTree(); renderHiddenBtn();
     applyView();
     pageTo(y);                                       // applyView goes to the top: stay where the owner was
     return wrote.then(function (ok) { return ok || !window.__lsFull; });
@@ -20164,6 +20008,13 @@ function __detabaseMain() {
       show();
     });
   };
+  // "+ folder" beside New in the Library (B291): the shared name box; on a folder's page the new folder goes inside it
+  $("psFolderBtn").addEventListener("click", function () {
+    var gid = folderPage && groupExists(folderPage) ? folderPage : null;
+    askName("New folder", gid ? "Inside “" + groupName(gid) + "”." : "A folder for subjects.", "", function (n) {
+      if (addGroup(n, gid)) { renderEtiTree(); applyView(); libToast("Created the folder “" + n + "”"); }
+    });
+  });
   // on the Map (not the library drawer) the new item flies the Map to itself after Create
   if ($("psNewBtn")) $("psNewBtn").addEventListener("click", function () { if (shownSubjectKey()) spNewHere(); else newAssetHere("p", null, miningScreen && !document.body.classList.contains("lib-drawer")); });
   // back from a method: its subject's Methods page
@@ -20238,8 +20089,6 @@ function __detabaseMain() {
   } else if (store.subjects.some(function (s) { return s.id === initial; })) {
     selectSubject(initial);
   } else if (BUILTIN_TOP[initial] && initial !== "eti") {
-    selectTop(initial);
-  } else if (store.folders.some(function (f) { return f.id === initial; })) {
     selectTop(initial);
   } else if (builtinFolderIds().indexOf(initial) >= 0) {
     openSubjectRef("f:" + initial);
@@ -20950,7 +20799,7 @@ function setBadge(txt, tone) {
   if (!b) return;
   b.textContent = txt;
   b.style.color = tone === "bad" ? "#c0392b" : tone === "good" ? "#16a34a" : "";
-  const s = $("dockAccount"); if (s) s.classList.toggle("sync-bad", tone === "bad");   // the badge sits on the Account button (B268)
+  const s = $("navAccount"); if (s) s.classList.toggle("sync-bad", tone === "bad");   // the badge sits on the Account button (B268)
 }
 // A sync failure used to be a red badge and a line in a console nobody can open on an iPad. Every
 // failure is now kept here, and tapping the badge while it is red reads them out, so a rules
@@ -21340,7 +21189,7 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 else wireForm();
 }   // end of "if (!window.PANEL)" (panel mode: no cloud)
 </script>
-<!-- The bottom bar (B268): the centre island = the four views of the library; the right island = the two side panels.
+<!-- The bottom bar (B268): one island = the four views of the library (Settings and Account moved to the side list's foot, B291).
      Icons are plain strokes; labels are the same words the rest of the app uses (Hebrew comes from content/he.json). -->
 <nav id="dock" class="dock" aria-label="Main">
   <div class="dock-isle">
@@ -21348,10 +21197,6 @@ else wireForm();
     <button type="button" class="dock-btn" data-view="library"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg><span>Library</span></button>
     <button type="button" class="dock-btn" data-view="sheets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg><span>Sheets</span></button>
     <button type="button" class="dock-btn" data-view="board"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg><span>Clipboard</span></button>
-  </div>
-  <div class="dock-isle">
-    <button type="button" id="dockSettings" class="dock-btn" data-panel="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span>Settings</span></button>
-    <button type="button" id="dockAccount" class="dock-btn" data-panel="account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg><span>Account</span></button>
   </div>
 </nav>
 <div id="sideScrim" class="side-scrim" hidden></div>
