@@ -2056,8 +2056,6 @@ if (window.PANEL) (function () {
   .topfolder.on { display: block; }
   /* the built-in library is HTML kept out of sight: a subject's page mounts its blocks from here */
   #topfolder-eti, .tabbar[data-folder] { display: none !important; }
-  /* Panel mode (B241): each Control Panel project shows only its own part of the app */
-  html[data-panel="eti"] #topbar [data-top="coath"] { display: none !important; }
 
   /* ---- ETI subject tree (groups + nested subjects) ---- */
   #subjectsLabel { margin-top: 14px; }
@@ -2115,76 +2113,8 @@ if (window.PANEL) (function () {
   body.top-notebook #subjectsLabel,
   body.top-notebook #customSubjectList,
   body.top-notebook #addSubjectRow,
-  body.top-notebook #addGroupRow,
-  body.is-coath #subjectsLabel,
-  body.is-coath #addSubjectRow,
-  body.is-coath #addGroupRow { display: none; }
-  /* Coath Inc. */
-  #coathPane .cp-head h2.co-ren { cursor: pointer; }
-  #coathPane .cp-head h2.co-ren:hover { color: var(--accent); }
-  .co-empty { margin-top: 14px; }
-  .co-tip { margin-top: 18px; font-size: .82rem; }
-  .co-tile b { overflow-wrap: anywhere; }
-  .co-tile b.dnd-hot { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
-  .co-sec { margin-top: 28px; }
-  .co-sec .sums-head h3 { font-size: 1.05rem; }
-  .co-desc { line-height: 1.6; color: var(--text-primary); }
-  .co-later { border: 1px dashed var(--border-strong); border-radius: var(--r-md); }
-  .co-del { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
-  .co-idchips { margin-top: 10px; }
-  .co-idtype { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-1); }
-  .co-idhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .co-idhead h4 { margin: 0; flex: 1; font-size: .98rem; }
-  .co-idlist { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
-  .co-idrow { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--border); padding-top: 6px; }
-  .co-idgo { flex: 1; display: flex; flex-direction: column; align-items: flex-start; text-align: start; gap: 2px; min-height: var(--tap); border: 0; background: none; color: var(--text-primary); padding: 4px 6px; border-radius: 8px; cursor: pointer; }
-  .co-idgo:hover { background: var(--surface-2); }
-  .co-idgo b { overflow-wrap: anywhere; }
-  .co-idgo small { color: var(--text-muted); font-size: .78rem; }
-  .co-crumbtxt { color: var(--text-secondary); font-size: .88rem; }
+  body.top-notebook #addGroupRow { display: none; }
   .pl-day-col.dnd-hot, .pl-mcell.dnd-hot { background: color-mix(in srgb, var(--accent) 12%, transparent); outline: 2px dashed var(--accent); outline-offset: -2px; }
-  .co-home-desc { margin: 4px 0 8px; }
-  .co-export { margin: 22px 0 8px; padding-top: 12px; border-top: 1px dashed var(--border); }   /* B242 */
-  .co-ftile { align-items: flex-start; }
-  .co-ficon { font-size: 1.6rem; line-height: 1; }
-  .co-desc-ta { width: 100%; box-sizing: border-box; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--surface-1); color: var(--text-primary); padding: 10px 12px; font: inherit; resize: vertical; min-height: 70px; }
-  /* the sketch maker */
-  .sk-grid .sk-tile { padding: 8px; gap: 6px; }
-  .sk-thumb { display: flex; align-items: center; justify-content: center; height: 120px; background: #fff; border-radius: 8px; border: 1px solid var(--border); overflow: hidden; }
-  .sk-thumb svg { width: 100%; height: 100%; }
-  .sk-thumb i { color: #94a3b8; font-size: .82rem; }
-  .sk-pic .sk-lbl, .sk-svg .sk-lbl { fill: #334155; stroke: #fff; paint-order: stroke; text-anchor: middle; font-family: inherit; }
-  body.sk-open { overflow: hidden; }
-  .sk-pane { position: fixed; inset: 0; z-index: 5000; display: flex; flex-direction: column; background: var(--bg); }
-  .sk-top, .sk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--border); background: var(--surface-1); }
-  .sk-bar { border-bottom: 0; border-top: 1px solid var(--border); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
-  .sk-top button, .sk-bar button { min-height: var(--tap); min-width: var(--tap); }
-  .sk-name { margin: 0 6px; font-size: 1.05rem; cursor: pointer; flex: 1; min-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sk-name:hover { color: var(--accent); }
-  .sk-tools { display: flex; flex-wrap: wrap; gap: 4px; }
-  @media (max-width: 640px) { .sk-txt, .sk-zb { display: none; } .sk-name { flex-basis: 100%; order: 2; margin: 2px 0 0; font-size: .95rem; } .sk-top { gap: 4px; } .sk-top button { min-width: 40px; } }
-  .sk-tog.on { background: color-mix(in srgb, var(--accent) 16%, var(--surface-1)); border-color: var(--accent); color: var(--accent); }
-  .sk-main { position: relative; flex: 1; min-height: 0; background: #fff; }
-  .sk-svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; display: block; }
-  .sk-hint { position: absolute; left: 10px; right: 10px; bottom: 8px; pointer-events: none; font-size: .8rem; color: #475569; text-align: center; }
-  .sk-hit { fill: none; stroke: transparent; pointer-events: stroke; cursor: move; }
-  .sk-hit.sk-hitall, .sk-hitf { fill: transparent; stroke: none; pointer-events: all; cursor: move; }
-  .sk-hit.sk-hitall { stroke: transparent; }
-  .sk-selbox { fill: none; stroke: #2563eb; stroke-dasharray: 4 4; pointer-events: none; }
-  .sk-edge { fill: none; stroke: #f59e0b; stroke-opacity: .55; stroke-linecap: round; pointer-events: none; }
-  .sk-h { fill: #fff; stroke: #2563eb; stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }
-  .sk-hsq { fill: #2563eb; }
-  .sk-hdia { fill: #fde68a; stroke: #d97706; }
-  .sk-hdim { fill: #bbf7d0; stroke: #16a34a; }
-  .sk-hhit { fill: transparent; pointer-events: all; cursor: grab; }
-  .sk-what { font-size: .82rem; color: var(--text-muted); padding: 0 4px; }
-  .sk-sw { display: inline-flex; gap: 4px; }
-  .sk-sw .sk-col { min-width: 30px !important; min-height: 30px !important; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border); padding: 0; }
-  .sk-sw .sk-col.on { border-color: var(--text-primary); box-shadow: 0 0 0 2px var(--bg) inset; }
-  .sk-pal { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-bottom: 8px; }
-  .sk-palb { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border: 1px solid var(--border); border-radius: var(--r-md); background: #fff; color: #334155; font-size: .76rem; cursor: pointer; min-height: var(--tap); }
-  .sk-palb svg { width: 64px; height: 48px; }
-  .sk-palb:hover { border-color: var(--accent); }
 
   .empty-note {
     margin-top: 40px; padding: 40px 24px;
@@ -2345,9 +2275,7 @@ if (window.PANEL) (function () {
 <aside class="sidebar">
   <div class="sidebar-label">Folders</div>
   <nav class="topbar" id="topbar">
-    <button data-top="notebook"><span class="ficon">📄</span>PDFs</button>
     <button data-top="eti" class="on"><span class="ficon">📚</span>ETI</button>
-    <button data-top="coath"><span class="ficon">🎓</span>Coath Inc.</button>
   </nav>
   <!-- the side search (B280): the library's shared search; typing lists the matches in place of the subjects tree -->
   <div class="em-searchrow" id="libSearchRow"><input type="search" id="libSearchIn" class="em-search" placeholder="Search the library" autocomplete="off"><button type="button" id="libSearchClear" class="em-clear" title="clear" hidden>✕</button></div>
@@ -2400,8 +2328,6 @@ if (window.PANEL) (function () {
   </nav>
   <!-- flat subject list, used only for non-ETI custom folders -->
   <nav class="folderbar" id="customSubjectList"></nav>
-  <!-- Coath Inc.: its five main folders (COATH INC. section) -->
-  <nav class="folderbar" id="coathNav" hidden></nav>
   <div class="add-row" id="addSubjectRow">
     <button class="add-btn" data-add="subject">+ Subject</button>
     <form class="add-form" hidden>
@@ -2493,7 +2419,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B287</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B288</span>
     </div>
   </div>
 </div>
@@ -2743,7 +2669,6 @@ if (window.PANEL) (function () {
 
 <div id="subPage" hidden></div>
 <div id="folderPage" class="folder-page" hidden></div>
-<div id="coathPane" class="folder-page" hidden></div>
 <div id="scopePane" hidden></div>
 <div id="libOverPane" class="folder-page" hidden></div>
 <div id="sheetsPane" class="folder-page" hidden></div>
@@ -5040,8 +4965,7 @@ function __detabaseMain() {
   // =========================================================
   var BUILTIN_TOP = {
     notebook: { name: "Notebook",   icon: "📓" },
-    eti:     { name: "ETI",        icon: "📚" },
-    coath:   { name: "Coath Inc.", icon: "🎓" }
+    eti:     { name: "ETI",        icon: "📚" }
   };
   var LS_KEY = "detabase.v1";
   function mainRead() { return window.DBX.mainGet(); }
@@ -5254,7 +5178,6 @@ function __detabaseMain() {
       if (viewingProblem && activeProblem === id && !inkDrawing) renderCanvas();
     } else {
       try { refreshLibDoc(id); } catch (e) {}   // a library element / problem page shown in ETI
-      if (sk && sk.id === id && !sk.g) { sk.shapes = JSON.parse(JSON.stringify(fresh.items || [])); skRender(); }   // the open sketch, changed on another device
     }
   };
 
@@ -5847,10 +5770,6 @@ function __detabaseMain() {
     var libOver = libOverview && activeTop === "eti" && !miningScreen && !sheetsLib && !boardOpen && !stratPage && !activeSummary && !scopeSum && !activePsPage && !viewingProblem && !activeSubject && !folderPage && !activeSub;
     libOverview = libOver;   // any pick (a subject, a folder, a page) ends the overview
     var builtin = !libOver && !onProblem && !onSum && !onScope && !onOwn && !onPs && !onMining && !onSub && !onFolder && activeTop === "eti" && !activeSubject && groupHasBuiltins(activeGroup);
-    var onCoath = !onProblem && activeTop === "coath" && !activeSubject;
-    document.body.classList.toggle("is-coath", activeTop === "coath");
-    $("coathNav").hidden = activeTop !== "coath";
-    $("coathPane").hidden = !onCoath;
     document.body.classList.toggle("top-eti", activeTop === "eti");
     document.body.classList.toggle("top-notebook", activeTop === "notebook");
     document.body.classList.toggle("viewing-problem", onProblem);
@@ -5880,7 +5799,7 @@ function __detabaseMain() {
     $("psNewBtn").hidden = !(onMining || !$("subjectPage").hidden);
     $("pageGroup").hidden = true;   // only a subject page shows its group above the title (B267)
     if ($("etiMiningBtn")) $("etiMiningBtn").classList.toggle("on", onMining || onPs);   // a method lives in Methods & concepts
-    $("emptyPane").hidden = onProblem || onPs || onSub || onFolder || onScope || onOwn || onSum || onMining || onCoath || onNbBank || libOver || !(!activeSubject && !builtin);
+    $("emptyPane").hidden = onProblem || onPs || onSub || onFolder || onScope || onOwn || onSum || onMining || onNbBank || libOver || !(!activeSubject && !builtin);
     $("libOverPane").hidden = !libOver;
     $("problemPane").hidden = !onProblem;
     if ($("nbBank")) {
@@ -5978,17 +5897,6 @@ function __detabaseMain() {
       pageGroupShow();
       history.replaceState(null, "", "#" + lastEtiFolder);
       renderSubjectPage();
-    } else if (onCoath) {
-      var cf = coathFolder(coathPage);
-      $("pageTitle").textContent = coHomeTitle();   // B176: the home page's (editable) title
-      renderCoathNav(); renderCoathPage();           // first: drawing the page clears whatever no longer exists
-      var onProd = cf.id === "products", cpx = onProd && cprById(coathProduct), cgx = onProd && cgById(cpx ? cprGroup(cpx) : coathGroup);
-      var cix = !onProd && cidById(coathIdent);
-      $("pageSubtitle").innerHTML = cpx ? 'A product in <b>' + escapeHtml(cgx ? cgx.name : "Products") + '</b>'
-        : cgx ? 'A group in <b>' + escapeHtml(cgParent(cgx) ? cgById(cgParent(cgx)).name : "Products") + '</b>'
-        : cix ? 'One of the <b>' + escapeHtml(citById(cix.type).name) + '</b> — ' + escapeHtml(cf.name)
-        : escapeHtml(cf.name) + " — " + escapeHtml(cf.sub);
-      history.replaceState(null, "", "#coath:" + (cpx ? "product:" + cpx.id : cgx ? "products:" + cgx.id : cix ? "identity:" + cix.id : cf.id));
     } else if (activeTop === "eti") {
       $("epName").textContent = groupName(activeGroup);
       $("pageTitle").textContent = groupName(activeGroup);
@@ -6003,1331 +5911,11 @@ function __detabaseMain() {
     pageTo(0, true);
   }
 
-  // =========================================================
-  // COATH INC. — the business folder: five main folders, each a page of its own
-  // =========================================================
-  // One registry: the home page (B176), then the five folders. owns = can own identity types (B263: the
-  // business plans are gone with the Planner; Business plans now live in Coath's Task management). An unknown id reads as the home page.
-  var COATH_FOLDERS = [
-    { id: "home",        name: "Home",        icon: "🏠", sub: "the business at a glance",       render: coRenderHome },
-    { id: "products",    name: "Products",    icon: "📦", sub: "every product, filed in groups", render: coRenderProducts },
-    { id: "planning",    name: "Planning",    icon: "📅", sub: "sectors and other shared tags",  render: coRenderFolder, owns: true },
-    { id: "management",  name: "Management",  icon: "🏢", sub: "running the business",           render: coRenderFolder, owns: true },
-    { id: "marketing",   name: "Marketing",   icon: "📣", sub: "customers and campaigns",        render: coRenderFolder, owns: true },
-    { id: "maintenance", name: "Maintenance", icon: "🔧", sub: "keeping things running",         render: coRenderFolder, owns: true }
-  ];
-  var coathPage = null;                          // the open Coath folder's id
-  var coathGroup = "";                           // Products: the open group ("" = the top of Products)
-  var coathProduct = null;                       // Products: the open product's id
-  var coathIdent = null;                         // an identity's page (shown in the folder that owns its type)
-  var coathDescEdit = false;                     // the open product's (or identity's) description is being edited
-  function coathFolder(id) { return COATH_FOLDERS.filter(function (f) { return f.id === id; })[0] || COATH_FOLDERS[0]; }
-  function openCoath(id) { selectTop("coath", id); }
-  function openProductGroup(gid) { selectTop("coath", "products", { group: cgById(gid) ? gid : "" }); }
-  function openProduct(pid) {
-    var p = cprById(pid);
-    if (!p) { openCoath("products"); return; }
-    selectTop("coath", "products", { group: cprGroup(p), product: p.id });
-  }
-  function openIdent(xid) {
-    var x = cidById(xid);
-    if (!x) { openCoath(); return; }
-    selectTop("coath", citOwner(citById(x.type)), { ident: x.id });
-  }
-  function renderCoathNav() {
-    var nav = $("coathNav");
-    if (!nav.children.length) COATH_FOLDERS.forEach(function (f) {
-      var b = document.createElement("button");
-      b.type = "button"; b.setAttribute("data-coath", f.id);
-      b.innerHTML = '<span class="ficon">' + f.icon + '</span>' + escapeHtml(f.name);
-      b.addEventListener("click", function () { openCoath(f.id); });
-      nav.appendChild(b);
-    });
-    Array.prototype.slice.call(nav.children).forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-coath") === coathPage); });
-  }
-  function renderCoathPage() {
-    var host = $("coathPane"), f = coathFolder(coathPage);
-    host.innerHTML = "";
-    f.render(host);                              // B244: plan and project pages live in the Planner → Business
-  }
-  // THE HOME PAGE (B176): what opens with Coath Inc. — its title (editable), a description that saves as you
-  // type, the five folders, the projects. Data: store.coath.home = { title, desc }.
-  function coHome() { var c = coEnsure(); if (!c.home || typeof c.home !== "object") c.home = {}; return c.home; }
-  function coHomeTitle() { return String(coHome().title || "").trim() || "Coath Inc."; }
-  function coRenderHome(host) {
-    var h = coHome();
-    coHead(host, coHomeTitle(), function () {
-      askName("Rename", "The name at the top of the Coath home page.", coHomeTitle(), function (n) { h.title = n; saveStore(); applyView(); });
-    });
-    var ta = document.createElement("textarea"), tm = null;
-    ta.className = "co-desc-ta co-home-desc"; ta.rows = 3; ta.value = h.desc || ""; ta.placeholder = "What the business is, what it is working towards…";
-    ta.addEventListener("input", function () { if (ta.value.trim()) h.desc = ta.value; else delete h.desc; clearTimeout(tm); tm = setTimeout(saveStore, 400); });
-    ta.addEventListener("blur", saveStore);
-    host.appendChild(ta);
-    host.insertAdjacentHTML("beforeend", '<h3 class="fp-h">Folders</h3>');
-    var g = document.createElement("div");
-    g.className = "sums-grid fp-grid co-grid co-homegrid";
-    COATH_FOLDERS.forEach(function (f) {
-      if (f.id === "home") return;
-      var line = f.id === "products" ? coCountText(coEnsure().groups.length, coEnsure().products.length)
-        : f.sub;
-      var b = actBtn("", "open " + f.name, function () { openCoath(f.id); }, "sum-card fp-tile co-tile co-ftile");
-      b.innerHTML = '<span class="co-ficon">' + f.icon + '</span><b></b><small></small>';
-      b.querySelector("b").textContent = f.name;
-      b.querySelector("small").textContent = line;
-      g.appendChild(b);
-    });
-    host.appendChild(g);
-    // B242: everything Coath's products need, as one file for the Coath Control Panel (stage 6 of its plan)
-    var ex = document.createElement("div"); ex.className = "co-export";
-    ex.appendChild(actBtn("⬇ Export Coath for the Control Panel", "one file with the product groups, products, descriptions, identities and sketches (plans stay here)", coExport));
-    host.appendChild(ex);
-  }
-  // ---- EXPORT FOR THE CONTROL PANEL (B242): a copy, nothing here changes. Sketch bodies are canvas docs: one this
-  // device never opened may only be in the cloud, so those are fetched first (cloudOpenCanvas) and waited for.
-  function coExport() {
-    var c = coEnsure(), sk = Array.isArray(c.sketches) ? c.sketches : [];
-    var hasBody = function (id) { var d = window.DBX.get(id); return !!(d && Array.isArray(d.items)); };
-    var missing = sk.filter(function (m) { return !hasBody(m.id); });
-    missing.forEach(function (m) { if (typeof window.cloudOpenCanvas === "function") window.cloudOpenCanvas(m.id); });
-    var waited = 0;
-    libToast(missing.length ? "Getting " + missing.length + " sketch" + (missing.length > 1 ? "es" : "") + " from the cloud…" : "Making the file…");
-    (function go() {
-      var still = sk.filter(function (m) { return !hasBody(m.id); });
-      if (still.length && waited < 12000) { waited += 500; setTimeout(go, 500); return; }
-      var bodies = {};
-      sk.forEach(function (m) { var d = window.DBX.get(m.id); if (d && Array.isArray(d.items)) bodies[m.id] = window.SYNC.copy(d.items); });
-      var out = {
-        kind: "coath-export", version: 1, build: ($("buildTag") || {}).textContent || "", exportedAt: new Date().toISOString(),
-        coath: window.SYNC.copy(c),                 // groups, products, idTypes, idents, sketches (meta), home, projects
-        sketchShapes: bodies,                       // sketch id → its shapes
-        missingSketches: still.map(function (m) { return { id: m.id, name: m.name, product: m.product }; })
-      };
-      var blob = new Blob([JSON.stringify(out, null, 1)], { type: "application/json" });
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = "coath-export-" + toISODate(new Date()) + ".json";
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      var n = (c.products || []).length;
-      alert("Saved “" + a.download + "”: " + n + " product" + (n === 1 ? "" : "s") + ", " + Object.keys(bodies).length + " sketch" + (Object.keys(bodies).length === 1 ? "" : "es") + "." +
-        (still.length ? "\n\n" + still.length + " sketch" + (still.length > 1 ? "es" : "") + " could not be fetched from the cloud (" + still.map(function (m) { return m.name; }).join(", ") + "). Sign in to the cloud and try again, or open them once first." : "") +
-        "\n\nDrop the file into the Coath Control Panel on the PC.");
-    })();
-  }
-  function coRenderFolder(host) {
-    var f = coathFolder(coathPage), x = cidById(coathIdent);
-    if (x && citOwner(citById(x.type)) === f.id) { coRenderIdent(host, x); return; }
-    coathIdent = null;
-    coHead(host, f.icon + " " + f.name);
-    coRenderIdTypes(host, f.id);
-  }
-  // a page's heading; returns the span its action buttons go in
-  function coHead(host, title, onTitle) {
-    var head = document.createElement("div");
-    head.className = "cp-head";
-    head.innerHTML = '<h2></h2><span class="cd-acts"></span>';
-    var h = head.querySelector("h2");
-    h.textContent = title;
-    if (onTitle) { h.title = "tap to rename"; h.classList.add("co-ren"); h.addEventListener("click", onTitle); }
-    host.appendChild(head);
-    return head.querySelector(".cd-acts");
-  }
-
-  // ---- Products: groups (nested to any depth) and products ----
-  //   store.coath = { groups:   [{ id: "cg_…",  name, parent: "" | group id, order }],
-  //                   products: [{ id: "cpr_…", name, group: "" | group id, order, desc, created }] }
-  //   "" = the top of Products; order = place among its siblings (coPlace renumbers them 0…n).
-  //   A parent that is missing, or a loop of parents, reads as the top, so nothing can go out of sight.
-  //   Refs for the shared menus and the asset window: { lvl: "cg" | "cpr", id }.
-  //   identities (B164): idTypes: [{ id: "cit_…", name, owner: folder id (not "products"), order }]
-  //                      idents:  [{ id: "cid_…", type: type id, name, order, desc }]
-  //                      product.idents = [identity ids]  (flat lists only — the cloud copy refuses nested arrays)
-  //   The two starting types are made once (idSeed), so deleting them sticks — even though the cloud drops empty lists.
-  function coEnsure() {
-    var c = store.coath = store.coath || {};
-    if (!Array.isArray(c.groups)) c.groups = [];
-    if (!Array.isArray(c.products)) c.products = [];
-    if (!Array.isArray(c.idTypes)) c.idTypes = [];
-    if (!Array.isArray(c.idents)) c.idents = [];
-    if (!c.idSeed) {
-      c.idSeed = 1;
-      if (!c.idTypes.length) c.idTypes.push({ id: "cit_customers", name: "Target customers", owner: "marketing", order: 0 },
-                                            { id: "cit_sectors", name: "Sectors", owner: "planning", order: 1 });
-      saveStore();
-    }
-    return c;
-  }
-  function cgById(id) { return id ? byId(coEnsure().groups, id) : null; }
-  function cprById(id) { return id ? byId(coEnsure().products, id) : null; }
-  function cgParent(g) {
-    var p = g && g.parent;
-    if (!p || !cgById(p)) return "";
-    for (var x = cgById(p), n = 0; x; x = cgById(x.parent), n++) if (x.id === g.id || n > 500) return "";
-    return p;
-  }
-  function cprGroup(p) { return p && p.group && cgById(p.group) ? p.group : ""; }
-  function coByOrder(a, b) { return (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(String(b.name)); }
-  function cgKids(gid) { return coEnsure().groups.filter(function (g) { return cgParent(g) === (gid || ""); }).sort(coByOrder); }
-  function cprIn(gid) { return coEnsure().products.filter(function (p) { return cprGroup(p) === (gid || ""); }).sort(coByOrder); }
-  function cgPath(gid) {                         // the top's first group … gid
-    var out = [];
-    for (var g = cgById(gid); g && out.length < 500; g = cgById(cgParent(g))) out.unshift(g.id);
-    return out;
-  }
-  function cgInside(gid, anc) { return gid !== anc && cgPath(gid).indexOf(anc) >= 0; }
-  function cgDeep(gid) {                         // every group and product inside, at any depth
-    var gs = [], ps = cprIn(gid).slice();
-    cgKids(gid).forEach(function (g) { var d = cgDeep(g.id); gs = gs.concat([g], d.groups); ps = ps.concat(d.products); });
-    return { groups: gs, products: ps };
-  }
-  function coCountText(ng, np) {
-    var bits = [];
-    if (np || !ng) bits.push(np + (np === 1 ? " product" : " products"));
-    if (ng) bits.push(ng + (ng === 1 ? " group" : " groups"));
-    return bits.join(" · ");
-  }
-  function coPlace(sibs, item, index) {          // item among its new siblings at index (null = last)
-    sibs = sibs.filter(function (x) { return x !== item; });
-    if (index == null || index > sibs.length) index = sibs.length;
-    sibs.splice(index, 0, item);
-    sibs.forEach(function (x, i) { x.order = i; });
-  }
-  function cgAdd(name, parent) {
-    var g = { id: uid("cg_"), name: name, parent: parent || "", order: cgKids(parent).length };
-    coEnsure().groups.push(g); saveStore(); return g;
-  }
-  function cprAdd(name, group) {
-    var p = { id: uid("cpr_"), name: name, group: group || "", order: cprIn(group).length, desc: "", created: Date.now() };
-    coEnsure().products.push(p); saveStore(); return p;
-  }
-  function cgMoveTo(id, parent, index) {         // false = refused (into itself or its own groups)
-    var g = cgById(id); parent = parent || "";
-    if (!g || parent === id || (parent && cgInside(parent, id))) return false;
-    g.parent = parent;
-    coPlace(cgKids(parent), g, index);
-  }
-  function cprMoveTo(id, group, index) {
-    var p = cprById(id); if (!p) return false;
-    p.group = group || "";
-    coPlace(cprIn(p.group), p, index);
-  }
-  function coObj(ref) { return ref.lvl === "cg" ? cgById(ref.id) : cprById(ref.id); }
-  function coWhere(ref) {
-    var o = coObj(ref), at = ref.lvl === "cg" ? cgParent(o) : cprGroup(o);
-    return ["Products"].concat(cgPath(at).map(function (g) { return cgById(g).name; })).join(" › ");
-  }
-  function coOpen(ref) { if (ref.lvl === "cg") openProductGroup(ref.id); else openProduct(ref.id); }
-  function coRename(ref) {
-    askName(ref.lvl === "cg" ? "Rename group" : "Rename product", "", coObj(ref).name, function (n) {
-      coObj(ref).name = n; saveStore(); applyView(); if (awCur) awCur.redraw();
-      libToast("Renamed to “" + n + "”");
-    });
-  }
-  // Move to…: the top of Products, or any group that is not where it is now, not itself and not inside it
-  function coMoveTo(ref) {
-    var o = coObj(ref), at = ref.lvl === "cg" ? cgParent(o) : cprGroup(o), name = o.name, all = [];
-    (function walk(pid) { cgKids(pid).forEach(function (g) { all.push(g); walk(g.id); }); })("");
-    var opts = (at ? [{ id: "__top", name: "⤒ Products (top level)" }] : []).concat(all.filter(function (g) {
-      return g.id !== at && !(ref.lvl === "cg" && (g.id === o.id || cgInside(g.id, o.id)));
-    }).map(function (g) { return { id: g.id, name: new Array(cgPath(g.id).length).join("   ") + "🗂 " + g.name }; }));
-    pickOrNew("Move “" + name + "” to", ref.lvl === "cg" ? "Everything inside it comes with it." : "Which group?", opts, "New group name…", function (gid, nn) {
-      libMoved("Moved “" + name + "”", function () {
-        if (!gid) gid = cgAdd(nn, "").id;
-        if (gid === "__top") gid = "";
-        return ref.lvl === "cg" ? cgMoveTo(o.id, gid, null) : cprMoveTo(o.id, gid, null);
-      });
-    });
-  }
-  // deleting a product, or a group: what is inside goes up a level, or is deleted with it (the owner chooses)
-  function coDelete(ref) {
-    var o = coObj(ref); if (!o) return;
-    var back = ref.lvl === "cg" ? cgParent(o) : cprGroup(o), c = coEnsure();
-    if (ref.lvl === "cpr") {
-      if (!confirmDelete(o.name)) return;
-      libMoved("Deleted “" + o.name + "”", function () {
-        if (coathProduct === o.id) { coathProduct = null; coathGroup = back; }
-        c.products = c.products.filter(function (x) { return x !== o; });
-      });
-      return;
-    }
-    var deep = cgDeep(o.id);
-    function drop(all) {
-      libMoved("Deleted the group “" + o.name + "”", function () {
-        var openAt = coathProduct ? cprGroup(cprById(coathProduct)) : coathGroup, inside = openAt === o.id || cgInside(openAt, o.id);
-        if (all) {
-          var gone = {}; gone[o.id] = 1;
-          deep.groups.forEach(function (g) { gone[g.id] = 1; });
-          deep.products.forEach(function (p) { gone[p.id] = 1; });
-          c.groups = c.groups.filter(function (g) { return !gone[g.id]; });
-          c.products = c.products.filter(function (p) { return !gone[p.id]; });
-          if (inside) { coathProduct = null; coathGroup = back; }
-        } else {                                 // its groups and products go after what is already there
-          cgKids(o.id).forEach(function (g) { g.parent = back; g.order = 1e6 + (g.order || 0); });
-          cprIn(o.id).forEach(function (p) { p.group = back; p.order = 1e6 + (p.order || 0); });
-          c.groups = c.groups.filter(function (g) { return g !== o; });
-          cgKids(back).forEach(function (g, i) { g.order = i; });
-          cprIn(back).forEach(function (p, i) { p.order = i; });
-          if (coathGroup === o.id) coathGroup = back;
-        }
-      });
-    }
-    if (!deep.groups.length && !deep.products.length) { if (confirmDelete(o.name)) drop(false); return; }
-    var box = ovOpen("Delete the group “" + o.name + "”");
-    box.body.innerHTML = '<p class="lw-hint"></p><div class="co-del"></div>';
-    box.body.firstChild.textContent = "It holds " + coCountText(deep.groups.length, deep.products.length) + ". What happens to them?";
-    var row = box.body.querySelector(".co-del");
-    row.appendChild(actBtn("⤴ Move them to " + (back ? "“" + cgById(back).name + "”" : "the top of Products"), "", function () { box.close(true); drop(false); }, "btn-primary"));
-    row.appendChild(actBtn("🗑 Delete them too", "", function () {
-      box.close(true);
-      if (confirmDelete(o.name + " + " + coCountText(deep.groups.length, deep.products.length))) drop(true);
-    }, "btn-danger"));
-    box.buttons([{ label: "Cancel", run: function () { box.close(); } }]);
-  }
-  function coMenu(anchor, ref) {
-    libMenu(anchor, [
-      { label: "Open", run: function () { coOpen(ref); } },
-      { label: "✎ Rename", run: function () { coRename(ref); } },
-      { label: "↪ Move to…", run: function () { coMoveTo(ref); } },
-      { label: "⚙ Properties…", run: function () { assetWindow(ref); } },
-      { sep: true },
-      { label: ref.lvl === "cg" ? "Delete group…" : "Delete product…", danger: true, run: function () { coDelete(ref); } }
-    ]);
-  }
-  function coDots(ref) { return actBtn("⋯", "options", function (e) { coMenu(e.currentTarget, ref); }, "lib-dots fp-dots"); }
-  // somewhere things can be dropped into: a group ("" = the top of Products); productsOnly for a group's whole tile
-  function coDropInto(el, gid, productsOnly) {
-    dndInto(el, { accepts: productsOnly ? ["cproduct"] : ["cgroup", "cproduct"],
-      canDrop: function (drag) {
-        if (drag.type === "cproduct") return cprGroup(cprById(drag.id)) !== gid;
-        return drag.id !== gid && !(gid && cgInside(gid, drag.id)) && cgParent(cgById(drag.id)) !== gid;
-      },
-      onDrop: function (drag) {
-        var nm = coObj({ lvl: drag.type === "cproduct" ? "cpr" : "cg", id: drag.id }).name;
-        libMoved("Moved “" + nm + "” to " + (gid ? "“" + cgById(gid).name + "”" : "Products"), function () {
-          return drag.type === "cproduct" ? cprMoveTo(drag.id, gid, null) : cgMoveTo(drag.id, gid, null);
-        });
-      } });
-  }
-  // Products › group › … : each name opens it and takes drops
-  function coCrumbs(host, gid, withLast) {
-    var ids = [""].concat(cgPath(gid));
-    if (!withLast) ids.pop();
-    if (!ids.length) return;
-    var nav = document.createElement("nav");
-    nav.className = "fp-path";
-    ids.forEach(function (id, i) {
-      if (i) nav.insertAdjacentHTML("beforeend", '<span class="fp-sep">›</span>');
-      var b = actBtn(id ? cgById(id).name : "📦 Products", "open — or drop something here to move it here", function () { openProductGroup(id); }, "fp-crumb");
-      coDropInto(b, id);
-      nav.appendChild(b);
-    });
-    host.appendChild(nav);
-  }
-  function coTile(ref, title, line, open) {
-    var b = actBtn("", "", open, "sum-card fp-tile co-tile");
-    b.innerHTML = '<b></b><small></small>';
-    b.querySelector("b").textContent = title;
-    b.querySelector("small").textContent = line;
-    b.addEventListener("contextmenu", function (e) { e.preventDefault(); assetWindow(ref); });
-    var cell = fpCell(b, coDots(ref));
-    cell.setAttribute("data-id", ref.id);
-    return cell;
-  }
-  function coDescLine(p) {
-    var t = String(p.desc || "").replace(/\$[^$]*\$/g, "…").replace(/[*#`]/g, "").replace(/^\s*-\s+/gm, "").trim().split("\n")[0];
-    return t ? (t.length > 90 ? t.slice(0, 88) + "…" : t) : "No description yet";
-  }
-  // the Products page: a group (or the top) with its groups and products
-  function coRenderProducts(host) {
-    coEnsure();
-    var p = cprById(coathProduct);
-    if (p) { coRenderProduct(host, p); return; }
-    coathProduct = null;
-    var gid = cgById(coathGroup) ? coathGroup : "", g = cgById(gid);
-    coathGroup = gid;
-    coCrumbs(host, gid, false);
-    var acts = coHead(host, g ? "🗂 " + g.name : "📦 Products", g ? function () { coRename({ lvl: "cg", id: gid }); } : null);
-    acts.appendChild(actBtn("＋ Group", g ? "a new group inside this one" : "a new group", function () {
-      askName("New group", g ? "Inside “" + g.name + "”." : "At the top of Products.", "", function (n) { cgAdd(n, gid); applyView(); libToast("Created the group “" + n + "”"); });
-    }));
-    acts.appendChild(actBtn("＋ Product", "a new product here", function () {
-      askName("New product", g ? "In “" + g.name + "”." : "At the top of Products.", "", function (n) { var np = cprAdd(n, gid); openProduct(np.id); libToast("Created “" + n + "”"); });
-    }, "btn-primary"));
-    if (g) { var dots = actBtn("⋯", "group options", function () { coMenu(dots, { lvl: "cg", id: gid }); }, "btn-quiet lib-dots"); acts.appendChild(dots); }
-    var kids = cgKids(gid), prods = cprIn(gid);
-    if (!kids.length && !prods.length) {
-      host.insertAdjacentHTML("beforeend", '<div class="side-empty sums-empty co-empty"><b>' + (g ? "This group is empty." : "No products yet.") + '</b>Tap “＋ Product” to add one, or “＋ Group” to file products in groups.</div>');
-      return;
-    }
-    if (kids.length) {
-      host.insertAdjacentHTML("beforeend", '<h3 class="fp-h">Groups <span class="side-count">' + kids.length + '</span></h3>');
-      var gg = document.createElement("div");
-      gg.className = "sums-grid fp-grid co-grid";
-      kids.forEach(function (k) {
-        var cell = coTile({ lvl: "cg", id: k.id }, "🗂 " + k.name, coCountText(cgKids(k.id).length, cprIn(k.id).length), function () { openProductGroup(k.id); });
-        coDropInto(cell.querySelector("b"), k.id);        // on its name: anything goes inside
-        coDropInto(cell, k.id, true);                     // anywhere on it: a product goes inside (a group reorders)
-        gg.appendChild(cell);
-      });
-      dndList(gg, { type: "cgroup", item: ".fp-cell", axis: "grid", onDrop: function (drag, index) {
-        libMoved("Moved “" + cgById(drag.id).name + "”", function () { return cgMoveTo(drag.id, gid, index); });
-      } });
-      host.appendChild(gg);
-    }
-    if (prods.length) {
-      host.insertAdjacentHTML("beforeend", '<h3 class="fp-h">Products <span class="side-count">' + prods.length + '</span></h3>');
-      var pg = document.createElement("div");
-      pg.className = "sums-grid fp-grid co-grid";
-      prods.forEach(function (x) { pg.appendChild(coTile({ lvl: "cpr", id: x.id }, "📦 " + x.name, coDescLine(x), function () { openProduct(x.id); })); });
-      dndList(pg, { type: "cproduct", item: ".fp-cell", axis: "grid", onDrop: function (drag, index) {
-        libMoved("Moved “" + cprById(drag.id).name + "”", function () { return cprMoveTo(drag.id, gid, index); });
-      } });
-      host.appendChild(pg);
-    }
-    host.insertAdjacentHTML("beforeend", '<p class="muted co-tip">Hold a tile to drag it. Drop it on a group to put it inside' + (gid ? ', or on a name in the path above to move it up' : '') + '. ⋯ on a tile: rename, move, properties, delete.</p>');
-  }
-  // a product's page: sketches, description, identities, product planning
-  function coRenderProduct(host, p) {
-    var gid = cprGroup(p), ref = { lvl: "cpr", id: p.id };
-    coathGroup = gid;
-    coCrumbs(host, gid, true);
-    var acts = coHead(host, "📦 " + p.name, function () { coRename(ref); });
-    acts.appendChild(actBtn("⚙ Properties", "its name, where it is filed, and the rest", function () { assetWindow(ref); }));
-    var dots = actBtn("⋯", "product options", function () { coMenu(dots, ref); }, "btn-quiet lib-dots");
-    acts.appendChild(dots);
-    function sec(title) { return coSec(host, title); }
-    coDescSec(host, p);                          // B172: the description comes first, right under the name
-    skSection(host, p);
-    var ie = sec("🏷 Identities");
-    ie.querySelector(".sums-head").appendChild(actBtn("＋ Attach", "attach a target customer, a sector…", function () { coAttach(p); }));
-    var mine = cprIdents(p);
-    if (!mine.length) ie.insertAdjacentHTML("beforeend", '<div class="side-empty"><b>No identities yet.</b>Tap “＋ Attach” to add a target customer, a sector and the like.</div>');
-    coEnsure().idTypes.slice().sort(coByOrder).forEach(function (t) {
-      var here = mine.filter(function (x) { return x.type === t.id; });
-      if (!here.length) return;
-      var r = document.createElement("div");
-      r.className = "ps-chips pc-list co-idchips";
-      r.innerHTML = '<b class="lk-head"></b>';
-      r.firstChild.textContent = t.name;
-      here.forEach(function (x) {
-        var chip = document.createElement("span");
-        chip.className = "ps-chip";
-        chip.appendChild(actBtn(x.name, "open it", function () { openIdent(x.id); }, "ps-chip-go"));
-        chip.appendChild(actBtn("✕", "detach it from this product", function () {
-          libMoved("Detached “" + x.name + "”", function () { p.idents = (p.idents || []).filter(function (i) { return i !== x.id; }); });
-        }, "ps-chip-x"));
-        r.appendChild(chip);
-      });
-      ie.appendChild(r);
-    });
-  }
-  // a section on a Coath page: heading + the span its buttons go in
-  function coSec(host, title) {
-    var s = document.createElement("section");
-    s.className = "co-sec";
-    s.innerHTML = '<div class="sums-head"><h3></h3></div>';
-    s.querySelector("h3").textContent = title;
-    host.appendChild(s);
-    return s;
-  }
-  // a Description section for o (a product, an identity): o.desc in the content editor's text
-  function coDescSec(host, o) {
-    var de = coSec(host, "📝 Description"), dh = de.querySelector(".sums-head");
-    if (coathDescEdit) {
-      var t = null;
-      dh.appendChild(actBtn("✓ Done", "finish writing", function () { clearTimeout(t); saveStore(); coathDescEdit = false; renderCoathPage(); }, "btn-primary"));
-      de.appendChild(textEditorEl(o.desc || "", function (v) { o.desc = v; clearTimeout(t); t = setTimeout(saveStore, 400); }));
-      return;
-    }
-    dh.appendChild(actBtn("✎ Edit", "write the description", function () { coathDescEdit = true; renderCoathPage(); }));
-    if (!String(o.desc || "").trim()) { de.insertAdjacentHTML("beforeend", '<div class="side-empty"><b>No description yet.</b>Tap “✎ Edit” to write one.</div>'); return; }
-    var v = document.createElement("div");
-    v.className = "co-desc";
-    v.appendChild(partTextEl(o.desc));
-    de.appendChild(v);
-    texify(v);
-  }
-
-  // ---- Identities: shared tags (target customers, sectors…) attached to products ----
-  // Each type is owned by a folder (not Products); its list is managed on that folder's page.
-  function citById(id) { return id ? byId(coEnsure().idTypes, id) : null; }
-  function cidById(id) { return id ? byId(coEnsure().idents, id) : null; }
-  function citOwner(t) { return t && t.owner && coathFolder(t.owner).id === t.owner && coathFolder(t.owner).owns ? t.owner : "marketing"; }
-  function citOwned(fid) { return coEnsure().idTypes.filter(function (t) { return citOwner(t) === fid; }).sort(coByOrder); }
-  function cidOf(tid) { return coEnsure().idents.filter(function (x) { return x.type === tid; }).sort(coByOrder); }
-  function cprIdents(p) { return (p.idents || []).map(cidById).filter(function (x) { return x && citById(x.type); }); }
-  function cidUsers(xid) { return coEnsure().products.filter(function (p) { return (p.idents || []).indexOf(xid) >= 0; }).sort(coByOrder); }
-  function citAdd(name, owner) {
-    var t = { id: uid("cit_"), name: name, owner: owner, order: coEnsure().idTypes.length };
-    coEnsure().idTypes.push(t); saveStore(); return t;
-  }
-  function cidAdd(name, tid) {
-    var x = { id: uid("cid_"), type: tid, name: name, order: cidOf(tid).length, desc: "" };
-    coEnsure().idents.push(x); saveStore(); return x;
-  }
-  function cidAttach(p, xid) { p.idents = (p.idents || []).filter(function (i) { return i !== xid; }).concat([xid]); }
-  // pick one of the folders that can own identity types
-  function coPickFolder(title, hint, onPick, list) {   // list: the folders to offer (default: all but Products)
-    var box = ovOpen(title);
-    box.body.innerHTML = '<p class="lw-hint"></p><div class="lw-opts"></div>';
-    box.body.firstChild.textContent = hint;
-    (list || COATH_FOLDERS.filter(function (f) { return f.owns; })).forEach(function (f) {
-      var b = document.createElement("button");
-      b.type = "button"; b.className = "lw-opt"; b.textContent = f.icon + " " + f.name + "  ›";
-      b.addEventListener("click", function () { box.close(true); onPick(f.id); });
-      box.body.querySelector(".lw-opts").appendChild(b);
-    });
-    box.buttons([{ label: "Cancel", run: function () { box.close(); } }]);
-  }
-  // which type a new identity gets — an existing one, or a new type (then: which folder owns it)
-  function coPickType(name, onType) {
-    var types = coEnsure().idTypes.slice().sort(coByOrder);
-    pickOrNew("What is “" + name + "”?", "Pick its type, or make a new type.", types.map(function (t) {
-      return { id: t.id, name: t.name, group: coathFolder(citOwner(t)).name };
-    }), "New type name…", function (tid, tn) {
-      if (tid) { onType(tid); return; }
-      coPickFolder("Which folder owns “" + tn + "”?", "Its list is managed on that folder's page.", function (fid) { onType(citAdd(tn, fid).id); });
-    });
-  }
-  // ＋ Attach on a product: any identity it doesn't have yet (by type), or a new one
-  function coAttach(p) {
-    var have = p.idents || [], opts = [];
-    coEnsure().idTypes.slice().sort(coByOrder).forEach(function (t) {
-      cidOf(t.id).forEach(function (x) { if (have.indexOf(x.id) < 0) opts.push({ id: x.id, name: x.name, group: t.name }); });
-    });
-    pickOrNew("Attach to “" + p.name + "”", "A target customer, a sector… — or type a new one below.", opts, "New identity name…", function (xid, nn) {
-      if (xid) { libMoved("Attached “" + cidById(xid).name + "”", function () { cidAttach(p, xid); }); return; }
-      coPickType(nn, function (tid) { libMoved("Attached the new “" + nn + "”", function () { cidAttach(p, cidAdd(nn, tid).id); }); });
-    });
-  }
-  function cidRename(x) {
-    askName("Rename", citById(x.type).name, x.name, function (n) { x.name = n; saveStore(); applyView(); libToast("Renamed to “" + n + "”"); });
-  }
-  function cidDelete(x) {
-    var n = cidUsers(x.id).length;
-    if (!confirmDelete(x.name + (n ? " (" + n + (n === 1 ? " product" : " products") + ")" : ""))) return;
-    libMoved("Deleted “" + x.name + "”", function () {
-      var c = coEnsure();
-      c.idents = c.idents.filter(function (i) { return i !== x; });
-      c.products.forEach(function (p) { if (p.idents) p.idents = p.idents.filter(function (i) { return i !== x.id; }); });
-      if (coathIdent === x.id) coathIdent = null;
-    });
-  }
-  function citDelete(t) {
-    var xs = cidOf(t.id), gone = {};
-    if (!confirmDelete(t.name + (xs.length ? " + " + xs.length + (xs.length === 1 ? " identity" : " identities") : ""))) return;
-    xs.forEach(function (x) { gone[x.id] = 1; });
-    libMoved("Deleted the type “" + t.name + "”", function () {
-      var c = coEnsure();
-      c.idTypes = c.idTypes.filter(function (i) { return i !== t; });
-      c.idents = c.idents.filter(function (x) { return !gone[x.id]; });
-      c.products.forEach(function (p) { if (p.idents) p.idents = p.idents.filter(function (i) { return !gone[i]; }); });
-      if (gone[coathIdent]) coathIdent = null;
-    });
-  }
-  function citMenu(anchor, t) {
-    libMenu(anchor, [
-      { label: "✎ Rename type", run: function () { askName("Rename type", "", t.name, function (n) { t.name = n; saveStore(); applyView(); }); } },
-      { label: "↪ Owner folder…", run: function () {
-        coPickFolder("Which folder owns “" + t.name + "”?", "Its list moves to that folder's page.", function (fid) {
-          libMoved("“" + t.name + "” is now in " + coathFolder(fid).name, function () { t.owner = fid; });
-        });
-      } },
-      { sep: true },
-      { label: "Delete type…", danger: true, run: function () { citDelete(t); } }
-    ]);
-  }
-  // a folder's identity types, each a list: rename, delete, which products use each one
-  function coRenderIdTypes(host, fid) {
-    var s = coSec(host, "🏷 Identities");
-    s.querySelector(".sums-head").appendChild(actBtn("＋ Type", "a new kind of identity, listed here", function () {
-      askName("New identity type", "E.g. “Price range”. Its list lives on this page.", "", function (n) { citAdd(n, fid); applyView(); libToast("Created the type “" + n + "”"); });
-    }));
-    var types = citOwned(fid);
-    if (!types.length) { s.insertAdjacentHTML("beforeend", '<div class="side-empty"><b>No identity types here.</b>Tap “＋ Type” to add one; products can then be tagged with it.</div>'); return; }
-    types.forEach(function (t) {
-      var b = document.createElement("div");
-      b.className = "co-idtype";
-      b.innerHTML = '<div class="co-idhead"><h4></h4><span class="cd-acts"></span></div><div class="co-idlist"></div>';
-      b.querySelector("h4").textContent = t.name;
-      var acts = b.querySelector(".cd-acts"), list = b.querySelector(".co-idlist");
-      acts.appendChild(actBtn("＋ Add", "a new " + t.name.toLowerCase(), function () {
-        askName("New — " + t.name, "", "", function (n) { cidAdd(n, t.id); applyView(); libToast("Added “" + n + "”"); });
-      }));
-      var dots = actBtn("⋯", "type options", function () { citMenu(dots, t); }, "btn-quiet lib-dots");
-      acts.appendChild(dots);
-      var xs = cidOf(t.id);
-      if (!xs.length) list.innerHTML = '<p class="muted">None yet.</p>';
-      xs.forEach(function (x) {
-        var n = cidUsers(x.id).length, row = document.createElement("div");
-        row.className = "co-idrow";
-        row.appendChild(actBtn("", "open it", function () { openIdent(x.id); }, "co-idgo"));
-        row.firstChild.innerHTML = '<b></b><small></small>';
-        row.firstChild.querySelector("b").textContent = x.name;
-        row.firstChild.querySelector("small").textContent = n ? "used by " + n + (n === 1 ? " product" : " products") : "not used yet";
-        var d = actBtn("⋯", "options", function () {
-          libMenu(d, [{ label: "Open", run: function () { openIdent(x.id); } }, { label: "✎ Rename", run: function () { cidRename(x); } },
-            { sep: true }, { label: "Delete…", danger: true, run: function () { cidDelete(x); } }]);
-        }, "lib-dots");
-        row.appendChild(d);
-        list.appendChild(row);
-      });
-      s.appendChild(b);
-    });
-  }
-  // an identity's page: its type, a description, and the products that use it
-  function coRenderIdent(host, x) {
-    var t = citById(x.type), f = coathFolder(citOwner(t));
-    var nav = document.createElement("nav");
-    nav.className = "fp-path";
-    nav.appendChild(actBtn(f.icon + " " + f.name, "back to " + f.name, function () { openCoath(f.id); }, "fp-crumb"));
-    nav.insertAdjacentHTML("beforeend", '<span class="fp-sep">›</span><span class="co-crumbtxt"></span>');
-    nav.lastChild.textContent = t.name;
-    host.appendChild(nav);
-    var acts = coHead(host, "🏷 " + x.name, function () { cidRename(x); });
-    var dots = actBtn("⋯", "options", function () {
-      libMenu(dots, [{ label: "✎ Rename", run: function () { cidRename(x); } }, { sep: true }, { label: "Delete…", danger: true, run: function () { cidDelete(x); } }]);
-    }, "btn-quiet lib-dots");
-    acts.appendChild(dots);
-    coDescSec(host, x);
-    var users = cidUsers(x.id), us = coSec(host, "📦 Used by " + users.length + (users.length === 1 ? " product" : " products"));
-    us.querySelector(".sums-head").appendChild(actBtn("＋ Product", "attach it to a product", function () {
-      var all = coEnsure().products.filter(function (p) { return users.indexOf(p) < 0; }).sort(coByOrder);
-      pickOrNew("Attach “" + x.name + "” to", "Which product?", all.map(function (p) { return { id: p.id, name: "📦 " + p.name, group: coWhere({ lvl: "cpr", id: p.id }) }; }),
-        "New product name…", function (pid, nn) {
-          libMoved("Attached “" + x.name + "”", function () { cidAttach(pid ? cprById(pid) : cprAdd(nn, ""), x.id); });
-        });
-    }));
-    if (!users.length) { us.insertAdjacentHTML("beforeend", '<div class="side-empty"><b>No product uses it yet.</b>Attach it here, or from a product&rsquo;s page.</div>'); return; }
-    var g = document.createElement("div");
-    g.className = "sums-grid fp-grid co-grid";
-    users.forEach(function (p) { g.appendChild(coTile({ lvl: "cpr", id: p.id }, "📦 " + p.name, coWhere({ lvl: "cpr", id: p.id }), function () { openProduct(p.id); })); });
-    us.appendChild(g);
-  }
-
-  // =========================================================
-  // THE SKETCH MAKER — shapes only (no freehand), for Coath products. A sketch is DATA:
-  //   meta in store.coath.sketches: [{ id: "sk_…", product, name, order, created, ref?: {len, val, unit}, labels, grid, snap }]
-  //   body = a canvas doc (same id; DBX + cloud, like every board): items = the shapes.
-  //   A shape: { id, t: registry id, k: "poly" | "ell" | "solid", color, sw, fill, dash? }
-  //     poly:  pts [[x,y]…], bends [k per edge: sagitta / chord, signed; 0 = straight], closed
-  //     ell:   cx, cy, rx, ry, rot (deg), a0/a1 (radians; only for a part of an ellipse)
-  //     solid: x, y (the base centre on screen), w, d, h, r — drawn isometric, hidden edges dashed
-  //   Thumbnails are drawn from the data (skMarkup), never stored as pictures.
-  // =========================================================
-  var SK_C = Math.cos(Math.PI / 6), SK_S = 0.5, SK_ISO = Math.sqrt(2) * SK_C;   // iso axes; a horizontal circle's half-width
-  var SK_COLORS = ["#1e293b", "#2563eb", "#dc2626", "#16a34a", "#d97706", "#7c3aed"];
-  function skRect(cx, cy, w, h) { return [[cx - w / 2, cy - h / 2], [cx + w / 2, cy - h / 2], [cx + w / 2, cy + h / 2], [cx - w / 2, cy + h / 2]]; }
-  function skPoly(t, pts, closed, bends) { return { t: t, k: "poly", pts: pts, closed: closed, bends: bends || pts.map(function () { return 0; }) }; }
-  function skRRect(cx, cy, w, h, r) {
-    var x0 = cx - w / 2, x1 = cx + w / 2, y0 = cy - h / 2, y1 = cy + h / 2;
-    var pts = [[x0 + r, y0], [x1 - r, y0], [x1, y0 + r], [x1, y1 - r], [x1 - r, y1], [x0 + r, y1], [x0, y1 - r], [x0, y0 + r]];
-    var s = skPoly("rrect", pts, true);
-    s.bends = pts.map(function (q, i) { return i % 2 ? 0.2071 : 0; });   // a quarter circle: sagitta / chord = (1 − cos45°) / √2
-    skBendsOut(s);
-    return s;
-  }
-  function skNgon(cx, cy, n, R) {
-    var pts = [];
-    for (var i = 0; i < n; i++) { var a = -Math.PI / 2 + i * 2 * Math.PI / n; pts.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]); }
-    return skPoly("ngon", pts, true);
-  }
-  // the registry: every shape the maker can add. make(cx, cy) → a new shape; tap: drawn by tapping its points
-  var SK_SHAPES = [
-    { id: "line",    fam: "2D", name: "Line",              make: function (x, y) { return skPoly("line", [[x - 80, y], [x + 80, y]], false); } },
-    { id: "pline",   fam: "2D", name: "Multi-segment line", tap: "open" },
-    { id: "arc",     fam: "2D", name: "Arc",               make: function (x, y) { var s = skPoly("arc", [[x - 80, y + 20], [x + 80, y + 20]], false); s.bends = [0.35]; skBendsOut(s, [x, y + 200]); return s; } },
-    { id: "rect",    fam: "2D", name: "Rectangle",         make: function (x, y) { return skPoly("rect", skRect(x, y, 160, 100), true); } },
-    { id: "square",  fam: "2D", name: "Square",            make: function (x, y) { return skPoly("square", skRect(x, y, 120, 120), true); } },
-    { id: "rrect",   fam: "2D", name: "Rounded rectangle", make: function (x, y) { return skRRect(x, y, 160, 100, 22); } },
-    { id: "circle",  fam: "2D", name: "Circle",            make: function (x, y) { return { t: "circle", k: "ell", cx: x, cy: y, rx: 60, ry: 60, rot: 0 }; } },
-    { id: "ellipse", fam: "2D", name: "Ellipse",           make: function (x, y) { return { t: "ellipse", k: "ell", cx: x, cy: y, rx: 85, ry: 50, rot: 0 }; } },
-    { id: "tri",     fam: "2D", name: "Triangle",          make: function (x, y) { return skPoly("tri", [[x - 75, y + 50], [x + 85, y + 50], [x - 15, y - 60]], true); } },
-    { id: "rtri",    fam: "2D", name: "Right triangle",    make: function (x, y) { return skPoly("rtri", [[x - 75, y - 60], [x - 75, y + 50], [x + 85, y + 50]], true); } },
-    { id: "itri",    fam: "2D", name: "Isosceles triangle", make: function (x, y) { return skPoly("itri", [[x, y - 65], [x + 70, y + 50], [x - 70, y + 50]], true); } },
-    { id: "ngon",    fam: "2D", name: "Regular polygon",   ask: true, make: function (x, y, n) { return skNgon(x, y, n || 6, 70); } },
-    { id: "para",    fam: "2D", name: "Parallelogram",     make: function (x, y) { return skPoly("para", [[x - 85, y + 45], [x + 40, y + 45], [x + 85, y - 45], [x - 40, y - 45]], true); } },
-    { id: "trap",    fam: "2D", name: "Trapezoid",         make: function (x, y) { return skPoly("trap", [[x - 85, y + 45], [x + 85, y + 45], [x + 45, y - 45], [x - 45, y - 45]], true); } },
-    { id: "fpoly",   fam: "2D", name: "Free polygon",      tap: "closed" },
-    { id: "cube",     fam: "3D", name: "Cube",     make: function (x, y) { return { t: "cube", k: "solid", x: x, y: y + 50, w: 90, d: 90, h: 90 }; } },
-    { id: "box",      fam: "3D", name: "Box",      make: function (x, y) { return { t: "box", k: "solid", x: x, y: y + 40, w: 120, d: 70, h: 70 }; } },
-    { id: "cylinder", fam: "3D", name: "Cylinder", make: function (x, y) { return { t: "cylinder", k: "solid", x: x, y: y + 50, r: 45, h: 100 }; } },
-    { id: "cone",     fam: "3D", name: "Cone",     make: function (x, y) { return { t: "cone", k: "solid", x: x, y: y + 50, r: 50, h: 110 }; } },
-    { id: "sphere",   fam: "3D", name: "Sphere",   make: function (x, y) { return { t: "sphere", k: "solid", x: x, y: y, r: 55 }; } },
-    { id: "pyramid",  fam: "3D", name: "Pyramid",  make: function (x, y) { return { t: "pyramid", k: "solid", x: x, y: y + 45, w: 100, d: 100, h: 100 }; } },
-    { id: "prism",    fam: "3D", name: "Prism",    make: function (x, y) { return { t: "prism", k: "solid", x: x, y: y + 40, w: 90, d: 120, h: 75 }; } }
-  ];
-  function skType(t) { return SK_SHAPES.filter(function (x) { return x.id === t; })[0] || null; }
-  function skTypeName(s) { var x = skType(s.t); return x ? x.name : s.k === "ell" ? "Ellipse" : "Shape"; }
-
-  // ---- geometry ----
-  function skEdge(s, i) { var n = s.pts.length; return [s.pts[i], s.pts[(i + 1) % n], (s.bends && s.bends[i]) || 0]; }
-  function skEdgeCount(s) { return s.closed ? s.pts.length : s.pts.length - 1; }
-  // a bent edge is a circular arc: its apex sits k × chord off the chord's middle
-  function skArc(a, b, k) {
-    var dx = b[0] - a[0], dy = b[1] - a[1], c = Math.hypot(dx, dy) || 1e-9, h = k * c;
-    var n = [-dy / c, dx / c], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], apex = [m[0] + n[0] * h, m[1] + n[1] * h];
-    if (!k) return { apex: apex, len: c, c: c };
-    var r = (c * c / 4 + h * h) / (2 * Math.abs(h)), sg = h > 0 ? 1 : -1;
-    var ctr = [apex[0] - n[0] * sg * r, apex[1] - n[1] * sg * r];
-    var A0 = Math.atan2(a[1] - ctr[1], a[0] - ctr[0]), A1 = Math.atan2(b[1] - ctr[1], b[0] - ctr[0]), Am = Math.atan2(apex[1] - ctr[1], apex[0] - ctr[0]);
-    var TAU = 2 * Math.PI, norm = function (x) { return ((x % TAU) + TAU) % TAU; };
-    var d1 = norm(A1 - A0), sweep = norm(Am - A0) < d1 ? d1 : d1 - TAU;
-    return { apex: apex, r: r, ctr: ctr, A0: A0, sweep: sweep, len: r * Math.abs(sweep), c: c,
-      large: Math.abs(h) > c / 2 ? 1 : 0, sf: (dx * (apex[1] - a[1]) - dy * (apex[0] - a[0])) < 0 ? 1 : 0 };
-  }
-  function skArcPts(a, b, k, n) {
-    var g = skArc(a, b, k), out = [];
-    if (!k) return [a, b];
-    for (var i = 0; i <= n; i++) { var t = g.A0 + g.sweep * i / n; out.push([g.ctr[0] + g.r * Math.cos(t), g.ctr[1] + g.r * Math.sin(t)]); }
-    return out;
-  }
-  // bend every bent edge away from the inside (or from `away`) — used when a shape is made
-  function skBendsOut(s, away) {
-    var c = away || skCentroid(s.pts);
-    for (var i = 0; i < skEdgeCount(s); i++) {
-      var e = skEdge(s, i); if (!e[2]) continue;
-      var g = skArc(e[0], e[1], Math.abs(e[2])), m = [(e[0][0] + e[1][0]) / 2, (e[0][1] + e[1][1]) / 2];
-      var out = (g.apex[0] - m[0]) * (m[0] - c[0]) + (g.apex[1] - m[1]) * (m[1] - c[1]) > 0;
-      s.bends[i] = out ? Math.abs(e[2]) : -Math.abs(e[2]);
-    }
-  }
-  function skCentroid(pts) { var x = 0, y = 0; pts.forEach(function (q) { x += q[0]; y += q[1]; }); return [x / pts.length, y / pts.length]; }
-  function skPolyD(s) {
-    var f = function (n) { return (+n).toFixed(1); }, d = "M" + f(s.pts[0][0]) + " " + f(s.pts[0][1]);
-    for (var i = 0; i < skEdgeCount(s); i++) {
-      var e = skEdge(s, i);
-      if (!e[2]) { d += " L" + f(e[1][0]) + " " + f(e[1][1]); continue; }
-      var g = skArc(e[0], e[1], e[2]);
-      d += " A" + f(g.r) + " " + f(g.r) + " 0 " + g.large + " " + g.sf + " " + f(e[1][0]) + " " + f(e[1][1]);
-    }
-    return d + (s.closed ? " Z" : "");
-  }
-  function skEllPt(s, t) {                         // a point of an ellipse at parameter t
-    var ro = (s.rot || 0) * Math.PI / 180, x = s.rx * Math.cos(t), y = s.ry * Math.sin(t);
-    return [s.cx + x * Math.cos(ro) - y * Math.sin(ro), s.cy + x * Math.sin(ro) + y * Math.cos(ro)];
-  }
-  function skEllD(s) {
-    var f = function (n) { return (+n).toFixed(1); }, p0 = skEllPt(s, s.a0), p1 = skEllPt(s, s.a1), span = s.a1 - s.a0;
-    return "M" + f(p0[0]) + " " + f(p0[1]) + " A" + f(s.rx) + " " + f(s.ry) + " " + f(s.rot || 0) + " " + (Math.abs(span) > Math.PI ? 1 : 0) + " " + (span > 0 ? 1 : 0) + " " + f(p1[0]) + " " + f(p1[1]);
-  }
-  function skIsPart(s) { return s.k === "ell" && s.a0 != null && s.a1 != null; }
-  // ---- solids: isometric (x right-down, y left-down, z up); the viewer looks from +x +y +z ----
-  function skIso(s, x, y, z) { return [s.x + (x - y) * SK_C, s.y + (x + y) * SK_S - z]; }
-  function skPolyhedron(s) {                      // vertices (3D) and faces (vertex index lists)
-    var w = s.w / 2, d = s.d / 2, h = s.h;
-    if (s.t === "pyramid") return { v: [[-w, -d, 0], [w, -d, 0], [w, d, 0], [-w, d, 0], [0, 0, h]], f: [[0, 1, 2, 3], [0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]] };
-    if (s.t === "prism") return { v: [[-w, -d, 0], [w, -d, 0], [0, -d, h], [-w, d, 0], [w, d, 0], [0, d, h]], f: [[0, 1, 2], [3, 4, 5], [0, 1, 4, 3], [1, 2, 5, 4], [2, 0, 3, 5]] };
-    return { v: [[-w, -d, 0], [w, -d, 0], [w, d, 0], [-w, d, 0], [-w, -d, h], [w, -d, h], [w, d, h], [-w, d, h]],
-      f: [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]] };
-  }
-  // what a solid draws: segments, ellipse parts, its dimension handles and labels
-  function skSolidGeo(s) {
-    var segs = [], ells = [], hs = [], P = function (x, y, z) { return skIso(s, x, y, z); };
-    if (s.t === "cube" || s.t === "box" || s.t === "pyramid" || s.t === "prism") {
-      if (s.t === "cube") { s.d = s.h = s.w; }
-      if (s.t === "pyramid") s.d = s.w;
-      var ph = skPolyhedron(s), cen = [0, 0, 0], edges = {};
-      ph.v.forEach(function (q) { cen[0] += q[0] / ph.v.length; cen[1] += q[1] / ph.v.length; cen[2] += q[2] / ph.v.length; });
-      ph.f.forEach(function (f) {
-        var a = ph.v[f[0]], b = ph.v[f[1]], c = ph.v[f[2]], u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-        var n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], fc = [0, 0, 0];
-        f.forEach(function (i) { fc[0] += ph.v[i][0]; fc[1] += ph.v[i][1]; fc[2] += ph.v[i][2]; });
-        fc = fc.map(function (x) { return x / f.length; });
-        if (n[0] * (fc[0] - cen[0]) + n[1] * (fc[1] - cen[1]) + n[2] * (fc[2] - cen[2]) < 0) n = n.map(function (x) { return -x; });
-        var front = n[0] + n[1] + n[2] > 1e-9;
-        f.forEach(function (i, j) {
-          var k2 = f[(j + 1) % f.length], key = Math.min(i, k2) + "-" + Math.max(i, k2);
-          edges[key] = edges[key] || { a: i, b: k2, seen: false };
-          if (front) edges[key].seen = true;
-        });
-      });
-      Object.keys(edges).forEach(function (k) {
-        var e = edges[k], a = ph.v[e.a], b = ph.v[e.b];
-        segs.push({ a: P(a[0], a[1], a[2]), b: P(b[0], b[1], b[2]), hidden: !e.seen });
-      });
-      hs.push({ dim: "w", pos: P(s.w / 2, 0, 0), axis: [SK_C, SK_S], f: 2 });
-      if (s.t === "box" || s.t === "prism") hs.push({ dim: "d", pos: P(0, s.d / 2, 0), axis: [-SK_C, SK_S], f: 2 });
-      if (s.t !== "cube") hs.push({ dim: "h", pos: s.t === "pyramid" ? P(0, 0, s.h) : s.t === "prism" ? P(0, s.d / 2, s.h) : P(0, 0, s.h), axis: [0, -1], f: 1 });
-    } else {
-      var a = s.r * SK_ISO, b = s.r * Math.SQRT1_2, base = [s.x, s.y];
-      if (s.t === "sphere") {
-        ells.push({ cx: s.x, cy: s.y, rx: a, ry: a });
-        ells.push({ cx: s.x, cy: s.y, rx: a, ry: b, a0: 0, a1: Math.PI });
-        ells.push({ cx: s.x, cy: s.y, rx: a, ry: b, a0: Math.PI, a1: 2 * Math.PI, hidden: true });
-        hs.push({ dim: "r", pos: [s.x + a, s.y], axis: [1, 0], f: 1 / SK_ISO });
-      } else if (s.t === "cylinder") {
-        ells.push({ cx: s.x, cy: s.y - s.h, rx: a, ry: b });
-        ells.push({ cx: s.x, cy: s.y, rx: a, ry: b, a0: 0, a1: Math.PI });
-        ells.push({ cx: s.x, cy: s.y, rx: a, ry: b, a0: Math.PI, a1: 2 * Math.PI, hidden: true });
-        segs.push({ a: [s.x - a, s.y], b: [s.x - a, s.y - s.h] }, { a: [s.x + a, s.y], b: [s.x + a, s.y - s.h] });
-        hs.push({ dim: "r", pos: [s.x + a, s.y], axis: [1, 0], f: 1 / SK_ISO }, { dim: "h", pos: [s.x, s.y - s.h], axis: [0, -1], f: 1 });
-      } else {                                     // cone: the base's visible part runs between the two tangent points
-        var H = s.h, u1 = H > b ? -Math.asin(b / H) : 0, u2 = Math.PI - u1, ap = [s.x, s.y - H];
-        ells.push({ cx: s.x, cy: s.y, rx: a, ry: b, a0: u1, a1: u2 });
-        ells.push({ cx: s.x, cy: s.y, rx: a, ry: b, a0: u2, a1: u1 + 2 * Math.PI, hidden: true });
-        [u1, u2].forEach(function (u) { segs.push({ a: ap, b: [s.x + a * Math.cos(u), s.y + b * Math.sin(u)] }); });
-        hs.push({ dim: "r", pos: [s.x + a, s.y], axis: [1, 0], f: 1 / SK_ISO }, { dim: "h", pos: ap, axis: [0, -1], f: 1 });
-      }
-      void base;
-    }
-    return { segs: segs, ells: ells, hs: hs };
-  }
-  function skSolidDims(s) {
-    if (s.t === "cube") return [["w", "side", s.w]];
-    if (s.t === "sphere") return [["r", "⌀", 2 * s.r]];
-    if (s.t === "cylinder" || s.t === "cone") return [["r", "⌀", 2 * s.r], ["h", "h", s.h]];
-    if (s.t === "pyramid") return [["w", "base", s.w], ["h", "h", s.h]];
-    return [["w", "w", s.w], ["d", "d", s.d], ["h", "h", s.h]];
-  }
-  // the points that bound a shape (arcs sampled)
-  function skPts(s) {
-    if (s.k === "poly") {
-      var out = [];
-      for (var i = 0; i < skEdgeCount(s); i++) { var e = skEdge(s, i); out = out.concat(skArcPts(e[0], e[1], e[2], 12)); }
-      return out.length ? out : s.pts.slice();
-    }
-    if (s.k === "ell") { var o2 = [], a0 = skIsPart(s) ? s.a0 : 0, a1 = skIsPart(s) ? s.a1 : 2 * Math.PI; for (var j = 0; j <= 24; j++) o2.push(skEllPt(s, a0 + (a1 - a0) * j / 24)); return o2; }
-    var g = skSolidGeo(s), o3 = [];
-    g.segs.forEach(function (x) { o3.push(x.a, x.b); });
-    g.ells.forEach(function (x) { for (var k = 0; k < 24; k++) { var t = k * Math.PI / 12; o3.push([x.cx + x.rx * Math.cos(t), x.cy + x.ry * Math.sin(t)]); } });
-    return o3;
-  }
-  function skHull(P) {                            // convex hull (monotone chain) — a solid's outline, for taps
-    var p = P.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }), lo = [], hi = [];
-    function cr(o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }
-    p.forEach(function (q) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); });
-    p.slice().reverse().forEach(function (q) { while (hi.length >= 2 && cr(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); });
-    return lo.slice(0, -1).concat(hi.slice(0, -1));
-  }
-  function skBox(list) {
-    var b = [1e9, 1e9, -1e9, -1e9];
-    list.forEach(function (s) { skPts(s).forEach(function (q) { b[0] = Math.min(b[0], q[0]); b[1] = Math.min(b[1], q[1]); b[2] = Math.max(b[2], q[0]); b[3] = Math.max(b[3], q[1]); }); });
-    return b[0] > b[2] ? [0, 0, 400, 300] : b;
-  }
-  // ---- measurements: one reference (a length set on a line) gives the scale ----
-  function skFmt(v, unit) { var a = Math.abs(v); return (a >= 100 ? v.toFixed(0) : a >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(/\.?0+$/, "") + (unit ? " " + unit : ""); }
-  function skReal(meta, len) { return meta && meta.ref && meta.ref.len > 0 ? skFmt(len * meta.ref.val / meta.ref.len, meta.ref.unit) : ""; }
-  function skEsc(t) { return escapeHtml(String(t)); }
-  // the SVG body of a list of shapes; o = { scale (px per unit, for label sizes), meta (labels + reference), sel }
-  function skBody(shapes, o) {
-    o = o || {};
-    var z = o.scale || 1, out = "", lbl = !o.hitOnly && o.meta && o.meta.labels !== false && o.meta.ref && o.meta.ref.len > 0, f = function (n) { return (+n).toFixed(1); };
-    function st(s, dash) {
-      return ' stroke="' + skEsc(s.color || SK_COLORS[0]) + '" stroke-width="' + (s.sw || 2.5) + '" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"' +
-        (dash || s.dash ? ' stroke-dasharray="6 5"' : "");
-    }
-    function fill(s) { return s.fill ? ' fill="' + skEsc(s.color || SK_COLORS[0]) + '" fill-opacity=".14"' : ' fill="none"'; }
-    function label(x, y, t) {
-      out += '<text class="sk-lbl" x="' + f(x) + '" y="' + f(y) + '" font-size="' + f(12 / z) + '" stroke-width="' + f(3 / z) + '">' + skEsc(bidiText(t)) + '</text>';
-    }
-    shapes.forEach(function (s) {
-      var sid = ' data-sid="' + skEsc(s.id) + '"';
-      if (s.k === "poly") {
-        if (!o.hitOnly) out += '<path d="' + skPolyD(s) + '"' + (s.closed ? fill(s) : ' fill="none"') + st(s) + '/>';
-        if (o.hit) {
-          if (s.closed) out += '<path class="sk-hitf" d="' + skPolyD(s) + '"' + sid + '/>';
-          for (var i = 0; i < skEdgeCount(s); i++) { var e = skEdge(s, i); out += '<path class="sk-hit" d="M' + skArcPts(e[0], e[1], e[2], 10).map(function (q) { return f(q[0]) + " " + f(q[1]); }).join(" L") + '"' + sid + ' data-edge="' + i + '" stroke-width="' + f(22 / z) + '"/>'; }
-        }
-        if (lbl) for (var j = 0; j < skEdgeCount(s); j++) {
-          var e2 = skEdge(s, j), g = skArc(e2[0], e2[1], e2[2]), dx = e2[1][0] - e2[0][0], dy = e2[1][1] - e2[0][1], c = Math.hypot(dx, dy) || 1;
-          var side = s.closed ? (function () { var ce = skCentroid(s.pts), m = g.apex; return ((m[0] - ce[0]) * (-dy) + (m[1] - ce[1]) * dx) >= 0 ? 1 : -1; })() : 1;
-          if (g.len * z < 26) continue;
-          label(g.apex[0] - dy / c * 13 / z * side, g.apex[1] + dx / c * 13 / z * side + 4 / z, skReal(o.meta, g.len));
-        }
-      } else if (s.k === "ell") {
-        if (o.hitOnly) ;
-        else if (skIsPart(s)) out += '<path d="' + skEllD(s) + '" fill="none"' + st(s) + '/>';
-        else out += '<ellipse cx="' + f(s.cx) + '" cy="' + f(s.cy) + '" rx="' + f(s.rx) + '" ry="' + f(s.ry) + '" transform="rotate(' + f(s.rot || 0) + ' ' + f(s.cx) + ' ' + f(s.cy) + ')"' + fill(s) + st(s) + '/>';
-        if (o.hit) out += '<path class="sk-hit' + (skIsPart(s) ? "" : " sk-hitall") + '" d="M' + skPts(s).map(function (q) { return f(q[0]) + " " + f(q[1]); }).join(" L") + '"' + sid + ' stroke-width="' + f(22 / z) + '"/>';
-        if (lbl && !skIsPart(s)) {
-          if (Math.abs(s.rx - s.ry) < 0.5) label(s.cx, s.cy + 4 / z, "⌀ " + skReal(o.meta, 2 * s.rx));
-          else { label(s.cx, s.cy - 6 / z, skReal(o.meta, 2 * s.rx) + " ×"); label(s.cx, s.cy + 10 / z, skReal(o.meta, 2 * s.ry)); }
-        }
-      } else {
-        var sg = skSolidGeo(s);
-        if (!o.hitOnly) sg.segs.forEach(function (x) { out += '<line x1="' + f(x.a[0]) + '" y1="' + f(x.a[1]) + '" x2="' + f(x.b[0]) + '" y2="' + f(x.b[1]) + '"' + st(s, x.hidden) + '/>'; });
-        if (!o.hitOnly) sg.ells.forEach(function (x) {
-          var e3 = { cx: x.cx, cy: x.cy, rx: x.rx, ry: x.ry, rot: 0, a0: x.a0, a1: x.a1 };
-          if (x.a0 == null) out += '<ellipse cx="' + f(x.cx) + '" cy="' + f(x.cy) + '" rx="' + f(x.rx) + '" ry="' + f(x.ry) + '" fill="none"' + st(s) + '/>';
-          else out += '<path d="' + skEllD(e3) + '" fill="none"' + st(s, x.hidden) + '/>';
-        });
-        if (o.hit) out += '<path class="sk-hitf" d="M' + skHull(skPts(s)).map(function (q) { return f(q[0]) + " " + f(q[1]); }).join(" L") + 'Z"' + sid + '/>';
-        if (lbl) skSolidDims(s).forEach(function (dm) {
-          var hh = sg.hs.filter(function (x) { return x.dim === dm[0]; })[0]; if (!hh) return;
-          var off = dm[0] === "h" ? [16 / z, -6 / z] : dm[0] === "d" ? [-14 / z, 18 / z] : [14 / z, 18 / z];
-          label(hh.pos[0] + off[0], hh.pos[1] + off[1], dm[1] + " " + skReal(o.meta, dm[2]));
-        });
-      }
-    });
-    return out;
-  }
-  // a whole sketch as a stand-alone picture (thumbnails, the palette's icons)
-  function skMarkup(shapes, meta, pad) {
-    var b = skBox(shapes), p = pad == null ? 14 : pad, w = Math.max(40, b[2] - b[0] + 2 * p), h = Math.max(40, b[3] - b[1] + 2 * p);
-    var cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
-    return '<svg class="sk-pic" viewBox="' + (cx - w / 2).toFixed(1) + ' ' + (cy - h / 2).toFixed(1) + ' ' + w.toFixed(1) + ' ' + h.toFixed(1) + '" preserveAspectRatio="xMidYMid meet">' +
-      (shapes.length ? skBody(shapes, { scale: 160 / Math.max(w, h), meta: meta }) : '') + '</svg>';
-  }
-
-  // ---- sketches of a product ----
-  function skMetaAll() { var c = coEnsure(); if (!Array.isArray(c.sketches)) c.sketches = []; return c.sketches; }
-  function skById(id) { return id ? byId(skMetaAll(), id) : null; }
-  function skOf(pid) { return skMetaAll().filter(function (m) { return m.product === pid; }).sort(coByOrder); }
-  function skShapes(id) { return loadCanvas(id).items || []; }
-  function skAdd(p, name) {
-    var m = { id: uid("sk_"), product: p.id, name: name, order: skOf(p.id).length, created: Date.now(), labels: true, grid: true, snap: false };
-    skMetaAll().push(m);
-    var c = loadCanvas(m.id); c.items = []; saveCanvas(m.id); saveStore();
-    return m;
-  }
-  function skDuplicate(m) {
-    var n = { id: uid("sk_"), product: m.product, name: m.name + " (copy)", order: skOf(m.product).length, created: Date.now(), labels: m.labels, grid: m.grid, snap: m.snap };
-    if (m.ref) n.ref = { len: m.ref.len, val: m.ref.val, unit: m.ref.unit };
-    skMetaAll().push(n);
-    var c = loadCanvas(n.id); c.items = JSON.parse(JSON.stringify(skShapes(m.id))); saveCanvas(n.id); saveStore();
-    return n;
-  }
-  // a sketch whose product is gone (deleted, and the Undo window has passed) loses its body too
-  var skSweepT = null;
-  function skSweepLater() {
-    clearTimeout(skSweepT);
-    skSweepT = setTimeout(function () {
-      var c = coEnsure(), gone = skMetaAll().filter(function (m) { return !cprById(m.product); });
-      if (!gone.length) return;
-      gone.forEach(function (m) { killCanvas(m.id); });
-      c.sketches = skMetaAll().filter(function (m) { return gone.indexOf(m) < 0; });
-      saveStore();
-    }, 9000);
-  }
-  function skDelete(m) {
-    if (!confirmDelete(m.name)) return;
-    libMoved("Deleted the sketch “" + m.name + "”", function () { var c = coEnsure(); c.sketches = skMetaAll().filter(function (x) { return x !== m; }); });
-    setTimeout(function () { if (!skById(m.id)) killCanvas(m.id); }, 9000);   // after the Undo window
-  }
-  function skMenu(anchor, m) {
-    libMenu(anchor, [
-      { label: "Open", run: function () { openSketch(m.id); } },
-      { label: "✎ Rename", run: function () { askName("Rename sketch", "", m.name, function (n) { m.name = n; saveStore(); applyView(); }); } },
-      { label: "⧉ Duplicate", run: function () { skDuplicate(m); applyView(); libToast("Duplicated “" + m.name + "”"); } },
-      { sep: true },
-      { label: "Delete sketch…", danger: true, run: function () { skDelete(m); } }
-    ]);
-  }
-  // the product page's Sketches section: thumbnails, tap to open
-  function skSection(host, p) {
-    var s = coSec(host, "✏️ Sketches");
-    s.querySelector(".sums-head").appendChild(actBtn("＋ Sketch", "a new sketch of this product", function () {
-      askName("New sketch", "E.g. “Front view”.", "Sketch " + (skOf(p.id).length + 1), function (n) { openSketch(skAdd(p, n).id); });
-    }));
-    var list = skOf(p.id);
-    if (!list.length) { s.insertAdjacentHTML("beforeend", '<div class="side-empty"><b>No sketches yet.</b>Tap “＋ Sketch” to draw the product with shapes.</div>'); return; }
-    var g = document.createElement("div");
-    g.className = "sums-grid fp-grid sk-grid";
-    list.forEach(function (m) {
-      var b = actBtn("", "open the sketch", function () { openSketch(m.id); }, "sum-card fp-tile sk-tile");
-      var sh = skShapes(m.id);
-      b.innerHTML = '<span class="sk-thumb">' + (sh.length ? skMarkup(sh, null) : '<i>empty</i>') + '</span><b></b>';   // no length labels at this size
-      b.querySelector("b").textContent = m.name;
-      var cell = fpCell(b, actBtn("⋯", "options", function (e) { skMenu(e.currentTarget, m); }, "lib-dots fp-dots"));
-      cell.setAttribute("data-id", m.id);
-      g.appendChild(cell);
-    });
-    dndList(g, { type: "csketch", item: ".fp-cell", axis: "grid", onDrop: function (drag, index) {
-      libMoved("Moved “" + skById(drag.id).name + "”", function () { coPlace(skOf(p.id), skById(drag.id), index); });
-    } });
-    s.appendChild(g);
-  }
-
-  // ---- the editor ----
-  var sk = null;                                   // the open editor: { id, meta, shapes, view, sel, edge, undo, redo, … }
-  function openSketch(id) {
-    var m = skById(id); if (!m) return;
-    if (sk) skClose(true);
-    if (typeof window.cloudOpenCanvas === "function") window.cloudOpenCanvas(id);
-    var pane = document.createElement("div");
-    pane.id = "skPane"; pane.className = "sk-pane";
-    pane.innerHTML = '<div class="sk-top"></div><div class="sk-main"><svg class="sk-svg"></svg><div class="sk-hint"></div></div><div class="sk-bar"></div>';
-    document.body.appendChild(pane);
-    document.body.classList.add("sk-open");
-    sk = { id: id, meta: m, shapes: JSON.parse(JSON.stringify(skShapes(id))), view: { x: 0, y: 0, s: 1 }, sel: null, edge: -1,
-      undo: [], redo: [], pane: pane, svg: pane.querySelector(".sk-svg"), ptrs: {}, g: null, tap: null, keep: false };
-    sk.shapes.forEach(function (s) { if (!s.id) s.id = uid("sh_"); });
-    history.replaceState(null, "", "#coath:sketch:" + id);
-    skWire();
-    skTop();
-    skFit(); skRender();
-  }
-  function skClose(quiet) {
-    if (!sk) return;
-    skCommitSave();
-    document.removeEventListener("keydown", skKey);
-    sk.pane.remove();
-    document.body.classList.remove("sk-open");
-    sk = null;
-    if (!quiet) applyView();
-  }
-  function skCommitSave() {
-    var c = loadCanvas(sk.id);
-    c.items = JSON.parse(JSON.stringify(sk.shapes));
-    saveCanvas(sk.id);
-    saveStore();
-  }
-  function skSnap() { return JSON.stringify({ shapes: sk.shapes, ref: sk.meta.ref || null }); }
-  function skPush(before) {                        // record an undo step (before = the state before the change)
-    if (before === skSnap()) return;
-    sk.undo.push(before); if (sk.undo.length > 120) sk.undo.shift();
-    sk.redo = [];
-    skCommitSave();
-  }
-  function skChange(fn) { var b = skSnap(); fn(); skPush(b); skRender(); }
-  function skRestore(str) {
-    var o = JSON.parse(str);
-    sk.shapes = o.shapes; if (o.ref) sk.meta.ref = o.ref; else delete sk.meta.ref;
-    if (!skSel()) { sk.sel = null; sk.edge = -1; }
-    skCommitSave(); skRender();
-  }
-  function skUndo() { if (!sk.undo.length) return; sk.redo.push(skSnap()); skRestore(sk.undo.pop()); }
-  function skRedo() { if (!sk.redo.length) return; sk.undo.push(skSnap()); skRestore(sk.redo.pop()); }
-  function skSel() { return sk && sk.sel ? sk.shapes.filter(function (s) { return s.id === sk.sel; })[0] || null : null; }
-  function skToWorld(cx, cy) { var r = sk.svg.getBoundingClientRect(); return [(cx - r.left) / sk.view.s + sk.view.x, (cy - r.top) / sk.view.s + sk.view.y]; }
-  function skGrid() { return 20; }
-  function skSnapPt(q) { if (!sk.meta.snap) return q; var g = skGrid(); return [Math.round(q[0] / g) * g, Math.round(q[1] / g) * g]; }
-  function skFit() {
-    var r = sk.svg.getBoundingClientRect(), W = r.width || 600, H = r.height || 400;
-    if (!sk.shapes.length) { sk.view = { x: -W / 2, y: -H / 2, s: 1 }; return; }
-    var b = skBox(sk.shapes), s = Math.min(3, Math.max(0.2, Math.min((W - 80) / Math.max(40, b[2] - b[0]), (H - 80) / Math.max(40, b[3] - b[1]))));
-    sk.view = { s: s, x: (b[0] + b[2]) / 2 - W / 2 / s, y: (b[1] + b[3]) / 2 - H / 2 / s };
-  }
-  function skZoom(f, cx, cy) {
-    var r = sk.svg.getBoundingClientRect();
-    if (cx == null) { cx = r.left + r.width / 2; cy = r.top + r.height / 2; }
-    var w = skToWorld(cx, cy), s = Math.min(6, Math.max(0.15, sk.view.s * f));
-    sk.view = { s: s, x: w[0] - (cx - r.left) / s, y: w[1] - (cy - r.top) / s };
-    skRender();
-  }
-  function skTop() {
-    var top = sk.pane.querySelector(".sk-top"), m = sk.meta;
-    top.innerHTML = "";
-    top.appendChild(actBtn("✓ Done", "save and close", function () { skClose(); }, "btn-primary"));
-    var h = document.createElement("h2"); h.className = "sk-name"; h.textContent = m.name; h.title = "tap to rename";
-    h.addEventListener("click", function () { askName("Rename sketch", "", m.name, function (n) { m.name = n; saveStore(); h.textContent = n; }); });
-    top.appendChild(h);
-    var g = document.createElement("span"); g.className = "sk-tools";
-    g.appendChild(actBtn("↶", "undo", skUndo, "sk-undo"));
-    g.appendChild(actBtn("↷", "redo", skRedo, "sk-redo"));
-    g.appendChild(actBtn("−", "zoom out", function () { skZoom(1 / 1.25); }, "sk-zb"));   // − and ＋ hide on a phone: pinch there
-    g.appendChild(actBtn("⤢", "fit everything in view", function () { skFit(); skRender(); }));
-    g.appendChild(actBtn("＋", "zoom in", function () { skZoom(1.25); }, "sk-zb"));
-    [["grid", "▦ Grid", "show the grid"], ["snap", "🧲 Snap", "snap points to the grid"], ["labels", "📏 Lengths", "show the real lengths"]].forEach(function (x) {
-      var b = actBtn(x[1], x[2], function () {
-        if (x[0] === "labels" && !(m.ref && m.ref.len > 0)) { libToast("Set a length first: select a shape, tap the ◆ on one edge, then “📏 Set length”."); return; }
-        m[x[0]] = m[x[0]] === false ? true : !m[x[0]]; saveStore(); skTop(); skRender();
-      }, "sk-tog");
-      var sp = x[1].indexOf(" "); b.innerHTML = escapeHtml(x[1].slice(0, sp)) + '<span class="sk-txt">' + escapeHtml(x[1].slice(sp)) + '</span>';   // icon only on a phone
-      b.classList.toggle("on", x[0] === "labels" ? !!(m.ref && m.ref.len > 0) && m.labels !== false : !!m[x[0]]);
-      g.appendChild(b);
-    });
-    top.appendChild(g);
-  }
-  function skBar() {
-    var bar = sk.pane.querySelector(".sk-bar"), s = skSel(), hint = sk.pane.querySelector(".sk-hint");
-    bar.innerHTML = "";
-    if (sk.tap) {
-      hint.textContent = "Tap to place each point" + (sk.tap.closed ? " — tap the first point again, or ✓, to close it." : ", then ✓.");
-      bar.appendChild(actBtn("✓ Finish", "finish the shape", skTapDone, "btn-primary"));
-      bar.appendChild(actBtn("↶ Last point", "remove the last point", function () { sk.tap.pts.pop(); skRender(); }));
-      bar.appendChild(actBtn("✕ Cancel", "", function () { sk.tap = null; skRender(); }));
-      return;
-    }
-    bar.appendChild(actBtn("＋ Shape", "add a shape", skPalette, "btn-primary"));
-    if (!s) { hint.textContent = sk.shapes.length ? "Tap a shape to select it. Drag the paper to move around; pinch or − ＋ to zoom." : "Tap “＋ Shape” to start."; return; }
-    hint.textContent = s.k === "solid" ? "Drag it to move. The round handles change its size." :
-      s.k === "poly" ? "Drag it to move. ● corners reshape; ◆ drag = bend that edge, tap = pick it, tap twice = straighten; ■ resizes; the top circle rotates." :
-      "Drag it to move. ■ resizes, ⟳ rotates.";
-    var name = document.createElement("span"); name.className = "sk-what"; name.textContent = skTypeName(s); bar.appendChild(name);
-    bar.appendChild(actBtn("⧉", "duplicate", function () {
-      skChange(function () { var c = JSON.parse(JSON.stringify(s)); c.id = uid("sh_"); skMove(c, 24, 24); sk.shapes.push(c); sk.sel = c.id; sk.edge = -1; });
-    }));
-    bar.appendChild(actBtn("⤒", "bring to front", function () { skChange(function () { sk.shapes = sk.shapes.filter(function (x) { return x !== s; }).concat([s]); }); }));
-    bar.appendChild(actBtn("⤓", "send to back", function () { skChange(function () { sk.shapes = [s].concat(sk.shapes.filter(function (x) { return x !== s; })); }); }));
-    var sw = document.createElement("span"); sw.className = "sk-sw";
-    SK_COLORS.forEach(function (c) {
-      var b = actBtn("", "colour", function () { skChange(function () { s.color = c; }); }, "sk-col" + ((s.color || SK_COLORS[0]) === c ? " on" : ""));
-      b.style.background = c; sw.appendChild(b);
-    });
-    bar.appendChild(sw);
-    bar.appendChild(actBtn("━ " + (s.sw || 2.5), "line thickness", function () {
-      var L = [1.5, 2.5, 4, 6], i = L.indexOf(s.sw || 2.5); skChange(function () { s.sw = L[(i + 1) % L.length]; });
-    }));
-    if (s.k !== "solid" && (s.k !== "poly" || s.closed) && !skIsPart(s)) bar.appendChild(actBtn("◧ Fill", "fill on / off", function () { skChange(function () { s.fill = !s.fill; }); }, "sk-tog" + (s.fill ? " on" : "")));
-    bar.appendChild(actBtn("┅", "dashed line on / off", function () { skChange(function () { s.dash = !s.dash; }); }, "sk-tog" + (s.dash ? " on" : "")));
-    if (s.k !== "solid") bar.appendChild(actBtn("🔒 Proportions", "keep proportions while resizing", function () { sk.keep = !sk.keep; skBar(); }, "sk-tog" + (sk.keep || skForceKeep(s) ? " on" : "")));
-    if (s.k === "poly") {
-      bar.appendChild(actBtn("📏 Set length", "this line's real length sets the scale for every length", skSetLength));
-      if ((s.bends || []).some(function (k) { return k; })) bar.appendChild(actBtn("⌁ Straighten", "straighten every edge", function () { skChange(function () { s.bends = s.bends.map(function () { return 0; }); }); }));
-    }
-    if (s.k === "solid") bar.appendChild(actBtn("⬚ Make editable", "turn it into separate lines you can reshape", function () { skExplode(s); }));
-    bar.appendChild(actBtn("🗑", "delete", function () { skChange(function () { sk.shapes = sk.shapes.filter(function (x) { return x !== s; }); sk.sel = null; sk.edge = -1; }); }, "btn-danger"));
-  }
-  function skForceKeep(s) { return s.t === "circle" || s.t === "square" || s.t === "ngon"; }
-  function skPalette() {
-    var box = ovOpen("Add a shape"), body = box.body;
-    ["2D", "3D"].forEach(function (fam) {
-      var h = document.createElement("div"); h.className = "lw-group"; h.textContent = fam === "2D" ? "Flat shapes" : "3D shapes (isometric)";
-      body.appendChild(h);
-      var g = document.createElement("div"); g.className = "sk-pal";
-      SK_SHAPES.filter(function (x) { return x.fam === fam; }).forEach(function (x) {
-        var demo = x.make ? x.make(0, 0) : skPoly(x.id, x.tap === "closed" ? [[-60, 30], [-10, -50], [70, -20], [40, 50]] : [[-70, 30], [-20, -30], [30, 20], [70, -40]], x.tap === "closed");
-        demo.sw = 2;
-        var b = actBtn("", x.name, function () { box.close(true); skAddShape(x); }, "sk-palb");
-        b.innerHTML = skMarkup([demo], null, 10) + '<span></span>';
-        b.querySelector("span").textContent = x.name;
-        g.appendChild(b);
-      });
-      body.appendChild(g);
-    });
-    box.buttons([{ label: "Cancel", run: function () { box.close(); } }]);
-  }
-  function skCenter() { var r = sk.svg.getBoundingClientRect(); return skSnapPt(skToWorld(r.left + r.width / 2, r.top + r.height / 2)); }
-  function skAddShape(x) {
-    if (x.tap) { sk.tap = { type: x.id, closed: x.tap === "closed", pts: [] }; sk.sel = null; skRender(); return; }
-    function add(n) {
-      var c = skCenter();
-      skChange(function () {
-        var s = x.make(c[0], c[1], n); s.id = uid("sh_"); s.color = SK_COLORS[0]; s.sw = 2.5;
-        sk.shapes.push(s); sk.sel = s.id; sk.edge = -1;
-      });
-    }
-    if (!x.ask) { add(); return; }
-    askName("Regular polygon", "How many sides? (3 to 20)", "6", function (v) { var n = Math.round(parseFloat(v)); add(n >= 3 && n <= 20 ? n : 6); });
-  }
-  function skTapDone() {
-    var t = sk.tap; sk.tap = null;
-    if (t.pts.length < (t.closed ? 3 : 2)) { libToast(t.closed ? "A polygon needs at least 3 points." : "A line needs at least 2 points."); skRender(); return; }
-    skChange(function () { var s = skPoly(t.type, t.pts, t.closed); s.id = uid("sh_"); s.color = SK_COLORS[0]; s.sw = 2.5; sk.shapes.push(s); sk.sel = s.id; sk.edge = -1; });
-  }
-  // ⬚ Make editable: a solid becomes its lines and ellipse parts (hidden ones stay dashed)
-  function skExplode(s) {
-    skChange(function () {
-      var g = skSolidGeo(s), out = [], base = { color: s.color, sw: s.sw };
-      g.segs.forEach(function (x) { var p = skPoly("line", [x.a.slice(), x.b.slice()], false); p.id = uid("sh_"); p.color = base.color; p.sw = base.sw; if (x.hidden) p.dash = true; out.push(p); });
-      g.ells.forEach(function (x) {
-        var e = { t: "ellipse", k: "ell", cx: x.cx, cy: x.cy, rx: x.rx, ry: x.ry, rot: 0, id: uid("sh_"), color: base.color, sw: base.sw };
-        if (x.a0 != null) { e.a0 = x.a0; e.a1 = x.a1; }
-        if (x.hidden) e.dash = true;
-        out.push(e);
-      });
-      var i = sk.shapes.indexOf(s);
-      sk.shapes.splice.apply(sk.shapes, [i, 1].concat(out));
-      sk.sel = null; sk.edge = -1;
-    });
-    libToast("Now separate lines and curves — each can be reshaped.");
-  }
-  function skSetLength() {
-    var s = skSel(); if (!s || s.k !== "poly") return;
-    var i = skEdgeCount(s) === 1 ? 0 : sk.edge;
-    if (i < 0) { libToast("Tap the ◆ on one of its edges first (the edge turns orange), then “📏 Set length”."); return; }
-    var e = skEdge(s, i), len = skArc(e[0], e[1], e[2]).len, ref = sk.meta.ref;
-    askName("Set length", "This line's real length, e.g. “12 cm”. All other lengths follow from it." + (ref ? " (Replaces the current reference.)" : ""), "", function (v) {
-      var mm = String(v).trim().replace(",", ".").match(/^(\d*\.?\d+)\s*(.*)$/);
-      if (!mm || !(+mm[1] > 0)) { libToast("Type a number, e.g. 12 cm"); return; }
-      skChange(function () { sk.meta.ref = { len: +len.toFixed(3), val: +mm[1], unit: (mm[2] || (ref && ref.unit) || "").trim().slice(0, 12) }; sk.meta.labels = true; });
-      skTop();
-      libToast("Scale set: this line = " + skFmt(+mm[1], sk.meta.ref.unit));
-    });
-  }
-  // moving / resizing / rotating a shape (from a copy taken when the gesture began)
-  function skMove(s, dx, dy) {
-    if (s.k === "poly") s.pts = s.pts.map(function (q) { return [q[0] + dx, q[1] + dy]; });
-    else if (s.k === "ell") { s.cx += dx; s.cy += dy; }
-    else { s.x += dx; s.y += dy; }
-  }
-  function skScale(s, o, sx, sy) {
-    if (s.k === "poly") s.pts = s.pts.map(function (q) { return [o[0] + (q[0] - o[0]) * sx, o[1] + (q[1] - o[1]) * sy]; });
-    else if (s.k === "ell") { s.cx = o[0] + (s.cx - o[0]) * sx; s.cy = o[1] + (s.cy - o[1]) * sy; s.rx *= Math.abs(sx); s.ry *= Math.abs(sy); }
-  }
-  function skRotate(s, c, a) {
-    var co = Math.cos(a), si = Math.sin(a);
-    if (s.k === "poly") s.pts = s.pts.map(function (q) { var x = q[0] - c[0], y = q[1] - c[1]; return [c[0] + x * co - y * si, c[1] + x * si + y * co]; });
-    else if (s.k === "ell") {
-      var x = s.cx - c[0], y = s.cy - c[1]; s.cx = c[0] + x * co - y * si; s.cy = c[1] + x * si + y * co;
-      s.rot = ((s.rot || 0) + a * 180 / Math.PI) % 360;
-    }
-  }
-  function skRender() {
-    if (!sk) return;
-    var r = sk.svg.getBoundingClientRect(), v = sk.view, W = r.width / v.s, H = r.height / v.s, s = skSel(), z = v.s, f = function (n) { return (+n).toFixed(1); };
-    sk.svg.setAttribute("viewBox", f(v.x) + " " + f(v.y) + " " + f(W) + " " + f(H));
-    var out = '<defs><pattern id="skGridP" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#e2e8f0" stroke-width="' + f(1 / z) + '"/></pattern></defs>' +
-      '<rect class="sk-paper" x="' + f(v.x) + '" y="' + f(v.y) + '" width="' + f(W) + '" height="' + f(H) + '" fill="' + (sk.meta.grid ? "url(#skGridP)" : "none") + '"/>';
-    out += skBody(sk.shapes, { scale: z, meta: sk.meta, hit: !sk.tap });
-    if (s && !sk.tap) out += skBody([s], { scale: z, hit: true, hitOnly: true });   // the selected shape's edges answer first
-    if (sk.tap && sk.tap.pts.length) {
-      out += '<path d="M' + sk.tap.pts.map(function (q) { return f(q[0]) + " " + f(q[1]); }).join(" L") + '" fill="none" stroke="#2563eb" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-dasharray="4 4"/>';
-      sk.tap.pts.forEach(function (q, i) { out += '<circle cx="' + f(q[0]) + '" cy="' + f(q[1]) + '" r="' + f((i ? 5 : 8) / z) + '" fill="#2563eb"/>'; });
-    }
-    if (s) out += skHandles(s, z);
-    sk.svg.innerHTML = out;
-    var u = sk.pane.querySelector(".sk-undo"), rd = sk.pane.querySelector(".sk-redo");
-    if (u) u.disabled = !sk.undo.length;
-    if (rd) rd.disabled = !sk.redo.length;
-    skBar();
-  }
-  function skHandles(s, z) {
-    var out = "", f = function (n) { return (+n).toFixed(1); }, R = 9 / z, HR = 17 / z;
-    function hnd(id, x, y, shape) {
-      var vis = shape === "sq" ? '<rect class="sk-h sk-hsq" x="' + f(x - R * 0.8) + '" y="' + f(y - R * 0.8) + '" width="' + f(R * 1.6) + '" height="' + f(R * 1.6) + '"/>'
-        : shape === "dia" ? '<path class="sk-h sk-hdia" d="M' + f(x) + ' ' + f(y - R) + ' L' + f(x + R) + ' ' + f(y) + ' L' + f(x) + ' ' + f(y + R) + ' L' + f(x - R) + ' ' + f(y) + 'Z"/>'
-        : '<circle class="sk-h' + (shape === "dim" ? " sk-hdim" : "") + '" cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(R) + '"/>';
-      out += vis + '<circle class="sk-hhit" data-h="' + id + '" cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(HR) + '"/>';
-    }
-    var b = skBox([s]), pad = 22 / z;              // corner squares clear of the corner points
-    out += '<rect class="sk-selbox" x="' + f(b[0] - pad) + '" y="' + f(b[1] - pad) + '" width="' + f(b[2] - b[0] + 2 * pad) + '" height="' + f(b[3] - b[1] + 2 * pad) + '" stroke-width="' + f(1 / z) + '"/>';
-    if (s.k === "poly" && sk.edge >= 0 && sk.edge < skEdgeCount(s)) {
-      var e = skEdge(s, sk.edge);
-      out += '<path class="sk-edge" d="M' + skArcPts(e[0], e[1], e[2], 16).map(function (q) { return f(q[0]) + " " + f(q[1]); }).join(" L") + '" stroke-width="' + f(7 / z) + '"/>';
-    }
-    if (s.k === "solid") { skSolidGeo(s).hs.forEach(function (h) { hnd("dim:" + h.dim, h.pos[0], h.pos[1], "dim"); }); return out; }
-    [[b[0] - pad, b[1] - pad, 0], [b[2] + pad, b[1] - pad, 1], [b[2] + pad, b[3] + pad, 2], [b[0] - pad, b[3] + pad, 3]].forEach(function (c) { hnd("c:" + c[2], c[0], c[1], "sq"); });
-    out += '<line class="sk-selbox" x1="' + f((b[0] + b[2]) / 2) + '" y1="' + f(b[1] - pad) + '" x2="' + f((b[0] + b[2]) / 2) + '" y2="' + f(b[1] - pad - 26 / z) + '" stroke-width="' + f(1 / z) + '"/>';
-    hnd("rot", (b[0] + b[2]) / 2, b[1] - pad - 30 / z, "rot");
-    if (s.k === "poly") {
-      for (var i = 0; i < skEdgeCount(s); i++) { var g = skArc(skEdge(s, i)[0], skEdge(s, i)[1], skEdge(s, i)[2]); hnd("m:" + i, g.apex[0], g.apex[1], "dia"); }
-      s.pts.forEach(function (q, i2) { hnd("v:" + i2, q[0], q[1], "v"); });
-    }
-    return out;
-  }
-  // ---- gestures: one finger = select / drag / pan; two fingers = pinch zoom; wheel = zoom ----
-  function skWire() {
-    var svg = sk.svg, lastTap = { h: null, t: 0 };
-    svg.addEventListener("pointerdown", function (e) {
-      if (!sk) return;
-      svg.setPointerCapture && svg.setPointerCapture(e.pointerId);
-      sk.ptrs[e.pointerId] = [e.clientX, e.clientY];
-      var ids = Object.keys(sk.ptrs);
-      if (ids.length === 2) {                      // pinch: whatever one finger was doing is put back
-        if (sk.g && sk.g.before && sk.g.moved) { skRestore(sk.g.before); }
-        var a = sk.ptrs[ids[0]], b = sk.ptrs[ids[1]];
-        sk.g = { type: "pinch", d0: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, s0: sk.view.s, w: skToWorld((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) };
-        return;
-      }
-      if (ids.length > 2) return;
-      var w = skToWorld(e.clientX, e.clientY), t = e.target, hid = t.getAttribute && t.getAttribute("data-h"), sid = t.getAttribute && t.getAttribute("data-sid");
-      var s = skSel();
-      sk.g = { type: "pan", sx: e.clientX, sy: e.clientY, v0: { x: sk.view.x, y: sk.view.y, s: sk.view.s }, w0: w, moved: false };
-      if (sk.tap) { sk.g.type = "tap"; return; }
-      if (hid && s) {
-        var now = Date.now();
-        if (/^m:/.test(hid) && lastTap.h === hid && now - lastTap.t < 400) {   // ◆ tapped twice: straighten that edge
-          var ei = +hid.slice(2); skChange(function () { s.bends[ei] = 0; }); lastTap = { h: null, t: 0 }; sk.g = null; return;
-        }
-        lastTap = { h: hid, t: now };
-        sk.g = { type: "h", h: hid, w0: w, orig: JSON.parse(JSON.stringify(s)), before: skSnap(), moved: false, box: skBox([s]) };
-        return;
-      }
-      if (sid) {
-        var hit = sk.shapes.filter(function (x) { return x.id === sid; })[0];
-        var edge = t.getAttribute("data-edge");
-        if (sk.sel === sid && edge != null) sk.edge = +edge;
-        else if (sk.sel !== sid) sk.edge = edge != null && skEdgeCount(hit) === 1 ? 0 : -1;
-        sk.sel = sid;
-        sk.g = { type: "move", w0: w, orig: JSON.parse(JSON.stringify(hit)), before: skSnap(), moved: false };
-        skRender();
-      }
-    });
-    svg.addEventListener("pointermove", function (e) {
-      if (!sk || !sk.ptrs[e.pointerId]) return;
-      sk.ptrs[e.pointerId] = [e.clientX, e.clientY];
-      var g = sk.g; if (!g) return;
-      if (g.type === "pinch") {
-        var ids = Object.keys(sk.ptrs); if (ids.length < 2) return;
-        var a = sk.ptrs[ids[0]], b = sk.ptrs[ids[1]], r = svg.getBoundingClientRect(), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
-        var s2 = Math.min(6, Math.max(0.15, g.s0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / g.d0));
-        sk.view = { s: s2, x: g.w[0] - (mx - r.left) / s2, y: g.w[1] - (my - r.top) / s2 };
-        skRender(); return;
-      }
-      var w = skToWorld(e.clientX, e.clientY);
-      if (g.type === "pan" || g.type === "tap") {
-        if (Math.hypot(e.clientX - g.sx, e.clientY - g.sy) > 6) g.moved = true;
-        if (g.moved) { sk.view = { s: g.v0.s, x: g.v0.x - (e.clientX - g.sx) / g.v0.s, y: g.v0.y - (e.clientY - g.sy) / g.v0.s }; skRender(); }
-        return;
-      }
-      var s = skSel(); if (!s) return;
-      var dx = w[0] - g.w0[0], dy = w[1] - g.w0[1];
-      if (!g.moved && Math.hypot(dx, dy) * sk.view.s < 4) return;
-      g.moved = true;
-      var o = JSON.parse(JSON.stringify(g.orig));
-      if (g.type === "move") {
-        if (sk.meta.snap) { dx = Math.round(dx / skGrid()) * skGrid(); dy = Math.round(dy / skGrid()) * skGrid(); }
-        skMove(o, dx, dy);
-      } else if (/^v:/.test(g.h)) o.pts[+g.h.slice(2)] = skSnapPt(w);
-      else if (/^m:/.test(g.h)) {
-        var i = +g.h.slice(2), e2 = skEdge(o, i), ex = e2[1][0] - e2[0][0], ey = e2[1][1] - e2[0][1], c = Math.hypot(ex, ey) || 1;
-        var m = [(e2[0][0] + e2[1][0]) / 2, (e2[0][1] + e2[1][1]) / 2], h = ((w[0] - m[0]) * (-ey / c) + (w[1] - m[1]) * (ex / c));
-        o.bends[i] = Math.abs(h) < 4 / sk.view.s ? 0 : Math.max(-3, Math.min(3, h / c));
-      } else if (/^c:/.test(g.h)) {
-        var bx = g.box, ci = +g.h.slice(2), corner = [[bx[0], bx[1]], [bx[2], bx[1]], [bx[2], bx[3]], [bx[0], bx[3]]], op = corner[(ci + 2) % 4], cc = corner[ci];
-        var p = skSnapPt(w), sx = (p[0] - op[0]) / ((cc[0] - op[0]) || 1), sy = (p[1] - op[1]) / ((cc[1] - op[1]) || 1);
-        sx = Math.max(0.05, sx); sy = Math.max(0.05, sy);
-        if (sk.keep || skForceKeep(o)) sx = sy = Math.max(sx, sy);
-        skScale(o, op, sx, sy);
-      } else if (g.h === "rot") {
-        var bc = [(g.box[0] + g.box[2]) / 2, (g.box[1] + g.box[3]) / 2], an = Math.atan2(w[1] - bc[1], w[0] - bc[0]) - Math.atan2(g.w0[1] - bc[1], g.w0[0] - bc[0]);
-        if (sk.meta.snap) an = Math.round(an / (Math.PI / 12)) * Math.PI / 12;
-        skRotate(o, bc, an);
-      } else if (/^dim:/.test(g.h)) {
-        var dim = g.h.slice(4), hh = skSolidGeo(g.orig).hs.filter(function (x) { return x.dim === dim; })[0];
-        var tt = dx * hh.axis[0] + dy * hh.axis[1], val = Math.max(10, g.orig[dim] + tt * hh.f);
-        if (sk.meta.snap) val = Math.max(10, Math.round(val / 10) * 10);
-        o[dim] = val;
-        if (o.t === "cube") { o.d = o.h = o.w; }
-      }
-      var idx = sk.shapes.indexOf(s); o.id = s.id; sk.shapes[idx] = o;
-      skRender();
-    });
-    function up(e) {
-      if (!sk || !sk.ptrs[e.pointerId]) return;
-      delete sk.ptrs[e.pointerId];
-      var g = sk.g;
-      if (!g) return;
-      if (g.type === "pinch") { if (!Object.keys(sk.ptrs).length) sk.g = null; return; }
-      sk.g = null;
-      if (g.type === "tap" && !g.moved) {
-        var p = skSnapPt(skToWorld(e.clientX, e.clientY)), t = sk.tap, f0 = t.pts[0];
-        if (t.closed && t.pts.length >= 3 && Math.hypot(p[0] - f0[0], p[1] - f0[1]) * sk.view.s < 18) { skTapDone(); return; }
-        t.pts.push(p); skRender(); return;
-      }
-      if (g.type === "pan" && !g.moved) { sk.sel = null; sk.edge = -1; skRender(); return; }
-      if (g.type === "h" && !g.moved && /^m:/.test(g.h)) { sk.edge = +g.h.slice(2); skRender(); return; }   // ◆ tapped once: pick that edge
-      if (g.before && g.moved) skPush(g.before);
-      skRender();
-    }
-    svg.addEventListener("pointerup", up);
-    svg.addEventListener("pointercancel", up);
-    svg.addEventListener("wheel", function (e) { e.preventDefault(); skZoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX, e.clientY); }, { passive: false });
-    document.addEventListener("keydown", skKey);
-  }
-  function skKey(e) {
-    if (!sk || document.querySelector(".lw-overlay")) return;
-    var tg = e.target && e.target.tagName;
-    if (tg === "INPUT" || tg === "TEXTAREA") return;
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); if (e.shiftKey) skRedo(); else skUndo(); }
-    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); skRedo(); }
-    else if ((e.key === "Delete" || e.key === "Backspace") && skSel()) { e.preventDefault(); var s = skSel(); skChange(function () { sk.shapes = sk.shapes.filter(function (x) { return x !== s; }); sk.sel = null; sk.edge = -1; }); }
-    else if (e.key === "Escape") { if (sk.tap) { sk.tap = null; skRender(); } else if (sk.sel) { sk.sel = null; skRender(); } }
-  }
-  window.addEventListener("resize", function () { if (sk) skRender(); });
-
-  function selectTop(id, coathId, coathOpts) {
+  function selectTop(id) {
     if (id === "eti") window.SPD.mark("eti");
     activeTop = id; activeSubject = null; viewingProblem = false; activePsPage = null; activeSummary = null; activeSub = null;
     miningScreen = id === "eti"; folderPage = null; scopeSum = null; sheetsLib = false; boardOpen = false; stratPage = null;           // ETI's main page is its landing page
     if (id === "notebook") { openNotebook(); return; }
-    if (id === "coath") {                        // B176: opens on its home page (until B175: the folder last opened, ui.coathPage)
-      coathPage = coathFolder(coathId || "home").id;
-      coathGroup = (coathOpts && coathOpts.group) || ""; coathProduct = (coathOpts && coathOpts.product) || null; coathIdent = (coathOpts && coathOpts.ident) || null; coathDescEdit = false;
-    }
     if (id !== "eti") renderSubjectList();              // ETI's side list is drawn by applyView
     applyView();
   }
@@ -7506,7 +6094,7 @@ function __detabaseMain() {
     input.addEventListener("blur", function () { setTimeout(close, 120); });
   });
 
-  // dates as "YYYY-MM-DD" (the Coath export and the Backup file names)
+  // dates as "YYYY-MM-DD" (the Backup file names)
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
   function toISODate(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
   // the ink layer is sized to the visible canvas, so it has to be re-projected whenever that
@@ -12306,8 +10894,6 @@ function __detabaseMain() {
     if (scopeValid(scopeSum) && $("scopePane") && !$("scopePane").hidden) renderScopePane();
     if (sheetsLib && $("sheetsPane") && !$("sheetsPane").hidden) renderSheetsLib();
     if (boardOpen && bd && bd.ctx) bdRedraw();
-    if (activeTop === "coath" && !$("coathPane").hidden) applyView();   // Coath moves and undos (subtitle and address follow too)
-    if (activeTop === "coath") skSweepLater();                          // a deleted product's sketches go once Undo is no longer possible
     if (awCur) awCur.redraw();
   }
   // a method's parts: their order is the vine's order
@@ -17909,13 +16495,8 @@ function __detabaseMain() {
   //   Changes apply as they are made; Cancel puts back the copy of the store taken when it opened, Save keeps
   //   them and offers Undo (the same copy). Changing the kind is a conversion with a preview and a backup.
   // ============================================================
-  //   Coath Inc. (B163): cg (a product group) · cpr (a product) — a second family: the window only offers the
-  //   kinds of the family the asset belongs to (awFam), so nothing converts between the library and Coath.
   var AW_KINDS = [{ id: "s", name: "Subject" }, { id: "t", name: "Concept" }, { id: "c", name: "Card" }, { id: "p", name: "Method" },
-    { id: "mf", name: "Method folder" }, { id: "sm", name: "Study sheet" }, { id: "sg", name: "Strategy" },
-    { id: "cg", name: "Product group", fam: "coath" }, { id: "cpr", name: "Product", fam: "coath" }];
-  function awFam(lvl) { var k = byId(AW_KINDS, lvl); return (k && k.fam) || "lib"; }
-  function awIsCoath(ref) { return ref.lvl === "cg" || ref.lvl === "cpr"; }
+    { id: "mf", name: "Method folder" }, { id: "sm", name: "Study sheet" }, { id: "sg", name: "Strategy" }];
   var awCur = null;                                      // the open window: redrawn after anything changes the library
   function awSnap() { return JSON.stringify(mainSnapshot()); }
   function awRestore(snap) {
@@ -17925,14 +16506,12 @@ function __detabaseMain() {
     saveStore(); libAfterMove(); applyView();
   }
   function assetExists(ref) {
-    if (awIsCoath(ref)) return !!coObj(ref);
     if (ref.lvl === "mf") return !!mfById(ref.id);
     if (ref.lvl === "sm") return !!summaryById(ref.id);
     if (ref.lvl === "sg") return !!stratById(ref.id);
     return refExists(ref);
   }
   function assetName(ref) {
-    if (awIsCoath(ref)) return coObj(ref).name;
     if (ref.lvl === "mf") return mfById(ref.id).name;
     if (ref.lvl === "sm") return summaryById(ref.id).name;
     if (ref.lvl === "sg") return stratById(ref.id).name;
@@ -17957,7 +16536,6 @@ function __detabaseMain() {
     if (added && LANG !== "he") heObserve();
   }
   function assetSetName(ref, n) {
-    if (awIsCoath(ref)) { coObj(ref).name = n; saveStore(); applyView(); return; }
     if (ref.lvl === "mf") mfById(ref.id).name = n;
     else if (ref.lvl === "sm") summaryById(ref.id).name = n;
     else if (ref.lvl === "sg") stratById(ref.id).name = n;
@@ -17966,7 +16544,6 @@ function __detabaseMain() {
   }
   // where it sits, in words
   function assetWhere(ref) {
-    if (awIsCoath(ref)) return coWhere(ref);
     if (ref.lvl === "s") return groupName(ref.id.slice(0, 2) === "f:" ? effGroupOfBuiltin(ref.id.slice(2)) : effGroupOfSubject(byId(store.subjects, ref.id.slice(2)) || {}));
     if (ref.lvl === "p") { var pg = psPageById(ref.id), f = methodFolderOf(pg); return subjectName(pg.subject) + (f ? " › 📁 " + f.name : ""); }
     if (ref.lvl === "mf") return subjectName(mfById(ref.id).subject);
@@ -17975,7 +16552,6 @@ function __detabaseMain() {
     return refPath(ref);
   }
   function assetMove(ref, anchor) {
-    if (awIsCoath(ref)) { coMoveTo(ref); return; }
     var name = assetName(ref);
     if (ref.lvl === "s") pickOrNew("Move “" + name + "” to", "Which folder?", allGroupIds().map(function (g) { return { id: g, name: new Array(groupPath(g).length).join("   ") + groupIcon(g) + " " + groupName(g) }; }), "New folder name…", function (gid, nn) {
       if (!gid) gid = addGroup(nn, null);
@@ -17992,13 +16568,11 @@ function __detabaseMain() {
     else if (ref.lvl === "sg") stratGroupMenu(anchor, stratById(ref.id));
   }
   function assetOpen(ref) {
-    if (awIsCoath(ref)) { coOpen(ref); return; }
     if (ref.lvl === "c") { cardEditing = ref.id; edOpen = {}; edGone = {}; edHist = { undo: [], redo: [] }; edSel = null; openCardPage(ref.id); }
     else if (ref.lvl === "mf") { var f = mfById(ref.id); spSetView(f.subject, "methods"); openSubjectRef(f.subject); }
     else openAnyRef(ref);
   }
   function assetDelete(ref) {
-    if (awIsCoath(ref)) { coDelete(ref); return; }
     if (ref.lvl === "mf") { mfDelete(mfById(ref.id)); return; }
     if (ref.lvl === "sg") { stratDelete(stratById(ref.id)); return; }
     if (ref.lvl === "sm") {
@@ -18037,7 +16611,7 @@ function __detabaseMain() {
   function kindChoices(ref) {
     var custom = !isBuiltinRef(ref), out = {};
     function deny(id, why) { out[id] = { why: why }; }
-    AW_KINDS.forEach(function (k) { if (k.id !== ref.lvl && awFam(k.id) === awFam(ref.lvl)) deny(k.id, "can't be made from a " + byId(AW_KINDS, ref.lvl).name.toLowerCase()); });
+    AW_KINDS.forEach(function (k) { if (k.id !== ref.lvl) deny(k.id, "can't be made from a " + byId(AW_KINDS, ref.lvl).name.toLowerCase()); });
     if (ref.lvl === "c") {
       out.t = { ok: 1 };
       if (custom) out.p = { ok: 1 }; else deny("p", "a built-in card: edit it first (✎ Edit), then it can become a method");
@@ -18178,7 +16752,7 @@ function __detabaseMain() {
       name.addEventListener("change", function () { var v = name.value.trim(); if (create) { d.name = v; return; } if (v && v !== assetName(ref)) assetSetName(ref, v); else name.value = assetName(ref); });
       ns.appendChild(name);
       // the owner's own items: a name in the other language (B188); built-ins come translated
-      if (!create && !awIsCoath(ref) && !isBuiltinRef(ref) && !(ref.lvl === "p" && (psPageById(ref.id) || {}).builtin) && !/^st_bi_/.test(ref.id)) {
+      if (!create && !isBuiltinRef(ref) && !(ref.lvl === "p" && (psPageById(ref.id) || {}).builtin) && !/^st_bi_/.test(ref.id)) {
         var alt = document.createElement("input");
         alt.type = "text"; alt.maxLength = 80; alt.className = "aw-kw"; alt.dir = "auto";
         alt.value = altMap()[refKey(ref)] || "";
@@ -18190,7 +16764,7 @@ function __detabaseMain() {
       var ks = awSec(body, "Kind"), row = document.createElement("div");
       row.className = "aw-kinds";
       var choices = create ? null : kindChoices(ref);
-      AW_KINDS.filter(function (k) { return awFam(k.id) === awFam(create ? d.kind : ref.lvl); }).forEach(function (k) {
+      AW_KINDS.forEach(function (k) {
         var cur = create ? d.kind === k.id : ref.lvl === k.id, ch = choices && choices[k.id];
         var b = actBtn(k.name, ch && ch.why ? ch.why : cur ? "" : create ? "make a " + k.name.toLowerCase() : "turn it into a " + k.name.toLowerCase(), function () {
           if (create) { d.kind = k.id; d.at = d.at && awAtFits(d.at, k.id) ? d.at : null; draw(); return; }
@@ -18233,14 +16807,12 @@ function __detabaseMain() {
         return;
       }
       // keywords (every asset: searched, never shown as chips), tags, course
-      if (!awIsCoath(ref)) {
-        var kws = awSec(body, "Keywords"), kin = document.createElement("input");
-        kin.type = "text"; kin.className = "aw-kw"; kin.value = kwOf(ref).join(", ");
-        kin.placeholder = "Other names, symbols, course terms — separated by commas";
-        kin.addEventListener("change", function () { kwSet(ref, kin.value.split(",")); kin.value = kwOf(ref).join(", "); });
-        kws.appendChild(kin);
-        kws.insertAdjacentHTML("beforeend", "<p class=\"lw-hint\">Search finds it by these too.</p>");
-      }
+      var kws = awSec(body, "Keywords"), kin = document.createElement("input");
+      kin.type = "text"; kin.className = "aw-kw"; kin.value = kwOf(ref).join(", ");
+      kin.placeholder = "Other names, symbols, course terms — separated by commas";
+      kin.addEventListener("change", function () { kwSet(ref, kin.value.split(",")); kin.value = kwOf(ref).join(", "); });
+      kws.appendChild(kin);
+      kws.insertAdjacentHTML("beforeend", "<p class=\"lw-hint\">Search finds it by these too.</p>");
       if (ref.lvl === "c") { var ts = awSec(body, "Tags"); ts.appendChild(cardTagsEl(ref.id, true)); }
       if (ref.lvl === "p") { var tp = awSec(body, "Tags"), pg = psPageById(ref.id); tp.insertAdjacentHTML("beforeend", '<span class="muted">' + escapeHtml((pg.tags || []).join(" · ") || "none") + '</span>'); tp.appendChild(actBtn("🏷 Tags", "", function () { methodTagsEdit(pg); })); }
       if ({ s: 1, t: 1, c: 1, p: 1 }[ref.lvl] && courses().length) { var cs = awSec(body, "Course"); cs.appendChild(courseCtlEl(ref)); }
@@ -20932,7 +19504,6 @@ function __detabaseMain() {
     var sc = actBtn("", "the subject's colour", function () { subjColorPick(ref.id); }, "btn-quiet sj-colbtn");
     sc.innerHTML = '<i class="sj-dot' + (subjColorOf(ref.id) ? "" : " none") + '"' + (subjColorOf(ref.id) ? ' style="--c:' + subjColorOf(ref.id) + '"' : "") + '></i>';
     bar.appendChild(sc);
-    bar.appendChild(courseCtlEl(ref));
     var bd = usedBadge(ref); if (bd) bar.appendChild(bd);
     bar.appendChild(dotsBtn(ref));
   }
@@ -21578,13 +20149,6 @@ function __detabaseMain() {
     } else { openSub(dk, did); if (!activeSub) selectTop("eti"); }
   } else if (store.subjects.some(function (s) { return s.id === initial; })) {
     selectSubject(initial);
-  } else if (/^coath:/.test(initial)) {             // #coath:<folder> · #coath:products:<group id> · #coath:product:<product id> · #coath:identity:<id>
-    var cparts = decodeURIComponent(initial.slice(6)).split(":");
-    if (cparts[0] === "product") openProduct(cparts[1]);
-    else if (cparts[0] === "identity") openIdent(cparts[1]);
-    else if (cparts[0] === "sketch") { var skm = skById(cparts[1]); if (skm) { openProduct(skm.product); openSketch(skm.id); } else openCoath("products"); }
-    else if (cparts[0] === "products" && cparts[1]) openProductGroup(cparts[1]);
-    else openCoath(cparts[0]);
   } else if (BUILTIN_TOP[initial] && initial !== "eti") {
     selectTop(initial);
   } else if (store.folders.some(function (f) { return f.id === initial; })) {
