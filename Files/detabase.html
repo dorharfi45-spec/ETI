@@ -204,6 +204,10 @@ if (window.PANEL) (function () {
   .side-body .set-box { padding: 0 14px; background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--r-lg); }
   .side-body .set-row { border-bottom: 1px solid var(--border); }
   .side-body .set-row:last-child { border-bottom: 0; }
+  /* The side search (B280): in the sidebar under ETI only (the Coath and PDF sidebars have their own lists). */
+  body:not(.top-eti) #libSearchRow { display: none; }
+  #libSearchRow { margin: 4px 0 10px; }
+  #libSearchRes { margin-top: 4px; }
   /* The bottom bar (B268): a centre island with the four views and a right island with Settings and Account. */
   .dock { position: fixed; left: 0; right: 0; bottom: 16px; height: 0; z-index: 40; pointer-events: none; }
   .dock-isle { position: absolute; bottom: 0; display: flex; gap: 2px; padding: 6px; pointer-events: auto;
@@ -2295,6 +2299,8 @@ if (window.PANEL) (function () {
     <button data-top="eti" class="on"><span class="ficon">📚</span>ETI</button>
     <button data-top="coath"><span class="ficon">🎓</span>Coath Inc.</button>
   </nav>
+  <!-- the side search (B280): the library's shared search; typing lists the matches in place of the subjects tree -->
+  <div class="em-searchrow" id="libSearchRow"><input type="search" id="libSearchIn" class="em-search" placeholder="Search the library" autocomplete="off"><button type="button" id="libSearchClear" class="em-clear" title="clear" hidden>✕</button></div>
   <div class="add-row" id="addFolderRow">
     <button class="add-btn" data-add="folder">+ Folder</button>
     <form class="add-form" hidden>
@@ -2308,6 +2314,7 @@ if (window.PANEL) (function () {
   <div class="sidebar-label" id="subjectsLabel">Subjects</div>
 
   <!-- ETI: groups + subjects as one collapsible tree -->
+  <div id="libSearchRes" hidden></div>
   <div id="etiTree"></div>
   <div class="add-row" id="addGroupRow">
     <button class="add-btn" data-add="group">+ Group</button>
@@ -2435,7 +2442,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B279</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B280</span>
     </div>
   </div>
 </div>
@@ -7608,6 +7615,26 @@ function __detabaseMain() {
   $("dockAccount").addEventListener("click", function () { openSidePanel("account"); });
   $("sideClose").addEventListener("click", function () { closeSidePanel(); });
   $("sideScrim").addEventListener("click", function () { closeSidePanel(); });
+  // THE SIDE SEARCH (B280): the library's search in the sidebar. Typing lists the matches where the subjects tree is;
+  // a tap opens the match. The shared search view (SEARCH) draws them, with its own filter state; the Map keeps its own search.
+  var sideSS = { kind: "all", grp: "", subj: "", course: "", tag: "", closed: {} }, sideQ = "";
+  function sideSearch(fresh) {
+    var res = $("libSearchRes"), on = !!sideQ.trim();
+    $("libSearchClear").hidden = !sideQ;
+    $("etiTree").hidden = on; res.hidden = !on;
+    if (!on) { res.textContent = ""; return; }
+    sideSS.q = sideQ;
+    searchView(res, sideSS, {
+      redraw: function () { sideSearch(); },
+      row: function (en, row, main) {
+        main.setAttribute("role", "button"); main.tabIndex = 0;
+        main.addEventListener("click", function () { openAnyRef(en.ref); });
+        assetHoldToOpen(main, en.ref);
+      }
+    });
+  }
+  srchTyping($("libSearchIn"), function (fresh) { sideQ = $("libSearchIn").value; sideSearch(fresh); });
+  $("libSearchClear").addEventListener("click", function () { sideQ = $("libSearchIn").value = ""; sideSearch(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSidePanel(); });
   $("setNaming").addEventListener("click", function () { closeSidePanel(); openNamingCheck(); });
   // Appearance: apply the saved look at boot, follow the device while Mode is Auto, and the reset button
