@@ -673,7 +673,6 @@ if (window.PANEL) (function () {
   .ue-body { overflow-x: auto; }
   .ue-extra { margin-top: 22px; padding-top: 6px; border-top: 1px dashed var(--border-strong); }
 
-  .ps-crumb { font-size: .8rem; color: var(--text-muted); margin-top: 8px; }
   .ps-doc { margin-top: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); overflow-x: auto; }
   .ps-assets { display: flex; flex-wrap: wrap; gap: 6px; }
   /* a problem page: the main crop, then its stages in order */
@@ -890,26 +889,24 @@ if (window.PANEL) (function () {
   /* dragging to reorder: the list folds to its titles, the held row lifts, a line marks where it lands */
   .ps-stage { position: relative; }
   /* the method page (B270, stage 5b): steps and examples on the left, ONE display panel on the right */
-  .ps-layout { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
-  .ps-steps { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .ps-sechead { font-size: .78rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); margin: 10px 2px 0; }
-  .ps-steps .ps-stage { margin-top: 0; padding: 10px 12px; cursor: pointer; }
-  .ps-step.pressed { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface-1)); }
-  .ps-step .ps-stage-head { margin-bottom: 2px; }
   .ps-mark { font-weight: 700; min-width: 1.3em; text-align: center; color: var(--cat-color, var(--accent)); }
-  .ps-step-name { font-weight: 600; color: var(--text-primary); flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ps-prev { margin: 0 0 0 40px; font-size: .86rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* stress (B274, stage 8): a long unbroken name wraps inside its box instead of pushing the page sideways */
-  #psTitle, #psPane .cp-head h2, .ps-display-head b, .ps-step-name, .ps-desc, .sum-card b, .cp-head h2 { overflow-wrap: anywhere; min-width: 0; }
-  .ps-display { min-width: 0; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-1); padding: 16px; min-height: 180px; }
+  #psTitle, #psPane .cp-head h2, .ps-display-head b, .ps-desc, .sum-card b, .cp-head h2 { overflow-wrap: anywhere; min-width: 0; }
   .ps-display-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
   .ps-display-head b { font-size: 1.05rem; flex: 1 1 auto; min-width: 0; color: var(--text-primary); }
   .ps-display-head .ps-mark { font-size: 1.2rem; }
-  @media (min-width: 860px) {
-    .ps-layout { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-    .ps-display { position: sticky; top: 12px; }
-  }
-  .reordering .ps-stage-head { margin-bottom: 0; }
+  .reordering .ps-stage .cd-desc, .reordering .ps-stage .cd-sktag { display: none; }
+  /* the method page (B297): the card page's two boxes, with the pressed part on the right */
+  .ps-two { height: max(380px, calc(100dvh - 380px)); }
+  .cd-titlerow { display: flex; align-items: flex-start; gap: 10px; }
+  .cd-titlerow .cd-title { flex: 1 1 auto; min-width: 0; }
+  .cd-titlerow .lib-dots { flex: none; margin: 0; }
+  .cd-line.cd-ex { align-items: center; }
+  .cd-desc.ps-one { -webkit-line-clamp: 1; }
+  .ps-foot { padding: 0 12px 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .cd-left .ps-uses { width: 100%; }
+  .ps-two .ps-grip { align-self: center; }
+  #psDoc > .cd-two { margin-top: 8px; }
   /* ---- dragging (one engine): the lifted copy, the gap where it lands, a target that will take it ---- */
   .dnd-ghost { position: fixed; left: 0; top: 0; z-index: 9000; pointer-events: none; max-height: 168px; overflow: hidden; transform-origin: 0 0;
     border-radius: var(--r-md); background: var(--bg); box-shadow: 0 18px 44px rgba(15, 23, 42, .3); outline: 2px solid var(--accent); opacity: .97; }
@@ -1373,7 +1370,7 @@ if (window.PANEL) (function () {
   .cd-bi .cp-part:has(> .bi-on) { display: block; margin: 0; }
   .cd-bi .cp-part > .bi-on { margin-top: 10px; }
   .cd-bi .cp-part[data-part="ill"] > .bi-on { padding: 10px; border: 1px solid var(--border); border-radius: 14px; background: var(--ground); }
-  @media (max-width: 899px) { .cd-two { display: block; height: auto; } .cd-left { margin-bottom: 16px; max-height: none; } .cd-right { min-height: 240px; } #subPage .cp-head { align-items: flex-start; } #subPage .cp-head h2 { flex-basis: 100%; } }
+  @media (max-width: 899px) { .cd-two, .ps-two { display: block; height: auto; } .cd-left { margin-bottom: 16px; max-height: none; } .cd-right { min-height: 240px; } #subPage .cp-head { align-items: flex-start; } #subPage .cp-head h2 { flex-basis: 100%; } }
   .cd-meta { margin: 0 0 8px; font-size: .9rem; }
   .cp-letter { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 34px; height: 34px; border-radius: 9px; background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; font-size: 1rem; }
   .lib-menu .lm-dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; vertical-align: middle; }
@@ -1677,8 +1674,6 @@ if (window.PANEL) (function () {
   #psPane .ps-edit-tools[hidden] { display: none; }
   .ps-name-input { flex: 1 1 160px; min-width: 0; min-height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font: inherit; }
   #psTitle:hover { color: var(--accent); }
-  .ps-crumb { margin: 2px 0 12px; }
-  .ps-crumb:empty { display: none; }
   .ps-doc { border-radius: var(--r-lg); padding: 12px; }
   .ps-stage { border-radius: var(--r-md); padding: 12px; }
   .ps-grip { min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--r-sm); }
@@ -2420,7 +2415,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B296</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B297</span>
     </div>
   </div>
 </div>
@@ -2680,22 +2675,11 @@ if (window.PANEL) (function () {
 
 <div id="psPane" hidden>
   <button type="button" id="psBack" class="ps-back">‹ Methods</button>
-  <div class="ps-crumb" id="psCrumb"></div>
   <div class="cp-head">
     <h2 id="psTitle" class="ps-tap" title="what this method uses">–</h2>
     <span class="ps-actions">
-      <button id="psAddPart" type="button" class="btn-primary">＋ Part</button>
-      <button id="psSource" type="button" class="btn-quiet">🖼 Source picture</button>
-      <button id="psEdit" type="button" class="btn-quiet">✎ Open for editing</button>
-      <button id="psEditOn" type="button" class="btn-quiet">✎ Edit</button>
+      <span id="psNormal" class="cd-acts"><span id="psPill" class="cd-pill"></span><span id="psPractice"></span><button id="psMore" type="button" class="lib-dots" title="manage this method">⋯</button></span>
       <span id="psEditTools" class="ps-edit-tools" hidden></span>
-      <button id="psRename" type="button" class="btn-quiet">✎ Rename</button>
-      <button id="psProps" type="button" class="btn-quiet">✎ Properties</button>
-      <button id="psCourse" type="button" class="btn-quiet cs-ctl" hidden></button>
-      <button id="psSummary" type="button" class="btn-quiet">📋 Summary</button>
-      <button id="psBld" type="button" class="btn-primary" hidden>＋ Add to sheet</button>
-      <button id="psOver" type="button" class="btn-quiet" hidden>↺ Reset to original</button>
-      <button id="psDelete" type="button" class="btn-danger">🗑 Delete</button>
     </span>
   </div>
   <div id="psHead" class="ps-head"></div>
@@ -10584,11 +10568,7 @@ function __detabaseMain() {
   function psEditStart(pg) { psEditing[pg.id] = true; psHist[pg.id] = null; psRender(); }
   function psEditDone(pg) { psEditing[pg.id] = false; psHist[pg.id] = null; psRender(); }
   // the head in the edit mode: an "Editing" pill, Undo, Redo, ✓ Done; the other actions wait
-  var PS_ALWAYS = ["psAddPart", "psSource", "psRename", "psProps", "psSummary", "psDelete"];
-  function psActionsMode(pg, editing) {
-    PS_ALWAYS.forEach(function (id) { $(id).hidden = editing; });
-    ["psEdit", "psBld", "psOver", "psCourse"].forEach(function (id) { if (editing) $(id).hidden = true; });
-    $("psEditOn").hidden = editing;
+  function psEditTools(pg, editing) {
     var tools = $("psEditTools");
     tools.innerHTML = ""; tools.hidden = !editing;
     if (!editing) return;
@@ -10599,6 +10579,31 @@ function __detabaseMain() {
     tools.appendChild(u); tools.appendChild(r);
     psEdButtons(pg);
     tools.appendChild(actBtn("✓ Done", "stop editing", function () { psEditDone(pg); }, "btn-primary"));
+  }
+  // ⋯ on the method page (B297): everything the head used to hold as buttons
+  function psMoreMenu(pg, anchor) {
+    var ref = { lvl: "p", id: pg.id }, body = psBody(pg.id), legacy = !body.parts.length && !body.source;
+    libMenu(anchor, [
+      { head: "Method · " + pg.name },
+      { label: "✎ Edit", run: function () { psEditStart(pg); } },
+      { label: "＋ Part", run: function () { psAddPart(pg); } },
+      { label: "🖼 Source picture", run: function () { psShowSource(pg); } },
+      legacy ? { label: "✎ Open for editing", run: function () { openDocEditor(pg.id); } } : null,
+      { sep: true },
+      { head: "Kind" }
+    ].concat(methodKinds().map(function (k) {
+      return { label: k.name, on: k.id === pg.kind, run: function () { if (k.id !== pg.kind) psSetKind(pg, k.id); } };
+    })).concat([
+      { sep: true },
+      { label: "✎ Rename", run: function () { libRename(ref); } },
+      { label: "✎ Properties", run: function () { assetWindow(ref); } },
+      courses().length ? { label: "🎓 Course…", run: function () { courseMenu(anchor, [ref]); } } : null,
+      { label: "📋 Summary", run: function () { openSub("psummary", pg.id); } },
+      bldSheet() ? { label: "＋ Add to the sheet you are making", run: function () { bldAdd([ref], "Method: " + pg.name); } } : null,
+      pg.over ? { label: pg.overNew ? "↺ Reset to original (it changed in a newer build)" : "↺ Reset to original", run: function () { methodReset(pg); } } : null,
+      { sep: true },
+      { label: "🗑 Delete", danger: true, run: function () { libDelete(ref); } }
+    ]));
   }
   function psRenamePart(pg, part) {
     askName("Rename part", "Leave it empty to go back to its category name.", part.name || "", function (n) {
@@ -11005,7 +11010,7 @@ function __detabaseMain() {
   }
   // a method's parts: their order is the vine's order
   function psPartsDnd(docEl, pg) {
-    dndList(docEl, { type: "part", item: ".ps-stage", grip: ".ps-grip", handle: ".ps-stage-head", fold: "reordering",
+    dndList(docEl, { type: "part", item: ".ps-stage", grip: ".ps-grip", handle: ".cd-line", fold: "reordering",
       id: function (el) { return el.getAttribute("data-st"); },
       onDrop: function (drag, index) {
         var body = psBody(pg.id), was = body.parts.slice();
@@ -11169,163 +11174,179 @@ function __detabaseMain() {
   function psPress(pg, part) {
     psPressId[pg.id] = part.id;
     var pane = $("psDoc");
-    Array.prototype.forEach.call(pane.querySelectorAll(".ps-step"), function (r) {
-      r.classList.toggle("pressed", r.getAttribute("data-st") === part.id);
+    Array.prototype.forEach.call(pane.querySelectorAll(".cd-line[data-st]"), function (r) {
+      r.setAttribute("aria-pressed", r.getAttribute("data-st") === part.id ? "true" : "false");
     });
-    psShowPart(pg, part, pane.querySelector(".ps-display"));
+    var right = pane.querySelector(".cd-right");
+    psShowPart(pg, part, right);
+    right.scrollTop = 0;
+    if (matchMedia("(max-width: 899px)").matches) right.scrollIntoView({ block: "nearest" });
   }
-  // the display panel: the pressed part in full (its name, kind, picture, text, what it uses)
+  // a part's sketch: its number on the page (its place in the method's sketch list) and the other parts that show the same one
+  function psSketchOf(pg, part) {
+    var body = psBody(pg.id), at = (body.sketches || []).map(function (s) { return s.id; }).indexOf(part.sketch);
+    var clip = part.clip || (at >= 0 && body.sketches[at].clip);
+    if (!clip) return null;
+    var same = body.parts.filter(function (p) { return p !== part && part.sketch && p.sketch === part.sketch; });
+    return { n: at + 1, clip: clip, shared: same.map(function (p) { return psMarkOf(body.parts, p); }) };
+  }
+  // the right box (B297, plan 2026-12-19-card-method-two-squares, stage 3): the pressed part in full.
+  // Reading: its name (with its ⋯ menu), its text, its sketch in a frame, what it uses.
+  // Editing (stage 5 replaces this head): the old controls — name box, kind, picture buttons, move, delete.
   function psShowPart(pg, part, shown) {
     shown.innerHTML = "";
     if (!part) { shown.innerHTML = '<p class="muted ps-hint">No parts yet.</p>'; return; }
-    var w = libBlockWidth(shown) - 36;
+    var w = libBlockWidth(shown) - 80, parts = psParts(pg.id), at = parts.indexOf(part);
     var head = document.createElement("div");
-    head.className = "ps-display-head";
-    head.style.setProperty("--cat-color", partCatColor(part.cat));
-    head.innerHTML = '<span class="ps-mark"></span><b></b>';
-    head.querySelector(".ps-mark").textContent = psMarkOf(psParts(pg.id), part);
-    head.querySelector("b").textContent = partLabel(pg.id, part);
-    var sel = document.createElement("select");
-    sel.className = "ps-cat"; sel.title = "kind of part";
-    sel.innerHTML = partCats().map(function (c) {
-      return '<option value="' + c.id + '"' + (c.id === part.cat ? " selected" : "") + '>' + escapeHtml(c.name) + '</option>';
-    }).join("");
-    sel.addEventListener("change", function () { psSetPartCat(pg, part, this.value); });
-    head.appendChild(sel);
-    head.appendChild(actBtn("✎ Edit content", "change this part's text or picture", function () { psEdPush(pg); partEdit(pg, part); }, "btn-quiet ps-mini"));
     if (psEditing[pg.id]) {
-      // the edit mode: the name box (saved on change; the row's name is updated without a redraw, so a tap on
-      // ✓ Done is never lost), and the picture buttons
+      head.className = "ps-display-head";
+      head.style.setProperty("--cat-color", partCatColor(part.cat));
+      head.innerHTML = '<span class="ps-mark"></span><b></b>';
+      head.querySelector(".ps-mark").textContent = psMarkOf(parts, part);
+      head.querySelector("b").textContent = partLabel(pg.id, part);
+      var sel = document.createElement("select");
+      sel.className = "ps-cat"; sel.title = "kind of part";
+      sel.innerHTML = partCats().map(function (c) {
+        return '<option value="' + c.id + '"' + (c.id === part.cat ? " selected" : "") + '>' + escapeHtml(c.name) + '</option>';
+      }).join("");
+      sel.addEventListener("change", function () { psSetPartCat(pg, part, this.value); });
+      head.appendChild(sel);
+      head.appendChild(actBtn("✎ Edit content", "change this part's text or picture", function () { psEdPush(pg); partEdit(pg, part); }, "btn-quiet ps-mini"));
+      // the name box (saved on change; the row's name is updated without a redraw, so a tap on ✓ Done is never lost)
       var nm = document.createElement("input");
       nm.type = "text"; nm.className = "ps-name-input"; nm.value = part.name || "";
       nm.placeholder = partLabel(pg.id, part); nm.title = "name of this part (empty = its kind's name)";
       nm.addEventListener("change", function () {
         psEdPush(pg); part.name = this.value.trim(); psSaveBody(pg);
-        var row = document.querySelector('#psDoc .ps-stage[data-st="' + part.id + '"] .ps-step-name');
+        var row = document.querySelector('#psDoc .cd-line[data-st="' + part.id + '"] .cd-name');
         if (row) row.textContent = partLabel(pg.id, part);
       });
       head.querySelector("b").replaceWith(nm);
       head.appendChild(actBtn(part.clip ? "Replace picture" : "Add picture", "change this part's picture", function () { psSetPartClip(pg, part); }, "btn-quiet ps-mini"));
       if (part.clip && part.text) head.appendChild(actBtn("Take off picture", "take the picture off (the text stays)", function () { psRemovePartClip(pg, part); }, "btn-quiet ps-mini"));
+      head.appendChild(actBtn("▲", "move this part up", function () { psMovePart(pg, at, -1); }, "btn-quiet ps-mini"));
+      head.appendChild(actBtn("▼", "move this part down", function () { psMovePart(pg, at, 1); }, "btn-quiet ps-mini"));
+      head.appendChild(actBtn("🗑", "delete this part", function () { psDeletePart(pg, part); }, "btn-quiet ps-mini"));
+    } else {
+      head.className = "cd-titlerow";
+      var h = document.createElement("h3");
+      h.className = "cd-title"; h.textContent = partLabel(pg.id, part);
+      head.appendChild(h);
+      var dots = actBtn("⋯", "this part", function () { psPartMenu(pg, part, at, dots); }, "lib-dots");
+      head.appendChild(dots);
     }
-    var at = psParts(pg.id).indexOf(part);
-    head.appendChild(actBtn("▲", "move this part up", function () { psMovePart(pg, at, -1); }, "btn-quiet ps-mini"));
-    head.appendChild(actBtn("▼", "move this part down", function () { psMovePart(pg, at, 1); }, "btn-quiet ps-mini"));
-    head.appendChild(actBtn("🗑", "delete this part", function () { psDeletePart(pg, part); }, "btn-quiet ps-mini"));
     shown.appendChild(head);
     function tapForConcepts(el) {
       el.classList.add("ps-tap");
       el.title = "what this part uses";
       el.addEventListener("click", function () { openConceptsPopup({ lvl: "st", id: part.id }); });
-      shown.appendChild(el);
+      return el;
     }
-    if (part.clip) tapForConcepts(psCropBlock(part.clip, w));
-    if (part.text) tapForConcepts(partTextEl(part.text));
-    if (part.blocks) tapForConcepts(partBlocksEl(part));
-    if (!part.clip && !part.text && !part.blocks) shown.insertAdjacentHTML("beforeend", '<p class="muted ps-hint">This part has no content yet.</p>');
+    var txt = document.createElement("div");
+    txt.className = "cd-txt";
+    if (part.text) txt.appendChild(tapForConcepts(partTextEl(part.text)));
+    if (part.blocks) txt.appendChild(tapForConcepts(partBlocksEl(part)));
+    if (txt.firstChild) shown.appendChild(txt);
+    var sk = psSketchOf(pg, part);
+    if (sk) {
+      var fr = document.createElement("div"), inn = document.createElement("div"), cap = document.createElement("div");
+      fr.className = "cd-sk"; inn.className = "cd-sk-in"; cap.className = "cd-sk-cap";
+      inn.appendChild(tapForConcepts(psCropBlock(sk.clip, w)));
+      cap.textContent = (sk.n ? "Sketch " + sk.n : "Sketch") + (sk.shared.length ? " · shared by " + [psMarkOf(parts, part)].concat(sk.shared).join(", ") : "");
+      fr.appendChild(inn); fr.appendChild(cap);
+      shown.appendChild(fr);
+    }
+    if (!sk && !txt.firstChild) shown.insertAdjacentHTML("beforeend", '<p class="muted ps-hint">This part has no content yet.</p>');
     shown.appendChild(psUsesLine({ lvl: "st", id: part.id }, "uses"));
   }
 
   function drawPsPane() {
     var pg = psPageById(activePsPage); if (!pg) return;
-    var tags = (pg.tags || []).filter(Boolean);
-    $("psCrumb").textContent = tags.join(" · ");   // the subject is in the page subtitle; tags, if any, here
     $("psTitle").textContent = pg.name;
-    $("psBld").hidden = !bldSheet();
-    var cctl = courseCtlEl({ lvl: "p", id: pg.id });
-    $("psCourse").hidden = !courses().length; $("psCourse").textContent = cctl.textContent;
-    $("psOver").hidden = !pg.over;
-    $("psOver").textContent = pg.overNew ? "↺ Reset to original (it changed in a newer build)" : "↺ Reset to original";
-    var body = psBody(pg.id), legacy = !body.parts.length && !body.source;
-    if ($("psEdit")) $("psEdit").hidden = !legacy;           // only a hand-written method opens in the board editor
-    psActionsMode(pg, !!psEditing[pg.id]);                  // the edit mode's head (stage 5c)
-    // ---- the header ----
+    var body = psBody(pg.id), legacy = !body.parts.length && !body.source, editing = !!psEditing[pg.id];
+    // ---- the head (B297): the kind as a pill, ✓ Practiced, ⋯ (everything else); while editing, the edit tools ----
+    var kind = methodKinds().filter(function (k) { return k.id === pg.kind; })[0];
+    $("psPill").textContent = kind ? kind.name : "Needs a kind";
+    $("psPractice").innerHTML = "";
+    $("psPractice").appendChild(frPracticeEl({ lvl: "p", id: pg.id }, renderPsPane));
+    $("psNormal").hidden = editing;
+    psEditTools(pg, editing);
+    $("psBack").textContent = "‹ " + subjectName(pg.subject) + " · Methods";
     var head = $("psHead");
     head.innerHTML = "";
-    var meta = document.createElement("div");
-    meta.className = "ps-meta";
-    meta.appendChild(kindSwitchEl(pg.kind, function (k) { psSetKind(pg, k); }));
-    if (!pg.kind) meta.insertAdjacentHTML("beforeend", '<span class="ps-needs">Needs a kind</span>');
-    meta.appendChild(frPracticeEl({ lvl: "p", id: pg.id }, renderPsPane));
-    head.appendChild(meta);
-    $("psBack").textContent = "‹ " + subjectName(pg.subject) + " · Methods";
-    // its subject (the one whose Methods page lists it) and the subjects it is also connected to (the tree only)
-    var subj = document.createElement("div");
-    subj.className = "ps-subjects";
-    subj.innerHTML = '<span class="ps-clabel">Subject</span><b class="ps-subj"></b>';
-    subj.querySelector(".ps-subj").textContent = subjectName(pg.subject);
-    subj.appendChild(actBtn("Change", "move this method to another subject", function () { methodPickSubject([pg]); }, "btn-quiet ps-mini"));
-    subj.insertAdjacentHTML("beforeend", '<span class="ps-clabel">Also connected to (tree)</span>');
-    var also = (pg.alsoSubjects || []).filter(function (k) { return refExists({ lvl: "s", id: k }); });
-    if (!also.length) subj.insertAdjacentHTML("beforeend", '<span class="muted">none</span>');
-    also.forEach(function (k) {
-      var chip = document.createElement("span");
-      chip.className = "ps-chip";
-      chip.innerHTML = '<span class="ps-chip-go"></span>';
-      chip.firstChild.textContent = subjectName(k);
-      chip.appendChild(actBtn("✕", "take this subject off", function () { pg.alsoSubjects = pg.alsoSubjects.filter(function (x) { return x !== k; }); saveStore(); renderPsPane(); }, "ps-chip-x"));
-      subj.appendChild(chip);
-    });
-    subj.appendChild(actBtn("＋", "connect another subject — it shows the method in the tree only", function () { methodPickAlso(pg); }, "btn-quiet ps-mini"));
-    head.appendChild(subj);
     var desc = actBtn("", "tap to write the description", function () { psEditDescription(pg); }, "ps-desc" + (pg.description ? "" : " empty"));
     desc.textContent = pg.description || "No description yet";
     head.appendChild(desc);
-    head.appendChild(psUsesLine({ lvl: "p", id: pg.id }, "this method uses"));
-    var vine = vineOf(pg.id);
-    if (vine.length) {
-      var v = document.createElement("p");
-      v.className = "muted ps-vine";
-      v.textContent = "Uses, in order: " + vine.map(refName).join("  →  ");
-      head.appendChild(v);
-    }
-    // ---- the parts (B270, stage 5b): steps and examples in one list on the left, in the saved order;
-    // ONE display panel on the right shows whatever is pressed, in full. The list keeps the saved order,
-    // so dragging a part and its ⋯ menu work as before.
+    // ---- the two boxes: steps and examples on the left, the pressed one on the right ----
     var docEl = $("psDoc");
     docEl.innerHTML = "";
     var w = libBlockWidth(docEl) - 4;
-    var layout = document.createElement("div");
-    layout.className = "ps-layout";
-    var steps = document.createElement("div");
-    steps.className = "ps-steps";
-    var shown = document.createElement("div");
-    shown.className = "ps-display";
-    layout.appendChild(steps);
-    layout.appendChild(shown);
-    docEl.appendChild(layout);
-    var headStep = false, headEx = false, pressedPart = psPressedPart(pg, body.parts);
-    body.parts.forEach(function (part, i) {
-      var isEx = part.cat === "example";
-      if (isEx && !headEx) { headEx = true; steps.insertAdjacentHTML("beforeend", '<div class="ps-sechead">Examples</div>'); }
-      if (!isEx && !headStep) { headStep = true; steps.insertAdjacentHTML("beforeend", '<div class="ps-sechead">Steps</div>'); }
-      var row = document.createElement("div");
-      row.className = "ps-stage ps-step" + (part === pressedPart ? " pressed" : "");
-      row.setAttribute("data-st", part.id);
-      row.style.setProperty("--cat-color", partCatColor(part.cat));
-      row.innerHTML =
-        '<div class="ps-stage-head">' +
-          '<span class="ps-grip" title="drag to reorder">⠿</span>' +
-          '<span class="ps-mark"></span>' +
-          '<span class="ps-step-name"></span>' +
-        '</div>' +
-        '<p class="ps-prev"></p>';
-      row.querySelector(".ps-mark").textContent = psMarkOf(body.parts, part);
-      row.querySelector(".ps-step-name").textContent = partLabel(pg.id, part);
-      row.querySelector(".ps-prev").textContent = psPreview(part);
-      var dots = actBtn("⋯", "this part", function () { psPartMenu(pg, part, i, dots); }, "lib-dots");
-      row.querySelector(".ps-stage-head").appendChild(dots);
-      row.addEventListener("click", function (e) {
-        if (e.target.closest(".lib-dots, .ps-grip")) return;
-        psPress(pg, part);
+    var pressedPart = psPressedPart(pg, body.parts);
+    if (body.parts.length || !legacy) {
+      var two = document.createElement("div"), left = document.createElement("div"), shown = document.createElement("div");
+      two.className = "cd-two ps-two"; left.className = "cd-left"; shown.className = "cd-right";
+      two.appendChild(left); two.appendChild(shown);
+      docEl.appendChild(two);
+      var headStep = false, headEx = false;
+      function label(text) { var l = document.createElement("div"); l.className = "cd-label"; l.textContent = text; left.appendChild(l); }
+      body.parts.forEach(function (part) {
+        var isEx = part.cat === "example";
+        if (isEx && !headEx) { headEx = true; label("Examples"); }
+        if (!isEx && !headStep) { headStep = true; label("Steps"); }
+        var row = actBtn("", "", function () { psPress(pg, part); }, "cd-line ps-stage" + (isEx ? " cd-ex" : ""));
+        row.setAttribute("data-st", part.id);
+        row.setAttribute("aria-pressed", part === pressedPart ? "true" : "false");
+        if (editing) { var grip = document.createElement("span"); grip.className = "ps-grip"; grip.title = "drag to reorder"; grip.textContent = "⠿"; row.appendChild(grip); }
+        var mark = document.createElement("span"); mark.className = "cd-mark"; mark.textContent = psMarkOf(body.parts, part);
+        var lb = document.createElement("span"); lb.className = "cd-lbody";
+        var nm = document.createElement("span"); nm.className = "cd-name"; nm.textContent = partLabel(pg.id, part);
+        lb.appendChild(nm);
+        if (!isEx) {
+          var prev = psPreview(part);
+          if (prev) { var pv = document.createElement("span"); pv.className = "cd-desc ps-one"; pv.textContent = prev; lb.appendChild(pv); }
+          var sk = psSketchOf(pg, part);
+          if (sk) { var tg = document.createElement("span"); tg.className = "cd-sktag"; tg.textContent = sk.n ? "Sketch " + sk.n : "Sketch"; lb.appendChild(tg); }
+        }
+        row.appendChild(mark); row.appendChild(lb);
+        left.appendChild(row);
       });
-      steps.appendChild(row);
-    });
-    psPartsDnd(steps, pg);
-    if (!body.parts.length && !legacy) {
-      steps.insertAdjacentHTML("beforeend", '<p class="muted ps-hint">No parts yet.</p>');
+      if (!body.parts.length) left.insertAdjacentHTML("beforeend", '<p class="muted cd-none">No parts yet.</p>');
+      if (editing) psPartsDnd(left, pg);
+      // what the method uses, its subjects and tags, under the lists
+      var ul = document.createElement("div"); ul.className = "cd-label"; ul.textContent = "Uses"; left.appendChild(ul);
+      var usesBox = document.createElement("div"); usesBox.className = "ps-foot";
+      usesBox.appendChild(psUsesLine({ lvl: "p", id: pg.id }, "this method uses"));
+      var vine = vineOf(pg.id);
+      if (vine.length) {
+        var v = document.createElement("p");
+        v.className = "muted ps-vine";
+        v.textContent = "Uses, in order: " + vine.map(refName).join("  →  ");
+        usesBox.appendChild(v);
+      }
+      left.appendChild(usesBox);
+      var sl = document.createElement("div"); sl.className = "cd-label"; sl.textContent = "Subject"; left.appendChild(sl);
+      var subj = document.createElement("div");
+      subj.className = "ps-subjects ps-foot";
+      subj.innerHTML = '<b class="ps-subj"></b>';
+      subj.querySelector(".ps-subj").textContent = subjectName(pg.subject);
+      subj.appendChild(actBtn("Change", "move this method to another subject", function () { methodPickSubject([pg]); }, "btn-quiet ps-mini"));
+      subj.insertAdjacentHTML("beforeend", '<span class="ps-clabel">Also connected to (tree)</span>');
+      var also = (pg.alsoSubjects || []).filter(function (k) { return refExists({ lvl: "s", id: k }); });
+      if (!also.length) subj.insertAdjacentHTML("beforeend", '<span class="muted">none</span>');
+      also.forEach(function (k) {
+        var chip = document.createElement("span");
+        chip.className = "ps-chip";
+        chip.innerHTML = '<span class="ps-chip-go"></span>';
+        chip.firstChild.textContent = subjectName(k);
+        chip.appendChild(actBtn("✕", "take this subject off", function () { pg.alsoSubjects = pg.alsoSubjects.filter(function (x) { return x !== k; }); saveStore(); renderPsPane(); }, "ps-chip-x"));
+        subj.appendChild(chip);
+      });
+      subj.appendChild(actBtn("＋", "connect another subject — it shows the method in the tree only", function () { methodPickAlso(pg); }, "btn-quiet ps-mini"));
+      var tags = (pg.tags || []).filter(Boolean);
+      if (tags.length) subj.insertAdjacentHTML("beforeend", '<span class="muted ps-tags">' + escapeHtml(tags.join(" · ")) + '</span>');
+      left.appendChild(subj);
+      psShowPart(pg, pressedPart, shown);
     }
-    psShowPart(pg, pressedPart, shown);
     // Hand-written content is shown whether or not the page has crops: a page from before the crop
     // tool keeps everything it had, and giving it parts must never hide what was already on it.
     var doc = canvasCache[pg.id] || window.DBX.get(pg.id);
@@ -20271,8 +20292,6 @@ function __detabaseMain() {
     var pg = psPageById(activePsPage); if (!pg) { openMiningScreen(); return; }
     spSetView(pg.subject, "methods"); openSubjectRef(pg.subject);
   });
-  if ($("psSummary")) $("psSummary").addEventListener("click", function () { if (activePsPage) openSub("psummary", activePsPage); });
-  if ($("psProps")) $("psProps").addEventListener("click", function () { if (activePsPage) assetWindow({ lvl: "p", id: activePsPage }); });
   if ($("sumProps")) $("sumProps").addEventListener("click", function () { if (activeSummary) assetWindow({ lvl: "sm", id: activeSummary }); });
   if ($("courseSw")) $("courseSw").addEventListener("click", function () { courseSwMenu($("courseSw")); });
   // the language switch (B188): per device, the page reloads in the other language
@@ -20286,9 +20305,6 @@ function __detabaseMain() {
     });
   }
   heOwnerNames();
-  if ($("psCourse")) $("psCourse").addEventListener("click", function () { if (activePsPage) courseMenu($("psCourse"), [{ lvl: "p", id: activePsPage }]); });
-  if ($("psOver")) $("psOver").addEventListener("click", function () { var pg = psPageById(activePsPage); if (pg) methodReset(pg); });
-  if ($("psBld")) $("psBld").addEventListener("click", function () { var pg = psPageById(activePsPage); if (pg) bldAdd([{ lvl: "p", id: pg.id }], "Method: " + pg.name); });
   if ($("sumBack")) $("sumBack").addEventListener("click", function () { var sm = summaryById(activeSummary); if (sm) openSheetHome(sm); });
   if ($("sumGroup")) $("sumGroup").addEventListener("click", function () { var sm = summaryById(activeSummary); if (sm) sheetGroupMenu($("sumGroup"), sm); });
   if ($("sumTitle")) $("sumTitle").addEventListener("click", sumRename);
@@ -20301,13 +20317,8 @@ function __detabaseMain() {
     if (!refs.length) { libToast("Nothing to add — this sheet shows nothing with its filters."); return; }
     bdAdd(refs, null, { toast: true });           // as the sheet shows them (with its filters)
   });
+  if ($("psMore")) $("psMore").addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); var pg = psPageById(activePsPage); if (pg) psMoreMenu(pg, $("psMore")); });
   if ($("psTitle")) $("psTitle").addEventListener("click", function () { if (activePsPage) openConceptsPopup({ lvl: "p", id: activePsPage }); });
-  if ($("psAddPart")) $("psAddPart").addEventListener("click", function () { var pg = psPageById(activePsPage); if (pg) psAddPart(pg); });
-  if ($("psSource")) $("psSource").addEventListener("click", function () { var pg = psPageById(activePsPage); if (pg) psShowSource(pg); });
-  if ($("psEdit")) $("psEdit").addEventListener("click", function () { if (activePsPage) openDocEditor(activePsPage); });
-  if ($("psEditOn")) $("psEditOn").addEventListener("click", function () { if (activePsPage) psEditStart(psPageById(activePsPage)); });
-  if ($("psRename")) $("psRename").addEventListener("click", function () { if (activePsPage) libRename({ lvl: "p", id: activePsPage }); });
-  if ($("psDelete")) $("psDelete").addEventListener("click", function () { if (activePsPage) libDelete({ lvl: "p", id: activePsPage }); });
   try { buildIndex(); } catch (e) { if (window.console) console.error("buildIndex:", e); }
 
   // deep link: #<tab> (built-in), #<top-folder id>, #<custom-subject id>, or #<problem id>
