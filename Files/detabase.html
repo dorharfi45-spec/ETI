@@ -1173,19 +1173,20 @@ if (window.PANEL) (function () {
   .ap-pick { width: var(--tap); height: var(--tap); padding: 0; border: 0; background: none; cursor: pointer; }
   .bd-main { position: relative; flex: 1; min-height: 0; display: flex; overflow: hidden; }
   /* The floating controls (B282): the bar floats over the board as a pill, the library panel starts below it, the zoom
-     buttons sit at the bottom right. The library panel floats (B284). */
+     buttons sit at the bottom right. The library panel sits beside the board again and slides (B311, as before B284);
+     its first row starts under the bar's real bottom (--bar-b, B308). */
   .bd-page > .bd-bar { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 6; border: 1px solid var(--border); border-radius: 22px; background: var(--surface-1); box-shadow: var(--shadow); padding: 6px 10px; }
   .bd-zoom { position: absolute; right: 16px; bottom: 12px; z-index: 6; display: flex; flex-direction: column; gap: 8px; }
   /* B310: iPad Safari drew moving blocks over the bar (a composited layer — the panned world, a canvas, a
      content-visibility block — can paint above a higher z-index sibling that is not composited). The board is
-     one closed group (isolation), and the controls above it are layers of their own, so nothing on the board can
-     pass them. (Their menus and windows are attached to <body>, so the transform moves none of them.) */
+     one closed group (isolation), and the controls over it (the bar, the zoom buttons, the library's edge handle)
+     are layers of their own, so nothing on the board can pass them. (Their menus and windows are attached to
+     <body>, so the transform moves none of them.) */
   .bd-stage { isolation: isolate; }
-  .bd-page > .bd-bar, .bd-side, .bd-zoom { transform: translateZ(0); }
+  .bd-page > .bd-bar, .bd-zoom, .bd-edge { transform: translateZ(0); }
   .bd-zbtn { width: var(--tap); height: var(--tap); padding: 0; border-radius: 14px; background: var(--surface-1); border: 1px solid var(--border); box-shadow: var(--shadow); font-size: 1.4rem; }
-  .bd-side { position: absolute; top: calc(var(--bar-b, 54px) + 12px); bottom: 12px; left: 12px; z-index: 5; width: 340px; max-width: calc(100% - 24px); display: flex; flex-direction: column; gap: 8px; padding: 10px; overflow: hidden; border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); background: var(--surface-1); }
-  html[dir="rtl"] .bd-side { left: auto; right: 12px; }
-  .bd-hide { flex-shrink: 0; width: var(--tap); height: var(--tap); padding: 0; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--bg); color: var(--text-primary); font: inherit; font-size: 1.3rem; }
+  .bd-side { width: 270px; max-width: calc(100% - 56px); flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; overflow: hidden; border-inline-end: 1px solid var(--border); background: var(--surface-1); }
+  .bd-main > .bd-side { padding-top: calc(var(--bar-b, 58px) + 8px); }
   .bd-side[hidden] { display: none; }
   .bd-q { width: 100%; min-height: var(--tap); padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--bg); color: var(--text-primary); font: inherit; }
   .bd-list { flex: 1; min-height: 0; overflow-y: auto; }
@@ -1612,7 +1613,28 @@ if (window.PANEL) (function () {
   .bd-side.split { width: min(900px, 58vw); }
   .bd-side.split .bd-panes > .bd-list { flex: 0 0 300px; }
   /* narrow screens: the tree takes all but the handle's room */
-  @media (max-width: 700px) { .bd-side.treeview { width: calc(100% - 24px); } }
+  @media (max-width: 700px) { .bd-side.treeview { width: 100%; } }
+  /* the library panel slides (B221): one handle — a grip, the "Library" tab, or the strip */
+  .bd-main.full > .bd-side { flex: 1; width: auto; max-width: none; }
+  .bd-main.full > .bd-stage { display: none; }
+  .bd-main.sliding > .bd-side { max-width: none; padding-inline: min(10px, 2%); }
+  .bd-side.snap { transition: width .18s ease-out; }
+  .bd-edge { position: relative; z-index: 5; flex: 0 0 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: col-resize; }
+  .bd-edge:focus { outline: none; }
+  .bd-eknob { position: absolute; top: 0; bottom: 0; inset-inline-start: -5px; width: 30px; }
+  .bd-eknob i { position: absolute; top: 50%; inset-inline-start: 5px; width: 18px; height: 76px; transform: translateY(-50%); border: 1px solid var(--border-strong); border-inline-start: 0; border-start-end-radius: 10px; border-end-end-radius: 10px; background: var(--surface-1); }
+  .bd-eknob i::after { content: ""; position: absolute; top: 50%; left: 50%; width: 4px; height: 36px; transform: translate(-50%, -50%); border-radius: 2px; background: var(--text-muted); }
+  .bd-edge[data-press] .bd-eknob i, .bd-edge:focus-visible .bd-eknob i, .bd-edge.will-snap .bd-eknob i { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--surface-1)); }
+  .bd-edge.will-snap .bd-eknob i::after { background: var(--accent); }
+  .bd-edge.m-hide, .bd-edge.m-full { cursor: pointer; }
+  .bd-etab { position: absolute; top: 50%; inset-inline-start: 0; width: var(--tap); height: 132px; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border-strong)); border-inline-start: 0; border-start-end-radius: var(--r-md); border-end-end-radius: var(--r-md); background: color-mix(in srgb, var(--accent) 14%, var(--surface-1)); color: var(--text-primary); box-shadow: var(--shadow); }
+  .bd-edge.m-full { flex-basis: 48px; }
+  .bd-estrip { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border-inline-start: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border-strong)); background: color-mix(in srgb, var(--accent) 14%, var(--surface-1)); color: var(--text-primary); }
+  .bd-etab i, .bd-estrip i { font-style: normal; font-size: 1.15rem; font-weight: 700; color: var(--accent); }
+  .bd-etab b, .bd-estrip b { writing-mode: vertical-rl; font-size: .84rem; font-weight: 700; white-space: nowrap; }
+  .bd-edge.m-hide[data-press] .bd-etab, .bd-edge.m-full[data-press] .bd-estrip, .bd-edge:focus-visible .bd-etab, .bd-edge:focus-visible .bd-estrip { background: color-mix(in srgb, var(--accent) 28%, var(--surface-1)); }
+  @media (prefers-reduced-motion: reduce) { .bd-side.snap { transition: none; } }
+  .bd-main.full > .bd-zoom { display: none; }     /* the board is out of sight: so are its zoom buttons */
   /* the Filters button and window (B220) */
   .bd-qrow { display: flex; gap: 6px; }
   .bd-qrow .bd-q { flex: 1; min-width: 0; }
@@ -2395,7 +2417,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B310</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B311</span>
     </div>
   </div>
 </div>
@@ -14588,7 +14610,7 @@ function __detabaseMain() {
   function workSave() {
     clearTimeout(workT); workT = null;
     var old = workOld(), out = { board: old.board, main: old.main };
-    if (bd) out.board = { q: bd.q, ss: bd.ss && { closed: bd.ss.closed }, libView: bd.libView, side: bd.side, showAll: bd.showAll, sel: bd.sel, view: { x: bd.view.x, y: bd.view.y, k: bd.view.k }, tree: workTree(bd.tree, (old.board || {}).tree) };
+    if (bd) out.board = { q: bd.q, ss: bd.ss && { closed: bd.ss.closed }, libView: bd.libView, side: bd.side, full: bd.full, showAll: bd.showAll, sel: bd.sel, view: { x: bd.view.x, y: bd.view.y, k: bd.view.k }, tree: workTree(bd.tree, (old.board || {}).tree) };
     if (mainTree) out.main = { tree: workTree(mainTree) };
     var s = JSON.stringify(out);
     try { sessionStorage.setItem(WORK_KEY, s); } catch (e) {}
@@ -14600,7 +14622,7 @@ function __detabaseMain() {
   document.addEventListener("visibilitychange", function () { if (document.hidden) workSave(); });
   function workBoard() {                              // the board is being made: as it was left
     var w = workOld().board; if (!w) return;
-    bd.q = w.q || ""; bd.libView = w.libView; bd.side = w.side !== false; bd.showAll = !!w.showAll;
+    bd.q = w.q || ""; bd.libView = w.libView; bd.side = w.side !== false; bd.full = !!w.full; bd.showAll = !!w.showAll;
     if (w.view && w.view.k > 0) ["x", "y", "k"].forEach(function (k) { bd.view[k] = w.view[k]; });
     var ps = bdData();
     Object.keys(w.sel || {}).forEach(function (id) { if (nodeOf(ps, id)) bd.sel[id] = w.sel[id]; });
@@ -18563,10 +18585,10 @@ function __detabaseMain() {
   // made once and kept: leaving hides it, coming back updates what changed
   function renderBoard() {
     var host = $("boardPane"); if (!host) return;
-    if (!bd) bd = { undo: [], redo: [], view: { x: 40, y: 20, k: 1 }, sel: {}, color: BD_COLORS[0], cache: {}, iv: {}, nat: {}, focus: null, open: {}, multi: false, linking: null, q: "", side: window.innerWidth > 700 };
+    if (!bd) bd = { undo: [], redo: [], view: { x: 40, y: 20, k: 1 }, sel: {}, color: BD_COLORS[0], cache: {}, iv: {}, nat: {}, focus: null, open: {}, multi: false, linking: null, q: "", side: window.innerWidth > 700, full: false, w: bdWidthLoad() };
     if (!bd.ctx && !bd.worked) { bd.worked = true; workBoard(); }
     if (bd.ctx && bd.ctx.world.isConnected) { bdSide(); bdRedraw(); return; }
-    host.innerHTML = '<div class="bd-bar"></div><div class="bd-main"><div class="bd-zoom"></div><div class="bd-side"></div><div class="bd-stage"><div class="bd-world"></div><p class="bd-hint muted">The board is empty</p></div></div><div class="bd-sel" hidden></div>';
+    host.innerHTML = '<div class="bd-bar"></div><div class="bd-main"><div class="bd-zoom"></div><div class="bd-side"></div><div class="bd-edge" tabindex="0"></div><div class="bd-stage"><div class="bd-world"></div><p class="bd-hint muted">The board is empty</p></div></div><div class="bd-sel" hidden></div>';
     var zoomBox = host.querySelector(".bd-zoom");
     zoomBox.appendChild(actBtn("＋", "zoom in", function () { bdZoomBy(1.25); }, "btn-quiet bd-zbtn"));
     zoomBox.appendChild(actBtn("−", "zoom out", function () { bdZoomBy(0.8); }, "btn-quiet bd-zbtn"));
@@ -18581,6 +18603,7 @@ function __detabaseMain() {
       var r = ctx.stage.getBoundingClientRect(), v = ctx.view;
       bdAdd([bdRefOf(drag.id)], { x: (drag.x - r.left - v.x) / v.k, y: (drag.y - r.top - v.y) / v.k });
     } });
+    bdEdgeWire(host.querySelector(".bd-main"));
     barBottomWatch(host, host.querySelector(".bd-bar"));
     bdBar(); bdSide(); bdRedraw();
   }
@@ -18729,7 +18752,7 @@ function __detabaseMain() {
     bl.forEach(function (b) { b.x += dx; b.y += dy; });
     if (g) { g.x += dx; g.y += dy; }
     bdSave(); bdRedraw(); bdShow(spot);
-    if (opts.toast) libToast("Added " + bl.length + (bl.length === 1 ? " item" : " items") + " to the Clipboard", { label: "Undo", run: function () { bdUndoRedo(bd.undo, bd.redo); } });
+    if (opts.toast || bd.full) libToast("Added " + bl.length + (bl.length === 1 ? " item" : " items") + " to the Clipboard", { label: "Undo", run: function () { bdUndoRedo(bd.undo, bd.redo); } });
     return { blocks: bl, group: g };
   }
   function bdTap(node) {
@@ -18791,7 +18814,7 @@ function __detabaseMain() {
     bar.appendChild(actBtn("‹ ETI", "back to ETI's main page", openMiningScreen, "ps-back"));
     bar.insertAdjacentHTML("beforeend", '<b class="bd-name">Clipboard</b>');
     var nsel = Object.keys(bd.sel).length;
-    bar.appendChild(actBtn(nsel && !(bd.side && bdTreeShown() && !bd.showAll) ? "◎ Show in the tree (" + nsel + ")" : bd.side ? "◧ Hide library" : "◧ Library", nsel ? "open the tree with the selected blocks marked" : "the library panel", bdLibButton));
+    if (nsel && !(bd.side && bdTreeShown() && !bd.showAll)) bar.appendChild(actBtn("◎ Show in the tree (" + nsel + ")", "open the tree with the selected blocks marked", bdShowSelInTree));
     var u = actBtn("↶", "undo", function () { bdUndoRedo(bd.undo, bd.redo); }), r = actBtn("↷", "redo", function () { bdUndoRedo(bd.redo, bd.undo); });
     u.disabled = !bd.undo.length; r.disabled = !bd.redo.length;
     bar.appendChild(u); bar.appendChild(r);
@@ -18905,42 +18928,179 @@ function __detabaseMain() {
     if (fly && T.board) { var b = ctBoxOfKeys(T, Object.keys(T.board)); if (b) ctFlyBox(T, b, 3); }
   }
   function bdTreeShown() { return !!(bd && bd.side && (bdSplit() || bd.libView === "tree")); }
-  // the Library button: with blocks selected it opens the tree with them marked; otherwise it shows the panel
-  // (at its last width) / hides it
-  function bdLibButton() {
-    if (Object.keys(bd.sel).length && !(bd.side && bdTreeShown() && !bd.showAll)) {
-      bd.side = true; bd.libView = "tree"; bd.showAll = false; bd.flyBoard = true;
-    } else { bd.side = !bd.side; }
+  // "◎ Show in the tree (n)" (the bar, when blocks are selected): the tree with them marked
+  function bdShowSelInTree() {
+    bd.side = true; bd.libView = "tree"; bd.showAll = false; bd.flyBoard = true;
     bdBar(); bdSide(); bdShowLater();
   }
-  // ---- the library panel floats (B284) ----
-  // bd.side = open or hidden. The panel floats over the board on the left (CSS: .bd-side), the board stays full
-  // width behind it. Its ‹ arrow hides it; the bar's Library button shows it again.
-  var BD_SPLIT = 1400;                                  // List and Tree side by side from this window width
-  function bdSplit() { return window.innerWidth >= BD_SPLIT; }
-  function bdPanelShow(side) { side.hidden = !bd.side; }
+  // ---- the library panel slides (B221) ----
+  // bd.side = open, bd.w = the width it was dragged to (per device: localStorage "detabase.clip.width"; none =
+  // each view's own width), bd.full = it fills the page. One handle (.bd-edge) is all three controls: the
+  // grip between library and board, the "Library" tab at the edge when it is hidden, and the "Slide for
+  // Clipboard" strip when it is full. It is an element of its own, so dragging it never moves the board.
+  var BD_SPLIT = 1400, BD_SPLIT_W = 760, BD_MINW = 240, BD_SNAP = 150, BD_PULL = 60, BD_STRIP = 48, BD_WKEY = "detabase.clip.width";
+  function bdWidthLoad() {
+    try { var w = +localStorage.getItem(BD_WKEY); return w >= BD_MINW && w < 6000 ? Math.round(w) : 0; } catch (e) { return 0; }
+  }
+  // List and Tree side by side: on a wide screen, or whenever the panel was made wide enough
+  function bdSplit() {
+    if (bd && bd.full) return window.innerWidth - BD_STRIP >= BD_SPLIT_W;
+    if (bd && bd.w) return Math.min(bd.w, window.innerWidth - 56) >= BD_SPLIT_W;
+    return window.innerWidth >= BD_SPLIT;
+  }
+  function bdPanelMode() { return !bd.side ? "hide" : bd.full ? "full" : "open"; }
+  function bdPanelShow(side) {
+    if (bd.sliding) return;
+    var main = side.parentNode, edge = main.querySelector(".bd-edge"), mode = bdPanelMode();
+    if (mode === "full" && !main.classList.contains("full")) {
+      var st = bd.ctx.stage;
+      if (st.clientWidth) bd.stageSize = [st.clientWidth, st.clientHeight];     // where "the middle of the screen" is meanwhile
+    }
+    side.hidden = mode === "hide";
+    main.classList.toggle("full", mode === "full");
+    side.style.width = mode === "open" && bd.w ? bd.w + "px" : "";
+    bdEdgeShow(edge, mode);
+  }
+  function bdEdgeShow(edge, mode) {
+    if (edge.__mode === mode) return;
+    edge.__mode = mode;
+    edge.className = "bd-edge m-" + mode;
+    var rtl = document.documentElement.dir === "rtl", out = rtl ? "←" : "→", back = rtl ? "→" : "←";     // which way to slide
+    edge.innerHTML = mode === "open" ? '<span class="bd-eknob"><i></i></span>'
+      : mode === "hide" ? '<span class="bd-etab"><i>' + out + '</i><b>Library</b></span>'
+      : '<span class="bd-estrip"><i>' + back + '</i><b>Slide for Clipboard</b><i>' + back + '</i></span>';
+    var tip = mode === "open" ? "Drag to resize; slide to either edge to hide or fill" : mode === "hide" ? "Tap or slide to open the library" : "Tap or slide to bring the Clipboard back";
+    edge.title = L(tip);
+    edge.setAttribute("aria-label", L(tip));
+    edge.setAttribute("role", mode === "open" ? "separator" : "button");
+  }
   // what was added while the board was out of sight is brought into view when it is back
   function bdShowLater() {
     var r = bd.showNext;
-    if (!r) return;
+    if (!r || bd.full) return;
     bd.showNext = null;
     bdShow(r);
   }
-  function bdPanelSet(open) { bd.side = !!open; bdBar(); bdSide(); bdShowLater(); }
+  function bdPanelSet(mode) {
+    bd.side = mode !== "hide"; bd.full = mode === "full";
+    bdBar(); bdSide(); bdShowLater();
+  }
+  function bdEdgeWire(main) {
+    var side = main.querySelector(".bd-side"), edge = main.querySelector(".bd-edge"), op = null, queued = false;
+    function saveW() { try { localStorage.setItem(BD_WKEY, String(bd.w)); } catch (e) {} }
+    // the width the panel settles at when it opens
+    function openW(total) {
+      var w = bd.w;
+      if (!w) {                                          // never dragged: the view's own width
+        var keep = side.style.width, hid = side.hidden, full = main.classList.contains("full");
+        side.style.width = ""; side.hidden = false; main.classList.remove("full");
+        w = side.getBoundingClientRect().width;
+        side.style.width = keep; side.hidden = hid; main.classList.toggle("full", full);
+      }
+      return Math.min(w, total - 56);
+    }
+    function slideTo(mode, from, total) {
+      var to = mode === "hide" ? 0 : mode === "full" ? total - BD_STRIP : openW(total);
+      var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (mode !== "hide" && !bd.side) { bd.side = true; bdSide(); }       // there is something to slide in
+      bdEdgeShow(edge, "open");
+      function done() {
+        side.classList.remove("snap"); main.classList.remove("sliding");
+        bd.sliding = false;
+        bdPanelSet(mode);
+      }
+      bd.sliding = true;
+      main.classList.add("sliding"); main.classList.remove("full");
+      side.hidden = false;
+      side.style.width = from + "px";
+      if (still || Math.abs(to - from) < 2) { done(); return; }
+      side.getBoundingClientRect();                      // start the animation from where it is
+      side.classList.add("snap");
+      side.style.width = to + "px";
+      setTimeout(done, 190);
+    }
+    function nowW(total) {
+      var m = bdPanelMode();
+      return m === "hide" ? 0 : m === "full" ? total - BD_STRIP : side.getBoundingClientRect().width;
+    }
+    edge.addEventListener("pointerdown", function (e) {
+      if (op || bd.sliding || (e.pointerType === "mouse" && e.button !== 0)) return;
+      e.preventDefault();
+      try { edge.setPointerCapture(e.pointerId); } catch (x) {}
+      var total = main.getBoundingClientRect().width, w = nowW(total);
+      op = { id: e.pointerId, x: e.clientX, from: bdPanelMode(), w0: w, w: w, total: total, slop: e.pointerType === "mouse" ? 3 : 8, dir: document.documentElement.dir === "rtl" ? -1 : 1 };
+      edge.setAttribute("data-press", "1");
+    });
+    edge.addEventListener("pointermove", function (e) {
+      if (!op || e.pointerId !== op.id) return;
+      var dx = (e.clientX - op.x) * op.dir;
+      if (!op.moved) {
+        if (Math.abs(dx) < op.slop) return;
+        op.moved = true;
+        if (!bd.side) { bd.side = true; bdSide(); }      // sliding it back: there is something to see
+        bd.sliding = true;
+        main.classList.add("sliding"); main.classList.remove("full");
+        bdEdgeShow(edge, "open");
+      }
+      window.SPD.frame("move");
+      op.w = Math.max(0, Math.min(op.total, op.w0 + dx));
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () {
+        queued = false;
+        if (!op) return;
+        side.style.width = op.w + "px";
+        edge.classList.toggle("will-snap", op.w < BD_SNAP || op.w > op.total - BD_SNAP);
+      });
+    });
+    function end(e) {
+      if (!op || e.pointerId !== op.id) return;
+      var o = op; op = null;
+      edge.removeAttribute("data-press"); edge.classList.remove("will-snap");
+      if (!o.moved) {                                    // a tap: the tab opens the library, the strip brings the board back
+        if (e.type === "pointerup" && o.from !== "open") slideTo("open", o.w0, o.total);
+        return;
+      }
+      var mode = "open", w = o.w, snap = Math.min(BD_SNAP, o.total * 0.2);
+      if (o.from === "hide" && w < BD_PULL) mode = "hide";
+      else if (o.from === "full" && w > o.total - BD_STRIP - BD_PULL) mode = "full";
+      else if (o.from !== "hide" && w < snap) mode = "hide";
+      else if (o.from !== "full" && w > o.total - snap) mode = "full";
+      else {
+        // a short pull on the tab or the strip opens at the last width; a longer one where it was let go
+        var keep = (o.from === "hide" && w < BD_MINW) || (o.from === "full" && w > o.total - snap);
+        if (!keep) { bd.w = Math.round(Math.max(BD_MINW, Math.min(o.total - 56, w))); saveW(); }
+      }
+      slideTo(mode, w, o.total);
+    }
+    edge.addEventListener("pointerup", end);
+    edge.addEventListener("pointercancel", end);
+    edge.addEventListener("lostpointercapture", end);
+    edge.addEventListener("keydown", function (e) {
+      var m = bdPanelMode();
+      if (m !== "open" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); bdPanelSet("open"); return; }
+      if (m !== "open" || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+      e.preventDefault();
+      var total = main.getBoundingClientRect().width, d = (e.key === "ArrowRight" ? 24 : -24) * (document.documentElement.dir === "rtl" ? -1 : 1);
+      bd.w = Math.round(Math.max(BD_MINW, Math.min(total - 56, nowW(total) + d))); saveW();
+      bdSide();
+    });
+    // a drop on the strip still lands on the board
+    dndInto(edge, { accepts: ["bdasset"], canDrop: function () { return !!bd.full; }, onDrop: function (drag) { bdAdd([bdRefOf(drag.id)]); } });
+  }
   function bdSide(fresh) {                    // fresh: from typing — says whether that is still the newest search
     var side = $("boardPane").querySelector(".bd-side");
     bdPanelShow(side);
     if (!bd.side) return;
     bd.libView = bd.libView || "list";
     if (!side.firstChild) {
-      side.innerHTML = '<div class="bd-qrow"><button type="button" class="bd-hide" title="hide the library" aria-label="hide the library">' + (document.documentElement.dir === "rtl" ? "›" : "‹") + '</button><input type="search" class="bd-q" placeholder="Search name, tag or words…" autocomplete="off">' +
+      side.innerHTML = '<div class="bd-qrow"><input type="search" class="bd-q" placeholder="Search name, tag or words…" autocomplete="off">' +
         '<button type="button" class="bd-filt" aria-haspopup="dialog" aria-expanded="false" title="filter the library"><span>Filters</span><b class="bd-fn" hidden></b></button></div>' +
         '<div class="bd-libtabs"></div><div class="bd-treebar"></div><div class="bd-panes"><div class="bd-list"></div><div class="bd-tree"></div></div>';
       var q = side.querySelector(".bd-q");
       q.value = bd.q;
       srchTyping(q, function (fresh) { bd.q = q.value; bdSide(fresh); });
       side.querySelector(".bd-filt").addEventListener("click", function (e) { bdFiltersOpen(e.currentTarget); });
-      side.querySelector(".bd-hide").addEventListener("click", function () { bdPanelSet(false); });
     }
     var split = bdSplit(), showTree = split || bd.libView === "tree", showList = split || bd.libView === "list";
     side.classList.toggle("split", split); side.classList.toggle("treeview", !split && bd.libView === "tree");
