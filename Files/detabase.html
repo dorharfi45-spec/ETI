@@ -2430,7 +2430,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B304</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B305</span>
     </div>
   </div>
 </div>
@@ -9506,13 +9506,22 @@ function __detabaseMain() {
       r.innerHTML = '<b class="lk-head"></b>';
       r.firstChild.textContent = title;
       if (!ids.length && !addBtn) r.insertAdjacentHTML("beforeend", '<span class="muted">Nothing yet.</span>');
-      ids.forEach(function (x) {
+      var CAP = 6, hidden = [];
+      ids.forEach(function (x, i) {
         var chip = document.createElement("span");
         chip.className = "ps-chip pc-chip";
         chip.appendChild(actBtn(tabLabel(x), "open it", function () { openConceptPage(x); }, "ps-chip-go"));
         if (drop) chip.appendChild(actBtn("✕", "remove this link", function () { drop(x); }, "ps-chip-x"));
+        if (i >= CAP) { chip.hidden = true; hidden.push(chip); }
         r.appendChild(chip);
       });
+      if (hidden.length) {
+        var more = actBtn("+ " + hidden.length + " more", "show all", function () {
+          hidden.forEach(function (c) { c.hidden = false; });
+          more.remove();
+        }, "ps-attach");
+        r.appendChild(more);
+      }
       if (addBtn) r.appendChild(addBtn);
       box.appendChild(r);
     }
