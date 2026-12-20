@@ -31,7 +31,7 @@ if (window.PANEL) (function () {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Detabase</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#3346d3">
+<meta name="theme-color" content="#0071e3">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -39,19 +39,13 @@ if (window.PANEL) (function () {
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Detabase">
 <style>
-  /* Figtree (OFL, vendor/fonts/LICENSE-figtree.txt): the app's Latin font since the redesign (B265).
-     Hebrew has no Figtree glyphs and falls through to the system font. */
-  @font-face { font-family: "Figtree"; font-weight: 400 700; font-display: swap; src: url(vendor/fonts/figtree-latin.woff2) format("woff2");
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-  @font-face { font-family: "Figtree"; font-weight: 400 700; font-display: swap; src: url(vendor/fonts/figtree-latin-ext.woff2) format("woff2");
-    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-  /* The look (redesign B265, "Atlas"): per mode, ONE ground colour, one ink and one accent; every surface,
+  /* The look (redesign B265, "Atlas"; colours of the appearance refresh B312): per mode, ONE ground colour, one ink and one accent; every surface,
      hairline, text shade and tint below is mixed from them, so the coming Appearance settings only set
      --ground / --accent (and the ink stays readable). Never hard-code a colour that has to follow the look. */
   :root {
-    --ground: #f6f7fb;
-    --ink: #141a2e;
-    --accent: #3346d3;
+    --ground: #eff0f4;
+    --ink: #0b0d14;
+    --accent: #0071e3;
     --on-accent: #fff;
     --bg: color-mix(in srgb, var(--ground) 12%, #fff);                 /* raised surfaces: inputs, menus, dialogs, cards */
     --surface-1: color-mix(in srgb, var(--ground) 30%, #fff);
@@ -73,10 +67,10 @@ if (window.PANEL) (function () {
   }
   /* Dark tokens follow <html data-scheme>, set by applyAppearance() from the Mode choice (Auto = the system). */
   :root[data-scheme="dark"] {
-      --ground: #0f1220;
-      --ink: #e8eaf2;
-      --accent: #5868f0;
-      --bg: color-mix(in srgb, var(--ground) 94%, #fff);                 /* #181c2b on the default ground */
+      --ground: #07090f;
+      --ink: #f4f5f8;
+      --accent: #0071e3;
+      --bg: color-mix(in srgb, var(--ground) 93%, #fff);                 /* #181a20 on the default ground */
       --surface-1: color-mix(in srgb, var(--ground) 91%, #fff);
       --surface-2: color-mix(in srgb, var(--ground) 87%, #fff);
       --border: color-mix(in srgb, var(--ground) 84%, #fff);
@@ -84,7 +78,7 @@ if (window.PANEL) (function () {
       --text-secondary: color-mix(in srgb, var(--ink) 84%, var(--ground));
       --text-muted: color-mix(in srgb, var(--ink) 66%, var(--ground));
       --accent-soft: color-mix(in srgb, var(--accent) 32%, var(--ground));  /* #262f66-like */
-      --accent-ink: color-mix(in srgb, var(--accent) 45%, #fff);           /* #b3bcff-like */
+      --accent-ink: color-mix(in srgb, var(--accent) 62%, #fff);           /* #5aa9ff-like */
       --sin: #fb923c;
       --cos: #60a5fa;
       --tan: #4ade80;
@@ -101,7 +95,9 @@ if (window.PANEL) (function () {
   body {
     background: var(--ground);
     color: var(--text-primary);
-    font-family: "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    /* the device's own font (B312): SF Pro + SF Hebrew on the iPad, Segoe UI on Windows: the crispest text each draws */
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Noto Sans Hebrew", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
     line-height: 1.65;
     -webkit-text-size-adjust: 100%;
   }
@@ -145,7 +141,8 @@ if (window.PANEL) (function () {
       position: fixed; top: 0; bottom: 0; inset-inline-start: 0; z-index: 50;
       width: min(304px, 84vw); height: auto; box-sizing: border-box; padding: 18px 14px 0;
       overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-      background: var(--bg); border-inline-end: 1px solid var(--border); box-shadow: var(--shadow);
+      background: color-mix(in srgb, var(--bg) 84%, transparent); -webkit-backdrop-filter: blur(40px) saturate(150%); backdrop-filter: blur(40px) saturate(150%);
+      border-inline-end: 1px solid var(--border); box-shadow: var(--shadow);
       translate: -104% 0; transition: translate .25s ease-out;
     }
     html[dir="rtl"] .sidebar { translate: 104% 0; }
@@ -225,11 +222,12 @@ if (window.PANEL) (function () {
   /* The bottom bar (B268): one centre island with the four views (Settings and Account live at the side list's foot, B291). */
   .dock { position: fixed; left: 0; right: 0; bottom: 16px; height: 0; z-index: 40; pointer-events: none; }
   .dock-isle { position: absolute; bottom: 0; display: flex; gap: 2px; padding: 6px; pointer-events: auto;
-    background: var(--bg); border: 1px solid var(--border); border-radius: 99px; box-shadow: var(--shadow); }
+    background: color-mix(in srgb, var(--bg) 80%, transparent); -webkit-backdrop-filter: blur(30px) saturate(150%); backdrop-filter: blur(30px) saturate(150%);
+    border: 1px solid var(--border); border-radius: 99px; box-shadow: var(--shadow); }
   .dock-isle { left: 50%; transform: translateX(-50%); }
   .dock-btn { position: relative; display: flex; align-items: center; gap: 8px; height: 50px; min-width: var(--tap); padding: 0 16px; border-radius: 99px;
-    font-size: .9rem; font-weight: 600; white-space: nowrap; color: var(--text-secondary); transition: background .15s, color .15s; }
-  .dock-btn svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    font-size: .9rem; font-weight: 600; white-space: nowrap; color: var(--text-primary); transition: background .15s, color .15s; }
+  .dock-btn svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .dock-btn:active { transform: scale(.97); }
   .dock-btn.on { background: var(--accent); color: var(--on-accent); }
   @media (hover: hover) { .dock-btn:hover:not(.on) { background: var(--surface-2); color: var(--text-primary); } }
@@ -1834,7 +1832,7 @@ if (window.PANEL) (function () {
   header.page .subtitle { flex-basis: 100%; margin: 0; }
   header.page .subtitle:empty { display: none; }
   #navAccount.sync-bad::after { content: ""; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }   /* sync trouble: the cloud badge inside is red */
-  h1 { font-size: 2rem; font-weight: 700; line-height: 1.2; margin: 0 0 6px; letter-spacing: -.02em; }
+  h1 { font-size: 2.15rem; font-weight: 700; line-height: 1.12; margin: 0 0 6px; letter-spacing: -.035em; }
   .subtitle { color: var(--text-secondary); font-size: .95rem; margin: 0 0 22px; }
 
   h2 {
@@ -2417,7 +2415,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B311</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B312</span>
     </div>
   </div>
 </div>
@@ -6040,13 +6038,19 @@ function __detabaseMain() {
   // Text stays readable: a background too close to its text moves toward white or black; the text on the
   // accent is white or ink, whichever reads better, and the accent moves until that pair reaches 4.5:1.
   var AP_KEY = "detabase.appearance";
-  var AP_START = { mode: "auto", light: "#f6f7fb", dark: "#0f1220", accent: "#3346d3" };
+  var AP_START = { mode: "auto", light: "#eff0f4", dark: "#07090f", accent: "#0071e3" };
+  // the start colours before B312: a device that saved one of them gets today's start colour (they were the defaults, not picks)
+  var AP_OLD_START = { light: "#f6f7fb", dark: "#0f1220", accent: "#3346d3" };
   var AP_MODES = [["auto", "Auto (follows the device)"], ["light", "Light"], ["dark", "Dark"]];
-  var AP_LIGHTS = [["#f6f7fb", "Cool white"], ["#fbf5df", "Soft yellow"], ["#eaf6ec", "Mint green"], ["#e9f3fc", "Sky blue"]];
-  var AP_DARKS = [["#0f1220", "Midnight"], ["#1c1c1f", "Dark gray"], ["#050505", "Black"]];
-  var AP_ACCENTS = [["#3346d3", "Blue"], ["#e5484d", "Red"], ["#16a34a", "Green"], ["#7c3aed", "Purple"], ["#ea580c", "Orange"], ["#0d9488", "Teal"]];
+  var AP_LIGHTS = [["#eff0f4", "Cool white"], ["#fbf5df", "Soft yellow"], ["#eaf6ec", "Mint green"], ["#e9f3fc", "Sky blue"]];
+  var AP_DARKS = [["#07090f", "Night"], ["#1c1c1f", "Dark gray"], ["#050505", "Black"]];
+  var AP_ACCENTS = [["#0071e3", "Blue"], ["#e5484d", "Red"], ["#16a34a", "Green"], ["#7c3aed", "Purple"], ["#ea580c", "Orange"], ["#0d9488", "Teal"]];
   function apLoad() {
-    try { return Object.assign({}, AP_START, JSON.parse(localStorage.getItem(AP_KEY) || "{}")); }
+    try {
+      var ap = Object.assign({}, AP_START, JSON.parse(localStorage.getItem(AP_KEY) || "{}"));
+      ["light", "dark", "accent"].forEach(function (k) { if (ap[k] === AP_OLD_START[k]) ap[k] = AP_START[k]; });
+      return ap;
+    }
     catch (e) { return Object.assign({}, AP_START); }
   }
   function apLum(hex) {
