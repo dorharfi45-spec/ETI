@@ -1450,20 +1450,24 @@ if (window.PANEL) (function () {
   /* the tree's box is three rows (B225): the connection filters, the marked window, the drawing in what is left */
   .em-tree, .bd-tree { display: flex; flex-direction: column; }
   .ct-bars { flex: none; max-height: 34%; min-width: 0; display: flex; flex-direction: column; }
-  .ct-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+  /* the Map's look (B316): dotted paper; each top folder has its own colour (--g on every circle, from --grp-1…6) */
+  .ct-stage { position: relative; flex: 1; min-height: 0; overflow: hidden;
+    background-image: radial-gradient(color-mix(in srgb, var(--ink) 9%, transparent) 1px, transparent 1.3px); background-size: 20px 20px; }
+  :root { --grp-1: #0aa89d; --grp-2: #5e5ce6; --grp-3: #e08600; --grp-4: #e0335f; --grp-5: #1e88e5; --grp-6: #2e9d4f; }
+  :root[data-scheme="dark"] { --grp-1: #45cfc4; --grp-2: #8c89f5; --grp-3: #f2a33a; --grp-4: #ee6382; --grp-5: #5aa9ff; --grp-6: #4cc76d; }
   .ct-svg { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none;
     -webkit-touch-callout: none; cursor: grab; }
   .ct-svg:active { cursor: grabbing; }
   .ct-svg circle, .ct-svg path, .ct-svg line, .ct-svg rect { vector-effect: non-scaling-stroke; }
-  .ct-ring { stroke: var(--border-strong); stroke-width: 1; cursor: zoom-in; }
-  .ct-ring.lvl-s { fill: color-mix(in srgb, var(--accent) 6%, var(--bg)); stroke-width: 1.6; }
-  .ct-ring.lvl-t { fill: color-mix(in srgb, var(--accent) 4%, var(--surface-2)); }
+  .ct-ring { stroke: color-mix(in srgb, var(--g, var(--border-strong)) 45%, var(--bg)); stroke-width: 1; cursor: zoom-in; }
+  .ct-ring.lvl-s { fill: color-mix(in srgb, var(--g, var(--accent)) 11%, var(--bg)); stroke: color-mix(in srgb, var(--g, var(--accent)) 70%, var(--bg)); stroke-width: 1.6; }
+  .ct-ring.lvl-t { fill: color-mix(in srgb, var(--g, var(--accent)) 7%, var(--bg)); }
   .ct-ring.lvl-c { fill: var(--bg); }
   .ct-ring.empty { stroke-dasharray: 4 3; cursor: pointer; }
-  .ct-ring.used { stroke: color-mix(in srgb, var(--accent) 60%, var(--border-strong)); }
+  .ct-ring.used { stroke: color-mix(in srgb, var(--g, var(--accent)) 75%, var(--bg)); }
   .ct-ring:hover { stroke: var(--accent); }
-  .ct-leaf { fill: var(--bg); stroke: var(--text-muted); stroke-width: 1.3; cursor: pointer; }
-  .ct-leaf.used { fill: color-mix(in srgb, var(--accent) 24%, var(--bg)); stroke: var(--accent); }
+  .ct-leaf { fill: color-mix(in srgb, var(--g, var(--text-muted)) 22%, var(--bg)); stroke: var(--g, var(--text-muted)); stroke-width: 1.6; cursor: pointer; }
+  .ct-leaf.used { fill: var(--g, var(--accent)); stroke: var(--g, var(--accent)); }
   .ct-leaf:hover { stroke: var(--accent); stroke-width: 2.6; }
   /* a method: a square in its subject's band — a solid stem to the subject, lines to its cards, dashed to connected subjects */
   .ct-mhit { fill: transparent; cursor: pointer; }
@@ -1476,6 +1480,10 @@ if (window.PANEL) (function () {
   .ct-arrow { fill: none; stroke-width: 2; opacity: .75; pointer-events: none; }
   .ct-vine { fill: none; stroke-width: 3; opacity: .9; pointer-events: none; }
   .ct-vhit { fill: none; stroke: transparent; stroke-width: 18; pointer-events: stroke; cursor: pointer; }
+  /* B316: at rest the lines stay thin and faint so the folders' colours read; lit lines (selected, hovered) keep their full strength */
+  .ct-base .ct-vine { stroke-width: 2; opacity: .5; }
+  .ct-base .ct-link { stroke-width: 1.3; opacity: .3; }
+  .ct-base .ct-arrow { opacity: .5; }
   .ct-link.hot, .ct-arrow.hot, .ct-stem.hot { opacity: 1; stroke-width: 3; }
   .ct-views { flex: none; display: flex; gap: 6px; padding: 5px 8px; overflow-x: auto; overscroll-behavior-x: contain; touch-action: pan-x; scrollbar-width: none; }
   .ct-views::-webkit-scrollbar { display: none; }
@@ -1523,8 +1531,8 @@ if (window.PANEL) (function () {
   .ct-leaf.m-hit, .ct-ring.m-hit, .ct-method.m-hit { stroke: #f59e0b; stroke-width: 3.4; stroke-dasharray: none; }
   .ct-leaf.m-hit { fill: color-mix(in srgb, #f59e0b 30%, var(--bg)); }
   /* selected = bright, marked = dark (B226); their connections wear the same shade, softer. Weakest first. */
-  :root { --ct-mark: #5b21b6; --ct-sel: #00bfe8; }
-  :root[data-scheme="dark"] { --ct-mark: #8b5cf6; --ct-sel: #5cf0ff; }
+  :root { --ct-mark: #5b21b6; --ct-sel: #0071e3; }
+  :root[data-scheme="dark"] { --ct-mark: #8b5cf6; --ct-sel: #ffffff; }
   .ct-leaf.m-mconn, .ct-ring.m-mconn, .ct-method.m-mconn { stroke: color-mix(in srgb, var(--ct-mark) 45%, var(--bg)); stroke-width: 1.6; stroke-dasharray: none; }
   .ct-svg.marking .ct-leaf.m-mconn:not(.m-hit):not(.m-sel):not(.m-conn):not(.m-mk), .ct-svg.marking .ct-method.m-mconn:not(.m-hit):not(.m-sel):not(.m-conn):not(.m-mk) { opacity: .5; }
   .ct-leaf.m-board, .ct-ring.m-board, .ct-method.m-board { stroke: #16a34a; stroke-width: 3.6; stroke-dasharray: none; }
@@ -1657,7 +1665,7 @@ if (window.PANEL) (function () {
   .bd-fclear:disabled { opacity: .4; cursor: default; }
   @media (prefers-reduced-motion: reduce) { .bd-fback.sheet .bd-fwin { animation: none; } }
   .ct-ctrl { position: absolute; bottom: 12px; right: 12px; display: flex; flex-direction: column; gap: 8px; }
-  .ct-ctrl button { width: var(--tap); height: var(--tap); border-radius: var(--r-md); border: 1px solid var(--border);
+  .ct-ctrl button { width: var(--tap); height: var(--tap); border-radius: 50%; border: 1px solid var(--border);
     background: var(--surface-1); color: var(--text-primary); font-size: 1.3rem; box-shadow: var(--shadow); cursor: pointer; }
   .ct-ctrl button:active { transform: scale(.96); }
   @media (hover: hover) { .ct-ctrl button:hover { color: var(--accent); border-color: var(--accent); } }
@@ -2421,7 +2429,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B315</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B316</span>
     </div>
   </div>
 </div>
@@ -15385,24 +15393,37 @@ function __detabaseMain() {
     E.gLit.innerHTML = E.gHover.innerHTML = ""; E.litH = ""; E.hot = null;
     ctViewsFill(T, E.box.querySelector(".ct-views"));
   }
+  // a subject's colour on the Map (B316): its top folder's; the built-in folders have fixed ones, own folders one of six by name
+  var CT_GRP = { base: 1, calc: 2, stats: 3, physics: 4, ee: 5, me: 6 };
+  function ctGroupColour(key) {
+    var k = String(key).replace(/^s\|/, ""), gid = null;
+    if (k.indexOf("f:") === 0) gid = groupOfBuiltin(k.slice(2));
+    else if (k.indexOf("s:") === 0) { var s = (store.subjects || []).filter(function (x) { return x.id === k.slice(2); })[0]; if (s) gid = effGroupOfSubject(s); }
+    if (!gid) return "";
+    var top = groupPath(gid)[0] || gid, n = CT_GRP[top];
+    if (!n) { n = 0; for (var i = 0; i < top.length; i++) n = (n * 31 + top.charCodeAt(i)) % 6; n += 1; }
+    return "var(--grp-" + n + ")";
+  }
   function ctRender(T, box, M) {
     if (T.els && T.els.ro) T.els.ro.disconnect();
     T.box = box;
-    var model = M.model, methods = M.methods, labels = [], rings = [], leaves = [], squares = [], dots = { "ct-leaf": [], "ct-leaf used": [] };
-    (function walk(n) {
+    var model = M.model, methods = M.methods, labels = [], rings = [], leaves = [], squares = [], dots = {};
+    (function walk(n, g) {
+      if (n.ref.lvl === "s") g = ctGroupColour(n.key);
       if (n.ref.lvl !== "root") {
         var cls = n.leaf ? "ct-leaf" : "ct-ring lvl-" + n.ref.lvl + (n.empty ? " empty" : "");
         if (n.uses) cls += " used";
-        (n.leaf ? leaves : rings).push('<circle cx="' + ctF(n.x) + '" cy="' + ctF(n.y) + '" r="' + ctF(n.r) + '" class="' + cls + '" data-k="' + escapeHtml(n.key) + '"/>');
-        if (n.leaf) dots[cls].push("M" + ctF(n.x - n.r) + " " + ctF(n.y) + "a" + n.r + " " + n.r + " 0 1 0 " + 2 * n.r + " 0a" + n.r + " " + n.r + " 0 1 0 " + -2 * n.r + " 0");
+        var gst = g ? ' style="--g:' + g + '"' : "";
+        (n.leaf ? leaves : rings).push('<circle cx="' + ctF(n.x) + '" cy="' + ctF(n.y) + '" r="' + ctF(n.r) + '" class="' + cls + '"' + gst + ' data-k="' + escapeHtml(n.key) + '"/>');
+        if (n.leaf) (dots[cls + "|" + (g || "")] = dots[cls + "|" + (g || "")] || []).push("M" + ctF(n.x - n.r) + " " + ctF(n.y) + "a" + n.r + " " + n.r + " 0 1 0 " + 2 * n.r + " 0a" + n.r + " " + n.r + " 0 1 0 " + -2 * n.r + " 0");
         // a ring that is the only one in its parent shares its top edge, so its name goes under the parent's
         var only = 0;
         for (var p = n; p.parent && p.parent.ref.lvl !== "root" && p.parent.kids.length === 1; p = p.parent) only++;
         labels.push({ key: n.key, r: n.r, leaf: !!n.leaf, lvl: n.ref.lvl, full: L(n.name || ""), x: n.x, y: n.leaf ? n.y + n.r : n.y - n.r,
           dy: n.leaf ? "1em" : (1.25 + only * 1.4) + "em", cls: "ct-lbl " + (n.leaf ? "leaf" : "lvl-" + n.ref.lvl) });
       }
-      n.kids.forEach(walk);
-    })(model.root);
+      n.kids.forEach(function (k) { walk(k, g); });
+    })(model.root, "");
     methods.nodes.forEach(function (v) {
       var id = escapeHtml(v.pg.id);
       squares.push('<rect x="' + ctF(v.x - CT_MR - 9) + '" y="' + ctF(v.y - CT_MR - 9) + '" width="' + (2 * CT_MR + 18) + '" height="' + (2 * CT_MR + 18) + '" class="ct-mhit" data-v="' + id + '"/>' +    // a finger-sized target
@@ -15411,7 +15432,7 @@ function __detabaseMain() {
     });
     box.innerHTML = '<div class="ct-bars"><div class="ct-views"></div><div class="ct-mkbar" hidden></div></div><div class="ct-stage"><svg class="ct-svg" aria-label="concept tree"><g class="ct-world"><g class="ct-rings">' + rings.join("") + '</g>' +
       '<g class="ct-links"><g class="ct-base"></g><g class="ct-base ct-baseh"></g><g class="ct-lit"></g><g class="ct-lith"></g><g class="ct-hover"></g><g class="ct-vhits"></g></g>' +
-      '<g class="ct-dots">' + Object.keys(dots).map(function (c) { return dots[c].length ? '<path class="' + c + '" d="' + dots[c].join("") + '"/>' : ""; }).join("") + '</g>' +
+      '<g class="ct-dots">' + Object.keys(dots).map(function (c) { var p = c.split("|"); return '<path class="' + p[0] + '"' + (p[1] ? ' style="--g:' + p[1] + '"' : "") + ' d="' + dots[c].join("") + '"/>'; }).join("") + '</g>' +
       '<g class="ct-leaves">' + leaves.join("") + '</g><g class="ct-methods">' + squares.join("") + '</g><g class="ct-lbls"></g><g class="ct-nums"></g></g></svg>' +
       '<div class="ct-ctrl"><button type="button" data-z="in" title="zoom in">＋</button><button type="button" data-z="out" title="zoom out">−</button>' +
       '<button type="button" data-z="all" title="the whole tree">⤢</button></div></div><div class="ct-legend"></div>';
