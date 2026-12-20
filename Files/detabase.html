@@ -185,8 +185,8 @@ if (window.PANEL) (function () {
   }
   .pp-search-wrap:has(.short-badge:not([hidden])) .pp-search { padding-right: 88px; }
   .tool-btn {
-    font-size: .85rem; font-weight: 600; padding: 8px 14px; border-radius: var(--r-md); flex-shrink: 0;
-    border: 1px solid var(--border); background: var(--bg); color: var(--text-primary);
+    font-size: .85rem; font-weight: 600; padding: 8px 16px; border-radius: 999px; flex-shrink: 0;
+    border: 1px solid transparent; background: color-mix(in srgb, var(--ink) 9%, var(--bg)); color: var(--text-primary);
   }
   @media (hover: hover) { .tool-btn:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); } }
 
@@ -756,11 +756,12 @@ if (window.PANEL) (function () {
   .lw-group { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); font-weight: 700; margin: 10px 2px 4px; }
 
   /* ---- ETI management ---- */
-  .lib-dots { border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 9%, var(--bg)); color: var(--accent);
-    font-size: 1.05rem; line-height: 1; min-width: 34px; height: 28px; padding: 0 8px; margin-left: 8px; border-radius: 8px; vertical-align: middle; font-weight: 800; letter-spacing: .05em; }
+  /* ⋯ (B313): a plain round grey button, no accent outline */
+  .lib-dots { border: 0; background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--text-primary);
+    font-size: 1.05rem; line-height: 1; min-width: 34px; height: 28px; padding: 0 8px; margin-left: 8px; border-radius: 999px; vertical-align: middle; font-weight: 800; letter-spacing: .05em; }
   .lib-menu button.danger:hover, .tool-btn.danger:hover { color: #dc2626; border-color: #dc2626; }
-  .lib-dots:hover { background: var(--accent); color: #fff; }
-  .used-badge { border: 1px solid #fecdd3; background: #fff1f2; color: #be123c; font-size: .72rem; border-radius: 999px; padding: 1px 7px; margin-left: 6px; vertical-align: middle; font-weight: 600; }
+  @media (hover: hover) { .lib-dots:hover { background: color-mix(in srgb, var(--ink) 16%, transparent); } }
+  .used-badge { border: 0; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-ink); font-size: .72rem; border-radius: 999px; padding: 2px 9px; margin-left: 6px; vertical-align: middle; font-weight: 700; }
   .card > h4 .lib-dots, .card > h4 .used-badge { float: right; margin-top: -2px; }
   .ue-head .lib-dots { margin-left: 2px; }
   .lib-menu { position: fixed; z-index: 7500; min-width: 210px; max-width: 320px; background: var(--bg); border: 1px solid var(--border-strong); border-radius: 11px; box-shadow: var(--shadow); padding: 5px; display: flex; flex-direction: column; }
@@ -795,15 +796,15 @@ if (window.PANEL) (function () {
      Spacing runs 4·8·12·16·24, corners 10·12·16 (tokens on :root at the top), anything you tap is at least 44px tall. */
   .btn-primary, .btn-quiet, .btn-danger {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--tap);
-    padding: 0 18px; border-radius: var(--r-md); font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer;
+    padding: 0 20px; border-radius: 999px; font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer;
     transition: background .12s, border-color .12s, color .12s, transform .1s ease-out; white-space: nowrap; }
   .btn-primary { border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); }
-  .btn-quiet { border: 1px solid var(--border); background: var(--bg); color: var(--text-primary); }
-  .btn-danger { border: 1px solid color-mix(in srgb, var(--danger) 55%, transparent); background: transparent; color: var(--danger); }
+  .btn-quiet { border: 1px solid transparent; background: color-mix(in srgb, var(--ink) 9%, var(--bg)); color: var(--text-primary); }
+  .btn-danger { border: 1px solid #d92d32; background: #d92d32; color: #fff; }
   @media (hover: hover) {
     .btn-primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
-    .btn-quiet:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); color: var(--accent); }
-    .btn-danger:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn-quiet:hover { background: color-mix(in srgb, var(--ink) 15%, var(--bg)); }
+    .btn-danger:hover { background: #b9232a; border-color: #b9232a; }
   }
   .btn-primary:active, .btn-quiet:active, .btn-danger:active { transform: scale(.97); }
   .btn-primary:disabled, .btn-quiet:disabled { opacity: .45; cursor: default; transform: none; filter: none; }
@@ -979,10 +980,10 @@ if (window.PANEL) (function () {
   /* ---- a subject's page: the header — views, filters, adding ---- */
   .sp-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
   /* segmented controls (B267, mockup subject-page): a soft track, the chosen one a raised white pill */
-  .sp-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--r-md); background: color-mix(in srgb, var(--ink) 7%, var(--bg)); }
-  .sp-seg button { min-height: calc(var(--tap) - 6px); padding: 0 16px; border: 0; border-radius: calc(var(--r-md) - 3px); background: none; font: inherit; font-weight: 500; color: var(--text-secondary); cursor: pointer; }
+  .sp-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 9%, var(--bg)); }
+  .sp-seg button { min-height: calc(var(--tap) - 6px); padding: 0 16px; border: 0; border-radius: 999px; background: none; font: inherit; font-weight: 500; color: var(--text-secondary); cursor: pointer; }
   .sp-seg button:active { transform: scale(.97); }
-  .sp-seg button.on { background: var(--surface-1); color: var(--text-primary); font-weight: 600; box-shadow: var(--shadow); }
+  .sp-seg button.on { background: var(--surface-1); color: var(--text-primary); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
   .sp-seg.sp-look button { padding: 0 12px; }
   /* the head's right side: Filters, + Concept, Save to sheet … as quiet buttons */
   .sp-tools { margin-inline-start: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
@@ -994,7 +995,7 @@ if (window.PANEL) (function () {
   /* Concepts view: each concept with its cards as tiles */
   .cc-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   .cc-list { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
-  .cc-sec { min-width: 0; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--bg); }
+  .cc-sec { min-width: 0; border: 1px solid var(--border); border-radius: 20px; background: var(--bg); }
   .cc-sec.flash, .cd-tile.flash { box-shadow: 0 0 0 3px var(--accent); }
   .cc-head { display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; }
   .cc-sec:not(.closed) > .cc-head { border-bottom: 1px solid var(--border); }
@@ -1275,8 +1276,8 @@ if (window.PANEL) (function () {
   .ls-ctitle { min-height: 36px; padding: 0; border: 0; background: none; font: inherit; font-size: 1rem; font-weight: 700; color: var(--text-primary); text-align: start; cursor: pointer; }
   .ls-card .ue-head .lib-dots, .ls-card .ue-head .used-badge, .ls-card .ue-edit { display: none; }
   /* ---- cards: the type label, the tile, the card page, managing types ---- */
-  .ct-label { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-height: 30px; padding: 0 10px; border: 1px solid var(--ct, var(--border-strong));
-    border-radius: 999px; background: color-mix(in srgb, var(--ct, transparent) 14%, var(--surface-1)); color: var(--text-primary); font: inherit; font-size: .74rem;
+  .ct-label { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-height: 30px; padding: 0 11px; border: 1.5px solid var(--ct, var(--border-strong));
+    border-radius: 999px; background: color-mix(in srgb, var(--ct, transparent) 30%, var(--surface-1)); color: var(--text-primary); font: inherit; font-size: .74rem;
     font-weight: 700; line-height: 1; letter-spacing: 0; text-transform: none; white-space: nowrap; vertical-align: middle; cursor: pointer; }
   .ct-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .ct-label::before { content: ""; width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: var(--ct); }
@@ -1333,7 +1334,13 @@ if (window.PANEL) (function () {
   .off-desc .cp-part[data-part="desc"], .off-expl .cp-part[data-part="expl"], .off-ill .cp-part[data-part="ill"] { display: none; }
   .cp-part::before { content: attr(data-label); display: block; margin-bottom: 4px; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
   .cd-tags { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
-  .cd-tag { padding: 1px 7px; border: 1px solid var(--border); border-radius: 999px; font-size: .68rem; font-weight: 600; font-family: inherit; color: var(--text-secondary); white-space: nowrap; }
+  /* card tags (B313): solid round pills; the four kinds get their own bold colour, any other tag is grey */
+  .cd-tag { padding: 2px 9px; border: 0; border-radius: 999px; font-size: .68rem; font-weight: 700; font-family: inherit; white-space: nowrap;
+    background: color-mix(in srgb, var(--ink) 13%, var(--bg)); color: var(--text-primary); }
+  .cd-tag[data-kind="definition"] { background: #5e5ce6; color: #fff; }
+  .cd-tag[data-kind="formula"] { background: #2ec4b9; color: #03201d; }
+  .cd-tag[data-kind="theorem"] { background: #ff9f0a; color: #2a1600; }
+  .cd-tag[data-kind="explanation"] { background: #d9164a; color: #fff; }
   .ed-pill { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .8rem; font-weight: 600; }
   .cd-top .cd-tags { overflow: hidden; flex-wrap: nowrap; }
   .ps-actions .cd-tagbtn { min-height: 36px; }
@@ -1349,7 +1356,7 @@ if (window.PANEL) (function () {
   .cd-side .cd-methods { margin-top: 0; }
   @media (min-width: 900px) { .cd-layout { grid-template-columns: minmax(0, 1fr) 280px; } }
   .cd-meta { margin: 0 0 8px; font-size: .9rem; }
-  .cp-letter { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 34px; height: 34px; border-radius: 9px; background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; font-size: 1rem; }
+  .cp-letter { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 10%, var(--bg)); color: var(--text-primary); font-weight: 700; font-size: 1rem; }
   .lib-menu .lm-dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; vertical-align: middle; }
   .lib-menu .lm-dot.none { border: 1.5px dashed var(--border-strong); }
   .lib-menu button.on { font-weight: 700; }
@@ -1422,8 +1429,6 @@ if (window.PANEL) (function () {
   body .mp-lvl.lvl-e  { background: color-mix(in srgb, #a21caf 18%, transparent); color: color-mix(in srgb, #a21caf 72%, var(--text-primary)); }
   body .mp-lvl.lvl-p  { background: color-mix(in srgb, #e11d48 18%, transparent); color: color-mix(in srgb, #e11d48 72%, var(--text-primary)); }
   body .mp-lvl.lvl-st { background: color-mix(in srgb, #4f46e5 18%, transparent); color: color-mix(in srgb, #4f46e5 72%, var(--text-primary)); }
-  .used-badge { background: color-mix(in srgb, #e11d48 12%, transparent); border-color: color-mix(in srgb, #e11d48 35%, transparent);
-    color: color-mix(in srgb, #e11d48 75%, var(--text-primary)); }
   /* accent fills carry text that reads on them in either theme */
   .lw-primary { color: var(--on-accent) !important; }
   .pv-bar .tool-btn.on, .pv-cutbar .tool-btn.primary { color: var(--on-accent); }
@@ -2415,7 +2420,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B312</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B313</span>
     </div>
   </div>
 </div>
@@ -8834,7 +8839,7 @@ function __detabaseMain() {
     d.appendChild(courseBadgeEl({ lvl: "c", id: cardId }));
     cardTagsOf(cardId).forEach(function (t) {
       var x = document.createElement("span");
-      x.className = "cd-tag"; x.textContent = t;
+      x.className = "cd-tag"; x.textContent = t; x.setAttribute("data-kind", String(t).trim().toLowerCase());
       d.appendChild(x);
     });
     if (editable) d.appendChild(actBtn("🏷 Tags", "add or remove tags", function () { cardTagsEdit([cardId]); }, "cd-tagbtn"));
