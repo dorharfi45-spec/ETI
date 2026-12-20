@@ -2430,7 +2430,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B305</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B306</span>
     </div>
   </div>
 </div>
@@ -9333,13 +9333,14 @@ function __detabaseMain() {
   var ccPress = {};
   function ccAbout(s) { s = cdPlain(s); return s.length > 160 ? s.slice(0, 157) + "…" : s; }
   function cardGlance(ref) {
-    var G = { about: "", names: [], sketch: null }, cl = cardLines(ref.id);
+    var G = { about: "", names: [], sketch: null, tool: false }, cl = cardLines(ref.id);
     function note(name, text) { G.names.push(name); if (!G.about && text) G.about = ccAbout(text); }
     if (isBuiltinRef(ref) && !biOverOf(ref.id)) {
       var c = biEnsure().cards[ref.id];
       (c ? c.nodes : []).forEach(function (n) {
         var whole = n.matches(".card, .subject"), host = document.createElement("div");
         if (!whole && n.matches("h3")) return;
+        if (n.matches(".tool") || n.querySelector(".cp-part[data-part='ill'] .btnrow")) G.tool = true;   // live, so it cannot be copied into the box: the box says so
         host.appendChild(n.cloneNode(true));
         var descs = whole ? Array.prototype.slice.call(host.querySelectorAll('.cp-part[data-part="desc"] > *')) : biPartOf(n) === "desc" ? [host.firstChild] : [];
         descs.filter(function (d) { return !d.matches(".ue-extra"); }).forEach(function (d) {
@@ -9394,7 +9395,7 @@ function __detabaseMain() {
         var fr = cdNode("div", "cd-sk"), inn = cdNode("div", "cd-sk-in");
         inn.appendChild(G.sketch(Math.max(200, libBlockWidth(right) - 80)));
         fr.appendChild(inn); dyn.appendChild(fr);
-      }
+      } else if (G.tool) dyn.appendChild(cdNode("p", "muted cd-tool", "Interactive tool: open the card to use it."));
       right.scrollTop = 0;
       if (byUser && matchMedia("(max-width: 899px)").matches) right.scrollIntoView({ block: "nearest" });
     }
