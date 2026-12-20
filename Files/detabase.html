@@ -1176,6 +1176,12 @@ if (window.PANEL) (function () {
      buttons sit at the bottom right. The library panel floats (B284). */
   .bd-page > .bd-bar { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 6; border: 1px solid var(--border); border-radius: 22px; background: var(--surface-1); box-shadow: var(--shadow); padding: 6px 10px; }
   .bd-zoom { position: absolute; right: 16px; bottom: 12px; z-index: 6; display: flex; flex-direction: column; gap: 8px; }
+  /* B310: iPad Safari drew moving blocks over the bar (a composited layer — the panned world, a canvas, a
+     content-visibility block — can paint above a higher z-index sibling that is not composited). The board is
+     one closed group (isolation), and the controls above it are layers of their own, so nothing on the board can
+     pass them. (Their menus and windows are attached to <body>, so the transform moves none of them.) */
+  .bd-stage { isolation: isolate; }
+  .bd-page > .bd-bar, .bd-side, .bd-zoom { transform: translateZ(0); }
   .bd-zbtn { width: var(--tap); height: var(--tap); padding: 0; border-radius: 14px; background: var(--surface-1); border: 1px solid var(--border); box-shadow: var(--shadow); font-size: 1.4rem; }
   .bd-side { position: absolute; top: calc(var(--bar-b, 54px) + 12px); bottom: 12px; left: 12px; z-index: 5; width: 340px; max-width: calc(100% - 24px); display: flex; flex-direction: column; gap: 8px; padding: 10px; overflow: hidden; border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); background: var(--surface-1); }
   html[dir="rtl"] .bd-side { left: auto; right: 12px; }
@@ -2389,7 +2395,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B309</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B310</span>
     </div>
   </div>
 </div>
