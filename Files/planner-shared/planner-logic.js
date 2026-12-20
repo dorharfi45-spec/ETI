@@ -80,6 +80,35 @@ export function sessionDisplayTitle(d, s) {
   return g && g.title ? g.title : "Session";
 }
 
+// ---- the task bank ----
+// A bank item is a loose idea to schedule later: { id, title, goalId (the product / goal it belongs to, or
+// null), notes, created, source ("app" | "claude"), u }. Undated, so it always lives in the main record.
+export function bankItem({ title, goalId, notes, source }, at) {
+  return { id: uid("pb_"), title: String(title || "").trim(), goalId: goalId || null, notes: notes || "", created: at || Date.now(), source: source || "app" };
+}
+// the bank grouped by product: [{ goalId, goal, items }], products in goal order, "no product yet" (goalId null) last;
+// items oldest first. Products with nothing in the bank are left out.
+export function bankByProduct(d) {
+  const groups = new Map();
+  (d.bank || []).slice().sort((a, b) => (a.created || 0) - (b.created || 0)).forEach((it) => {
+    const key = it.goalId && goalById(d, it.goalId) ? it.goalId : null;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(it);
+  });
+  const out = [];
+  d.goals.forEach((g) => { if (groups.has(g.id)) out.push({ goalId: g.id, goal: g, items: groups.get(g.id) }); });
+  if (groups.has(null)) out.push({ goalId: null, goal: null, items: groups.get(null) });
+  return out;
+}
+export function bankFor(d, goalId) { return (d.bank || []).filter((it) => it.goalId === goalId); }
+// the session a bank item becomes on `date` (stacked after the day's last session); not saved here
+export function sessionFromBankItem(d, item, date, duration) {
+  return {
+    id: uid("ps_"), date, start: nextStackStart(d, date), duration: duration || 60, title: item.title, checklist: [],
+    notes: item.notes || "", goalId: item.goalId || null, templateId: null, taskId: null, done: false, fromBank: item.id,
+  };
+}
+
 // ---- goals ----
 export function goalMode(g) { return g.mode || (g.long ? "long" : "short"); }
 export function goalBiz(g) { return !!(g && g.business === true && goalMode(g) === "short"); }   // old business plans (gone after the move)

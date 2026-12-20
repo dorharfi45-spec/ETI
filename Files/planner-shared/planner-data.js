@@ -3,6 +3,7 @@
 //
 // Records (Firestore, collection "sync", the same place ETI already syncs to):
 //   sync/planner          { v, templates:{id:item}, dayFormats:{}, goals:{}, kinds:{}, sessions:{} (undated only),
+//                           bank:{id:item} (the task bank: loose ideas, see bankItem in planner-logic.js),
 //                           daySettings:{}, order:{templates:[ids], dayFormats:[], goals:[]}, months:{"YYYY-MM": true} }
 //   sync/planner_YYYY-MM  { sessions:{id:item}, events:{id:item} }   (dated items of that month)
 // Every item is written alone (field path "<list>.<id>"), stamped with u = when it changed, so two devices
@@ -13,7 +14,7 @@
 
 import { monthOf, uid } from "./planner-logic.js";
 
-export const LISTS = ["sessions", "events", "templates", "dayFormats", "goals", "kinds"];
+export const LISTS = ["sessions", "events", "templates", "dayFormats", "goals", "kinds", "bank"];
 const ID_OK = /^\w+$/;                       // letters, digits, _ : safe inside a field path
 const MONTH_OK = /^\d{4}-\d{2}$/;
 const DATE_OK = /^\d{4}-\d{2}-\d{2}$/;
@@ -96,7 +97,7 @@ export function createPlanner({ fs, db, now = () => Date.now() }) {
     const m = docs.main || {}, vals = (o) => Object.values(o || {});
     const v = {
       templates: vals(m.templates), dayFormats: vals(m.dayFormats), goals: vals(m.goals), kinds: vals(m.kinds),
-      sessions: vals(m.sessions), events: [],
+      sessions: vals(m.sessions), events: [], bank: vals(m.bank),
       daySettings: Object.assign({}, m.daySettings), order: Object.assign({}, m.order),
     };
     Object.keys(docs.months).sort().forEach((ym) => {
@@ -139,7 +140,7 @@ export function createPlanner({ fs, db, now = () => Date.now() }) {
   // `saved` promise (true once the cloud has it)
   function put(list, item) {
     checkList(list);
-    const it = cleanItem(Object.assign({}, item, { id: item.id || uid(list === "events" ? "pe_" : list === "sessions" ? "ps_" : "pl_") }));
+    const it = cleanItem(Object.assign({}, item, { id: item.id || uid(list === "events" ? "pe_" : list === "sessions" ? "ps_" : list === "bank" ? "pb_" : "pl_") }));
     if (!ID_OK.test(it.id)) throw new Error("planner: bad id " + it.id);
     it.u = now();
     const place = placeOf(list, it), was = whereNow(list, it.id), b = fs.writeBatch(db);
@@ -148,6 +149,24 @@ export function createPlanner({ fs, db, now = () => Date.now() }) {
     b.update(refOf(place), list + "." + it.id, it);
     if (place !== "main") { b.set(mainRef, { months: { [place]: true } }, { merge: true }); watchMonth(place); }
     Object.defineProperty(it, "saved", { value: send(b, list + " " + it.id) });
+    return it;
+  }
+  // schedule a bank item: it becomes a session on `date` and leaves the bank, in ONE batch, so it is never
+  // in both places or in neither. `session` = the session to save (see sessionFromBankItem); returns it, or
+  // null if the bank item isn't there. Same rules as put(): shows at once, `saved` = the cloud's answer.
+  function scheduleBank(bankId, session) {
+    if (closed) throw new Error("planner: closed");
+    if (!whereNow("bank", bankId)) return null;
+    const it = cleanItem(Object.assign({}, session, { id: session.id || uid("ps_") }));
+    if (!ID_OK.test(it.id)) throw new Error("planner: bad id " + it.id);
+    it.u = now();
+    const place = placeOf("sessions", it), was = whereNow("sessions", it.id), b = fs.writeBatch(db);
+    if (was && was !== place) b.update(refOf(was), "sessions." + it.id, fs.deleteField());
+    b.set(refOf(place), {}, { merge: true });
+    b.update(refOf(place), "sessions." + it.id, it);
+    b.update(refOf("main"), "bank." + bankId, fs.deleteField());
+    if (place !== "main") { b.set(mainRef, { months: { [place]: true } }, { merge: true }); watchMonth(place); }
+    Object.defineProperty(it, "saved", { value: send(b, "schedule bank " + bankId) });
     return it;
   }
   // several items one after another (a day format: its sessions and events)
@@ -182,7 +201,7 @@ export function createPlanner({ fs, db, now = () => Date.now() }) {
     ready,                                   // resolves once the main record and every month have arrived
     data,                                    // the planner as lists (don't change what it returns)
     get: (list, id) => (data()[list] || []).find((x) => x.id === id) || null,
-    put, putMany, remove, setSettings, setOrder,
+    put, putMany, remove, scheduleBank, setSettings, setOrder,
     onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     onError(fn) { errorListeners.add(fn); return () => errorListeners.delete(fn); },
     flushed: () => Promise.all([...sending]),   // resolves when every write so far has reached the cloud
