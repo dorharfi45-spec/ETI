@@ -1836,7 +1836,11 @@ if (window.PANEL) (function () {
   .page-ctl .cs-ctl { border-radius: 999px; }
   header.page .subtitle { flex-basis: 100%; margin: 0; }
   header.page .subtitle:empty { display: none; }
-  #navAccount.sync-bad::after { content: ""; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }   /* sync trouble: the cloud badge inside is red */
+  /* the sync dot (B314): green synced, amber waiting / offline / signed out, red trouble; none until the cloud part has started */
+  #navAccount[data-sync]::after { content: ""; position: absolute; top: 6px; inset-inline-end: 6px; width: 10px; height: 10px; border-radius: 50%;
+    background: #f5a524; box-shadow: 0 0 0 2px var(--ground); }
+  #navAccount[data-sync="good"]::after { background: #30d158; }
+  #navAccount[data-sync="bad"]::after { background: var(--danger); }
   h1 { font-size: 2.15rem; font-weight: 700; line-height: 1.12; margin: 0 0 6px; letter-spacing: -.035em; }
   .subtitle { color: var(--text-secondary); font-size: .95rem; margin: 0 0 22px; }
 
@@ -2043,18 +2047,21 @@ if (window.PANEL) (function () {
     width: 100%; min-height: var(--tap);
     overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto;   /* a long one-word name (Thermodynamics) wraps instead of widening the side list (B264) */
     text-align: start; line-height: 1.3;
-    padding: 8px 10px;
-    border-radius: var(--r-md);
+    padding: 8px 12px 8px 8px;
+    border-radius: 22px;
     font-size: .95rem; font-weight: 500;
     background: transparent;
     border: 1px solid transparent;
     color: var(--text-primary);
   }
-  .folderbar button .ficon { font-size: 1rem; width: 1.25em; text-align: center; flex-shrink: 0; }
+  /* a subject's sign (B314): just the maths sign, plain, in the text colour, no tile and no colour */
+  .folderbar button .ficon { width: 2.1em; flex-shrink: 0; text-align: center; direction: ltr; unicode-bidi: isolate; white-space: nowrap;
+    font-family: "Times New Roman", "STIX Two Text", Georgia, serif; font-style: italic; font-size: 1.02rem; line-height: 1; color: var(--text-secondary); }
+  .folderbar button.on .ficon { color: inherit; }
   @media (hover: hover) {
     .folderbar button:hover, .tree-ghead:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
   }
-  .folderbar button.on { background: var(--accent-soft); border-color: transparent; color: var(--accent-ink); font-weight: 600; }
+  .folderbar button.on { background: var(--accent); border-color: transparent; color: var(--on-accent); font-weight: 600; }
   @media (max-width: 760px) {
     .folderbar { flex-direction: row; flex-wrap: wrap; }
     .folderbar button { width: auto; }
@@ -2070,15 +2077,15 @@ if (window.PANEL) (function () {
   .side-app { padding: 4px 10px 14px; font-size: 1.6rem; font-weight: 800; letter-spacing: -.01em; color: var(--text-primary); line-height: 1.1; }
   /* B294: two small icon buttons side by side, looking like small bottom-bar buttons (.dock-btn): no fill or border
      until hovered or open; the foot is the side list's own ground, under a faint line. Names in title / aria-label (Hebrew too). */
-  .side-foot { position: sticky; bottom: 0; margin-top: auto; padding: 10px 4px 14px; border-top: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
-    background: var(--ground); display: flex; flex-direction: row; align-items: center; gap: 4px; }
-  .side-foot-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 99px;
-    background: transparent; color: var(--text-secondary); transition: background .15s, color .15s; }
-  .side-foot-btn::before { content: ""; position: absolute; inset: -3px; }   /* a finger-sized target around the small button (::after is the sync badge) */
-  .side-foot-btn svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  /* Account and Settings (B314): two matching round grey buttons with white line icons; the sync dot sits on Account */
+  .side-foot { position: sticky; bottom: 0; margin-top: auto; padding: 12px 6px 16px; border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+    background: var(--ground); display: flex; flex-direction: row; align-items: center; gap: 10px; }
+  .side-foot-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: 50%;
+    background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--text-primary); transition: background .15s, color .15s; }
+  .side-foot-btn svg { width: 21px; height: 21px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .side-foot-btn:active { transform: scale(.97); }
   .side-foot-btn.on { background: var(--accent); color: var(--on-accent); }
-  @media (hover: hover) { .side-foot-btn:hover:not(.on) { background: var(--surface-2); color: var(--text-primary); } }
+  @media (hover: hover) { .side-foot-btn:hover:not(.on) { background: color-mix(in srgb, var(--ink) 16%, transparent); } }
   @media (max-width: 899px) { .side-foot { background: var(--bg); } }   /* the drawer's ground */
   /* "+ folder" icon buttons (B291): a plus and a plain line folder, no colour */
   .ico-btn { display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
@@ -2308,32 +2315,32 @@ if (window.PANEL) (function () {
 
   <!-- source list for the built-in math subjects; JS moves these buttons into #etiTree -->
   <nav class="folderbar" id="folderbar" hidden>
-    <button data-folder="trig" data-group="base" class="on"><span class="ficon">📐</span>Trig base</button>
-    <button data-folder="algebra" data-group="base"><span class="ficon">➗</span>Algebra base</button>
+    <button data-folder="trig" data-group="base" class="on"><span class="ficon">sin</span>Trig base</button>
+    <button data-folder="algebra" data-group="base"><span class="ficon">x²</span>Algebra base</button>
     <button data-folder="geo" data-group="base"><span class="ficon">△</span>Geometry base</button>
-    <button data-folder="powlog" data-group="base"><span class="ficon">🔟</span>Powers &amp; Logs</button>
-    <button data-folder="precalc" data-group="base"><span class="ficon">∫</span>Precalc</button>
-    <button data-folder="la" data-group="base"><span class="ficon">↗</span>Linear algebra base</button>
-    <button data-folder="fn" data-group="calc"><span class="ficon">ƒ</span>Functions</button>
-    <button data-folder="lim" data-group="calc"><span class="ficon">→</span>Limits and continuity</button>
-    <button data-folder="der" data-group="calc"><span class="ficon">′</span>Derivatives</button>
+    <button data-folder="powlog" data-group="base"><span class="ficon">log</span>Powers &amp; Logs</button>
+    <button data-folder="precalc" data-group="base"><span class="ficon">y=</span>Precalc</button>
+    <button data-folder="la" data-group="base"><span class="ficon">[A]</span>Linear algebra base</button>
+    <button data-folder="fn" data-group="calc"><span class="ficon">f(x)</span>Functions</button>
+    <button data-folder="lim" data-group="calc"><span class="ficon">lim</span>Limits and continuity</button>
+    <button data-folder="der" data-group="calc"><span class="ficon">d/dx</span>Derivatives</button>
     <button data-folder="int" data-group="calc"><span class="ficon">∫</span>Integrals</button>
-    <button data-folder="ser" data-group="calc"><span class="ficon">∑</span>Series</button>
-    <button data-folder="dst" data-group="stats"><span class="ficon">📊</span>Descriptive statistics</button>
-    <button data-folder="prb" data-group="stats"><span class="ficon">🎲</span>Probability</button>
-    <button data-folder="cmb" data-group="stats"><span class="ficon">🔢</span>Combinatorics</button>
-    <button data-folder="rv" data-group="stats"><span class="ficon">🎯</span>Random variables</button>
-    <button data-folder="mec" data-group="physics"><span class="ficon">🍎</span>Mechanics</button>
-    <button data-folder="thm" data-group="physics"><span class="ficon">🌡</span>Thermodynamics</button>
-    <button data-folder="wav" data-group="physics"><span class="ficon">🌊</span>Waves</button>
-    <button data-folder="opt" data-group="physics"><span class="ficon">🔦</span>Optics</button>
-    <button data-folder="elm" data-group="physics"><span class="ficon">🧲</span>Electricity and magnetism</button>
-    <button data-folder="mod" data-group="physics"><span class="ficon">⚛</span>Modern physics</button>
+    <button data-folder="ser" data-group="calc"><span class="ficon">Σ</span>Series</button>
+    <button data-folder="dst" data-group="stats"><span class="ficon">x̄</span>Descriptive statistics</button>
+    <button data-folder="prb" data-group="stats"><span class="ficon">P</span>Probability</button>
+    <button data-folder="cmb" data-group="stats"><span class="ficon">n!</span>Combinatorics</button>
+    <button data-folder="rv" data-group="stats"><span class="ficon">X</span>Random variables</button>
+    <button data-folder="mec" data-group="physics"><span class="ficon">F</span>Mechanics</button>
+    <button data-folder="thm" data-group="physics"><span class="ficon">T</span>Thermodynamics</button>
+    <button data-folder="wav" data-group="physics"><span class="ficon">λ</span>Waves</button>
+    <button data-folder="opt" data-group="physics"><span class="ficon">θ</span>Optics</button>
+    <button data-folder="elm" data-group="physics"><span class="ficon">E</span>Electricity and magnetism</button>
+    <button data-folder="mod" data-group="physics"><span class="ficon">ħ</span>Modern physics</button>
   </nav>
   <!-- Settings and Account (B291): their own section at the bottom of the side list, under a line -->
   <div class="side-foot">
-    <button type="button" id="navSettings" class="side-foot-btn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></button>
-    <button type="button" id="navAccount" class="side-foot-btn" title="Account" aria-label="Account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg></button>
+    <button type="button" id="navSettings" class="side-foot-btn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button type="button" id="navAccount" class="side-foot-btn" title="Account" aria-label="Account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.9-3.8 3.9-6 7.5-6s6.6 2.2 7.5 6"/></svg></button>
   </div>
 </aside>
 <div id="libDrawerScrim" class="side-scrim" hidden></div>
@@ -2420,7 +2427,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B313</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B314</span>
     </div>
   </div>
 </div>
@@ -5431,7 +5438,7 @@ function __detabaseMain() {
     btn.setAttribute("data-subject", s.id);
     btn.dataset.treekey = key;
     spTabInto(btn, key);
-    btn.innerHTML = '<span class="ficon">📄</span>' + escapeHtml(s.name);
+    btn.innerHTML = '<span class="ficon">' + escapeHtml((String(s.name).trim().charAt(0) || "·").toUpperCase()) + '</span>' + escapeHtml(s.name);   // own subjects: their first letter (B314)
     btn.classList.toggle("on", s.id === activeSubject);
     btn.addEventListener("click", function () { selectSubject(s.id); });
     makeSwipeRow(btn, function () { return s.name; }, function () { delSubject(s.id); });
@@ -5489,7 +5496,7 @@ function __detabaseMain() {
     head.className = "tree-ghead" + (gid === folderPage ? " on" : "");
     head.setAttribute("role", "button");
     head.tabIndex = 0;
-    head.innerHTML = '<span class="caret" title="fold / unfold">▶</span><span class="ficon">' + groupIcon(gid) + '</span>'
+    head.innerHTML = '<span class="caret" title="fold / unfold">▶</span>'   // no emoji on the side list's group heads (B314)
       + '<span class="gname">' + escapeHtml(groupName(gid)) + '</span>'
       + '<span class="gcount">' + (keys.length + subs.length) + '</span>';
     // the ▶ folds it; anywhere else opens the folder's page
@@ -21101,7 +21108,7 @@ function setBadge(txt, tone) {
   if (!b) return;
   b.textContent = txt;
   b.style.color = tone === "bad" ? "#c0392b" : tone === "good" ? "#16a34a" : "";
-  const s = $("navAccount"); if (s) s.classList.toggle("sync-bad", tone === "bad");   // the badge sits on the Account button (B268)
+  const s = $("navAccount"); if (s) s.dataset.sync = tone === "bad" ? "bad" : tone === "good" ? "good" : "wait";   // the dot on the Account button (B268, colours B314)
 }
 // A sync failure used to be a red badge and a line in a console nobody can open on an iPad. Every
 // failure is now kept here, and tapping the badge while it is red reads them out, so a rules
