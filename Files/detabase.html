@@ -459,7 +459,7 @@ if (window.PANEL) (function () {
     background: var(--surface-1); border: 1px solid var(--border); border-radius: 0 0 6px 0; padding: 1px 6px; }
   /* the shelf beside the reader (B284, the mockup's pdfs-page): a floating list of every PDF on the left; the
      pages are centred in what is left. Under 700 px there is no room for it: the reader is the whole screen. */
-  #pdfView .pv-shelf { position: absolute; top: 66px; bottom: 12px; left: 12px; z-index: 5; width: 260px; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); background: var(--surface-1); }
+  #pdfView .pv-shelf { position: absolute; top: calc(var(--bar-b, 54px) + 12px); bottom: 12px; left: 12px; z-index: 5; width: 260px; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); background: var(--surface-1); }
   html[dir="rtl"] #pdfView .pv-shelf { left: auto; right: 12px; }
   #pdfView .pv-scroll { margin-inline-start: 284px; }
   .pv-shelf-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -1177,7 +1177,7 @@ if (window.PANEL) (function () {
   .bd-page > .bd-bar { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 6; border: 1px solid var(--border); border-radius: 22px; background: var(--surface-1); box-shadow: var(--shadow); padding: 6px 10px; }
   .bd-zoom { position: absolute; right: 16px; bottom: 12px; z-index: 6; display: flex; flex-direction: column; gap: 8px; }
   .bd-zbtn { width: var(--tap); height: var(--tap); padding: 0; border-radius: 14px; background: var(--surface-1); border: 1px solid var(--border); box-shadow: var(--shadow); font-size: 1.4rem; }
-  .bd-side { position: absolute; top: 66px; bottom: 12px; left: 12px; z-index: 5; width: 340px; max-width: calc(100% - 24px); display: flex; flex-direction: column; gap: 8px; padding: 10px; overflow: hidden; border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); background: var(--surface-1); }
+  .bd-side { position: absolute; top: calc(var(--bar-b, 54px) + 12px); bottom: 12px; left: 12px; z-index: 5; width: 340px; max-width: calc(100% - 24px); display: flex; flex-direction: column; gap: 8px; padding: 10px; overflow: hidden; border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); background: var(--surface-1); }
   html[dir="rtl"] .bd-side { left: auto; right: 12px; }
   .bd-hide { flex-shrink: 0; width: var(--tap); height: var(--tap); padding: 0; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--bg); color: var(--text-primary); font: inherit; font-size: 1.3rem; }
   .bd-side[hidden] { display: none; }
@@ -2389,7 +2389,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B307</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B308</span>
     </div>
   </div>
 </div>
@@ -6872,6 +6872,7 @@ function __detabaseMain() {
     });
   }
   $("pvShelfImport").addEventListener("click", function () { $("nbPdfFile").click(); });
+  barBottomWatch($("pdfView"), $("pdfView").querySelector(".pv-bar"));
   // the shelf as a drawer under 700 px (B285, the same pattern as the side library's drawer)
   var pvShelfMQ = window.matchMedia ? matchMedia("(max-width: 700px)") : null;
   function pvShelfOpen(open) { $("pdfView").classList.toggle("shelf-open", !!open); $("pvShelfScrim").hidden = !open; }
@@ -18544,6 +18545,14 @@ function __detabaseMain() {
     st.addEventListener("lostpointercapture", end);
   }
 
+  // A floating bar wraps to two rows on narrow screens (iPad upright). What sits under it (the Clipboard's library
+  // panel, the PDF shelf) starts from the bar's real bottom: --bar-b on the page, kept up to date as the bar resizes.
+  function barBottomWatch(host, bar) {
+    function set() { if (bar.offsetHeight) host.style.setProperty("--bar-b", (bar.offsetTop + bar.offsetHeight) + "px"); }
+    set();
+    if (window.ResizeObserver) new ResizeObserver(set).observe(bar);
+  }
+
   // ---- the board's page ----
   // made once and kept: leaving hides it, coming back updates what changed
   function renderBoard() {
@@ -18566,6 +18575,7 @@ function __detabaseMain() {
       var r = ctx.stage.getBoundingClientRect(), v = ctx.view;
       bdAdd([bdRefOf(drag.id)], { x: (drag.x - r.left - v.x) / v.k, y: (drag.y - r.top - v.y) / v.k });
     } });
+    barBottomWatch(host, host.querySelector(".bd-bar"));
     bdBar(); bdSide(); bdRedraw();
   }
   function bdRefOf(k) { var i = k.indexOf("|"); return { lvl: k.slice(0, i), id: k.slice(i + 1) }; }
