@@ -20,74 +20,19 @@ export function uid(pfx) { return pfx + Math.random().toString(36).slice(2, 8) +
 // ---- lookups ----
 const byId = (list, id) => (id ? list.find((x) => x.id === id) || null : null);
 export function goalById(d, id) { return byId(d.goals, id); }
-export function templateById(d, id) { return byId(d.templates, id); }
 
-// ---- sessions of a day ----
+// ---- the day ----
 export function dayStartMin(d) { return timeToMin((d.daySettings && d.daySettings.startHour) || "06:00"); }
-export function sessionsOn(d, date) {
-  return d.sessions.filter((s) => s.date === date).sort((a, b) => timeToMin(a.start) - timeToMin(b.start));
-}
-export function eventsOn(d, date) {
-  return d.events.filter((e) => e.date === date).sort((a, b) => timeToMin(a.time) - timeToMin(b.time));
-}
-// where the next session of a day goes: right after the day's last session, or at day start
-export function stackCursorMin(d, date) {
-  let latest = dayStartMin(d);
-  d.sessions.filter((s) => s.date === date).forEach((s) => {
-    const end = timeToMin(s.start) + (s.duration || 30);
-    if (end > latest) latest = end;
-  });
-  return latest;
-}
-export function nextStackStart(d, date) { return minToTime(Math.min(stackCursorMin(d, date), DAY_END - 15)); }
-
-const freshChecklist = (list) => (list || []).map((c) => ({ id: uid("chk_"), text: c.text, done: false }));
-
-// a new session from a saved session type (ETI addTemplateInstance); not saved here
-export function sessionFromType(d, type, date, goalId) {
-  return {
-    id: uid("ps_"), date, start: nextStackStart(d, date), duration: type.duration || 60,
-    title: "", checklist: freshChecklist(type.defaultChecklist), notes: "",
-    goalId: goalId || type.goalId || null, templateId: type.id, taskId: type.taskId || null, done: false,
-  };
-}
-// the sessions and events a day format puts on a day (ETI applyFormatToDate); sessions stack after the
-// day's last one and spill past midnight onto the next day. Not saved here.
-export function itemsFromFormat(d, fmt, date) {
-  const sessions = [], events = [];
-  let cursor = stackCursorMin(d, date);
-  (fmt.blocks || []).forEach((b) => {
-    if (b.kind === "event") {
-      events.push({ id: uid("pe_"), date, time: b.time || "09:00", title: b.title || "Event", desc: b.desc || "" });
-      return;
-    }
-    const dur = b.duration || 60, off = Math.floor(cursor / 1440);
-    sessions.push({
-      id: uid("ps_"), date: off ? toISODate(addDays(fromISODate(date), off)) : date, start: minToTime(cursor),
-      duration: dur, title: b.title || "", checklist: freshChecklist(b.checklist), notes: "",
-      goalId: null, templateId: b.templateId || null, taskId: null, done: false,
-    });
-    cursor += dur;
-  });
-  return { sessions, events };
-}
-export function sessionTypeName(d, s) { const t = s && s.templateId ? templateById(d, s.templateId) : null; return t ? t.title || "" : ""; }
-export function sessionDisplayTitle(d, s) {
-  if (s.title && String(s.title).trim()) return s.title;
-  const ty = sessionTypeName(d, s);
-  if (ty) return ty;
-  const g = goalById(d, s.goalId);
-  return g && g.title ? g.title : "Session";
-}
-
 // ---- goals ----
 export function goalMode(g) { return g.mode || (g.long ? "long" : "short"); }
 export function shortGoalsOf(d, parentId) { return d.goals.filter((x) => goalMode(x) === "short" && (x.parentIds || []).indexOf(parentId) >= 0); }
 export function skillsList(d) { return d.goals.filter((g) => goalMode(g) === "skill"); }
 
-// XP = minutes of done sessions
+// XP = minutes of done sessions. Calendar sessions were deleted in plan 2026-12-20: what a skill had earned from them
+// was kept on the skill as `frozenXp` first (skills are frozen until the bubble-up plan); sessions still there add to it.
 export function skillDirectXp(d, skillId) {
-  let total = 0;
+  const sk = goalById(d, skillId);
+  let total = (sk && sk.frozenXp) || 0;
   d.sessions.forEach((s) => {
     if (!s.done || !s.goalId) return;
     const g = goalById(d, s.goalId);
