@@ -1,52 +1,64 @@
-# Coath Planner: task bank + simpler goals
+# Coath Planner: task bank, simpler goals, live sessions
 
 A plan to run with Claude Code on the PC, inside the **Coath** project (the Planner app, the task manager and
 the shared planner code live there, not in ETI). Written 2026-12-20 from a phone session that could not see Coath.
 
 How to use it: open Claude Code in the Coath folder and say
-"Read ETI/docs/plans/2026-12-20-coath-bank-and-goals.md and do it stage by stage. Show me the plan for each stage before you change code."
+"Read ETI/docs/plans/2026-12-20-coath-bank-and-goals.md and do it part by part. Show me the plan for each part before you change code."
 
-Words used in this plan, so the two kinds of "stage" don't get mixed up:
+Words used in this plan:
+- **Task bank**: every task, in two sections, Business and Personal (Part 1).
 - **Step**: a small item inside one short-term goal, ticked off when done (the goal's progress bar).
-- **Stage**: a phase of the roadmap; holds short-term goals. One stage is the current one.
+- **Stage (goals)**: a phase of the goal roadmap; holds short-term goals. One stage is the current one.
 - **Long-term goal**: a group of short-term goals. Nothing else.
-- **Task bank**: loose tasks/ideas, by product, waiting to be scheduled as sessions.
 - **Goal bank**: short-term goals that are not in any stage yet.
+- **Business plan / plan stage**: the business plans and their stages that already exist in Coath's task manager.
+- **Session**: a live, timed piece of work started with **Start session** (Part 3). Not a calendar block any more.
+- **Calendar**: only **events** (appointments at a set time) and **deadlines**.
 
 ---
 
 ## Part 0 — Before anything: read and back up
 
-1. Read the current goal code: the shared `planner-logic.js` / `planner-data.js` (Coath/shared), the Planner
-   app's goal page (the goal tree, its lines, the unlock mechanism), the side panel's goal rings, and the task
-   manager / product pages. Write a short list of every place that reads `goalId` on sessions, `parentIds`,
-   `targetCount`, `components`, `current`, `business`, unlocks or tree lines.
-2. Take a backup of the Firestore planner records (`sync/planner` and every `sync/planner_YYYY-MM`) to a dated
-   JSON file before any change to the data. Nothing in this plan deletes old fields from the data; old fields are
-   only no longer used.
+1. Read the current code: the shared `planner-logic.js` / `planner-data.js` (Coath/shared); the Planner app's
+   calendar, saved sessions (templates), day formats, goal page (tree, lines, unlocks); the side panel; the task
+   manager's business plans, their stages and tasks; product pages. Write a short list of every place that reads
+   `goalId` on sessions, `parentIds`, `targetCount`, `components`, `current`, `business`, templates, day formats,
+   unlocks or tree lines, and how business-plan tasks are stored.
+2. Back up the Firestore planner records (`sync/planner`, every `sync/planner_YYYY-MM`) and the task manager's
+   records to a dated JSON file. Nothing in this plan deletes old data; old fields are only no longer used.
 
-## Part 1 — Task bank (data layer already written)
+## Part 1 — Task bank
 
-The data-layer part is done and tested, but in ETI's copy of the shared files, on ETI's branch
-`claude/peaceful-sagan-jkomyy` (commit "Planner: task bank data layer"):
-- `Files/planner-shared/planner-data.js`: a `bank` list in `sync/planner` (`bank.<id>`), and `scheduleBank(bankId, session)`
-  which turns a bank item into a dated session and removes it from the bank in one write.
-- `Files/planner-shared/planner-logic.js`: `bankItem()`, `bankByProduct()`, `bankFor()`, `sessionFromBankItem()`.
-- `Files/planner-shared/test/bank.test.mjs`: tests with an in-memory Firestore.
+### What it is
+One place for every task, called **Task bank**, with two sections:
+- **Personal**: all personal tasks and errands. A flat list (optional simple categories later if wanted).
+- **Business**: all business tasks, grouped as:
+  - **By plan**: tasks that belong to a business plan, under *plan → stage*. These are the tasks of the business
+    plans' stages in the task manager — the bank shows them, it does not copy them (one task, one place in the data).
+  - **Unattached**: tasks not in any plan. Each still has a **product** (ETI, Coath, …). Grouped by product.
+- Quick add: title + Business/Personal; for Business, a product (and optionally a plan + stage).
+- Moving an unattached task into a plan stage (and back) is a drag or a menu choice.
+- This is where "add to the tasks …" ideas go.
 
-To do:
-1. Apply the same change to Coath/shared (the original), then make ETI's copy match it again (Coath's test that
-   compares the copies must pass). Move the test into Coath's test setup.
-2. Decide what "product" is. Today a bank item's product is a goal id (`goalId`). With Part 2, a product should be its
-   own short list ("products": ETI, Coath, …) rather than a goal. Recommended: add a `products` list
-   `{ id, name, color }` and give bank items `productId` instead of `goalId`; check whether the existing `kinds`
-   list already is this.
-3. Planner app: a **Task bank** screen — quick add (title + product), grouped by product, edit / delete,
-   **Schedule** (pick a day, optional length → `scheduleBank`). Works on the phone.
-4. Coath task manager: a Bank tab with the same groups; each product page shows that product's bank items.
-5. Later, optional: "Claude, add to the tasks …". Either Claude writes to Firestore with a limited credential
-   (only the `sync` collection), or appends to a `bank-inbox.json` file that a **Sync** button imports
-   (each item has an id, so importing twice adds nothing). Not needed for the rest.
+### Data
+- The data-layer start is already written and tested, in ETI's copy of the shared files on ETI's branch
+  `claude/peaceful-sagan-jkomyy` (commit "Planner: task bank data layer"): a `bank` list in `sync/planner`,
+  helpers in `planner-logic.js`, tests in `Files/planner-shared/test/bank.test.mjs`. Apply it to Coath/shared
+  (the original) and make ETI's copy match again (Coath's copy-compare test must pass).
+- Change it to the new shape: a bank item `{ id, title, notes, area: "business" | "personal", productId, planId,
+  planStageId, done, doneAt, created, due? }`. `productId` for unattached business tasks; `planId`/`planStageId`
+  when it belongs to a plan. Read Part 0 first: if business-plan tasks already live in the task manager's own
+  records, the bank should **read those** for "By plan" and only store unattached + personal tasks itself.
+- `products`: a short list `{ id, name, color }` (check first whether the existing `kinds` already is this).
+- **Drop** `scheduleBank` / `sessionFromBankItem` (tasks no longer become calendar sessions, see Part 3).
+  Instead: tasks are ticked off during a session; a task with a `due` date shows as a **deadline** on the calendar.
+
+### Screens
+- Planner app: **Task bank** screen with the Business / Personal sections and the groups above.
+- Coath task manager: the same bank as a tab; each product page shows its unattached tasks plus its plans' tasks.
+- Later, optional: "Claude, add to the tasks …" — Claude writes to Firestore with a limited credential (only the
+  `sync` collection), or appends to a `bank-inbox.json` that a **Sync** button imports (ids make a double import harmless).
 
 ## Part 2 — Goals made simpler
 
@@ -54,51 +66,76 @@ What stays: short-term goals, long-term goals, progress bars, current goals show
 What goes: sessions linked to goals for progress, the lines between goals, the unlock mechanism.
 
 ### 2a. A short-term goal = its steps
-- A short-term goal gets `steps: [{ id, text, done }]`. Progress = steps done / all steps.
-  No steps: the goal is a single tick (done / not done).
-- Sessions no longer count toward goal progress. Remove the "link this session to a goal" step from making a
-  session (keep the old `goalId` on old sessions in the data; just stop using it for progress).
+- `steps: [{ id, text, done }]`. Progress = steps done / all steps. No steps: a single done / not done tick.
+- Sessions no longer count toward goal progress (old `goalId` on old sessions stays in the data, unused).
 - Goal page: add, rename, reorder, tick and delete steps; the bar updates at once.
 
 ### 2b. A long-term goal = a group of short-term goals
-- A long-term goal is only a container: it lists its short-term goals; its bar = how many of them are done
-  (or the mean of their bars — pick one and show it the same everywhere).
-- A short-term goal belongs to at most one long-term goal (use the existing `parentIds`, first entry; or a
-  single `longId` — pick the simpler one after Part 0).
-- Long-term goals are **not** placed in stages. They show as icons with their bars **at the top of the goal page**.
+- Only a container; its bar comes from its short-term goals. A short-term goal is in at most one long-term goal.
+- Long-term goals are not placed in stages. They show as icons with their bars **at the top of the goal page**.
 
 ### 2c. Stages instead of the goal tree
-- New list `stages: [{ id, title }]` with an order; a short-term goal has `stageId` (or none = it is in the
-  **goal bank**). One stage is the **current** stage (e.g. `daySettings.currentStage`).
-- Goal page layout: long-term goal icons + bars on top; then the stages as columns/sections in order; then the goal bank.
-- Drag a short-term goal between stages, or between a stage and the goal bank.
-- **Create next stage** button after the last stage. Inside a stage: **Add from goal bank**, and add a new goal.
-- The main planner (and the side panel's rings) show the goals of the **current** stage, like the current goals now.
-- Mark a stage done / make the next one current (no automatic unlocking).
-- Remove the tree lines and the unlock mechanism (code and UI). Old unlock data stays in the records, unused.
+- `stages: [{ id, title }]` in order; a short-term goal has `stageId` (none = in the **goal bank**).
+  One **current** stage (e.g. `daySettings.currentStage`).
+- Goal page: long-term icons + bars on top; the stages in order; then the goal bank.
+- Drag short-term goals between stages and the goal bank. **Create next stage** after the last stage.
+  In a stage: **Add from goal bank** and add a new goal.
+- The main planner shows the **current** stage's goals. Mark a stage done / make the next one current by hand.
+- Remove the tree lines and the unlock mechanism (code and UI).
 
-### 2d. Moving the existing goals
-A one-time step, run after the backup, shown to the owner before it writes:
-- Short-term goals: no steps yet (old `targetCount` is ignored; if it is useful, offer to turn it into N empty
-  steps — ask). Goals already complete stay done.
-- Goals marked `current` → put into a first stage "Now", made the current stage. Other short-term goals → goal bank.
+### 2d. Moving the existing goals (one time, after the backup, shown before it writes)
+- Short-term goals start with no steps (offer to turn an old `targetCount` into N empty steps — ask).
+  Goals already complete stay done.
+- Goals marked `current` → a first stage "Now", made current. Other short-term goals → goal bank.
 - Long-term goals keep their short-term goals through `parentIds`.
 
-### Open questions for the owner (ask before Part 2)
-1. **Skills**: skill goals get XP from done sessions linked to them. Keep that (skills are the one place
-   sessions still link), or turn skills into normal goals with steps?
-2. Long-term bar: count of finished short-term goals, or the mean of their bars?
-3. Is the goal bank the same thing as the task bank, or separate? (This plan keeps them separate:
-   tasks become sessions, goals go into stages.)
-4. Product = a new `products` list, or the existing `kinds`?
+## Part 3 — Sessions become live, timed work; the calendar only has events and deadlines
+
+### What goes
+- Saved sessions (templates) and the day format system: removed from the app (data kept, unused).
+- Sessions as blocks on the calendar: gone. Old dated sessions stay in the records; show them read-only in history.
+
+### Calendar
+- Shows only **events** (appointments at a set time) and **deadlines** (a deadline item, and any bank task or
+  goal with a due date). Nothing else.
+
+### Start session
+1. A **Start session** button (main planner, and easy to reach on the phone).
+2. Before starting: pick the **session kind** (Business, Personal / errands, Workout, Study; the list is editable).
+3. **Start** starts a clock. **Pause** / **Resume**; **End** saves the session.
+4. While it runs, the screen shows what this kind of session is for, and everything can be ticked off as you go:
+   - **Business**: all business tasks from the task bank, by plan → stage and unattached by product.
+   - **Personal**: all personal tasks.
+   - **Workout**: pick a workout (e.g. Leg day); it shows that workout's exercises (sets / reps) to tick off.
+     Workouts are a small editable list `{ id, name, exercises: [{ name, sets, reps, note }] }`.
+   - **Study**: the study goals of the **current stage**, with their steps and bars, the stage view and the
+     long-term bars; tick steps as you go.
+5. Ending saves a **session log** entry: `{ id, date, kind, workoutId?, startedAt, endedAt, activeMs (without
+   pauses), ticked: [what was ticked in it] }`, in the month record like dated items now.
+6. A session survives closing the app / switching device: the running state (start time, pauses) is saved, so the
+   clock is right when the app opens again.
+
+### Day progression
+- A **Day progression** button: for the day, each session (kind, time spent without pauses), total time per kind,
+  what was ticked, goal progress that changed, and skill progress.
+
+## Open questions for the owner (ask before the part they belong to)
+1. **Skills** (Part 2/3): skill XP used to come from done sessions linked to a skill. New idea: XP from session
+   time of a kind (e.g. Study time → the study skill, Workout time → fitness), or from ticked goal steps. Which?
+2. Long-term bar (Part 2): count of finished short-term goals, or the mean of their bars?
+3. Goal bank vs task bank: this plan keeps them separate (tasks are ticked in sessions; goals go into stages). OK?
+4. Product (Part 1): a new `products` list, or the existing `kinds`?
+5. Study session (Part 3): only the current stage's goals, or also a way to pick any goal?
+6. Does a ticked task stay visible (crossed out) until the session ends, then leave the bank? Recommended: yes,
+   and done tasks are kept in a "Done" view, not deleted.
 
 ## Order of work
-1. Part 0 (read + backup).
-2. Part 1 steps 1–2 (shared data layer in Coath + ETI copy match), together with the data part of 2a–2c
-   (`steps`, `stages`, `stageId`, progress functions), since they change the same shared files. Tests for each.
-3. Part 2 goal page (stages, drag, long-term icons) and removal of lines / unlocks.
-4. Part 2d move of the existing goals.
-5. Part 1 screens: Task bank in the Planner, Bank tab in the task manager, product pages.
+1. Part 0 (read + back up).
+2. Shared data layer, in Coath/shared, with tests, ETI's copy made to match: bank (new shape), products,
+   steps / stages / `stageId`, workouts, session log, deadlines. They change the same files, so together.
+3. Part 2 goal page (stages, drag, long-term icons) and removal of lines / unlocks; then 2d (move old goals).
+4. Part 1 screens: Task bank in the Planner, bank tab in the task manager, product pages.
+5. Part 3: calendar to events + deadlines only, remove saved sessions / day formats, Start session, Day progression.
 6. Optional: Claude capture.
 
 After each step: run the tests, try it on the phone, commit.
