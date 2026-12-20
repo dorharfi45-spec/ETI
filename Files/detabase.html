@@ -6,7 +6,7 @@
 // PANEL MODE (B241) — "?panel=eti": the Coath Control Panel shows the app as if new and
 // never used. Nothing the owner saved is read and nothing is kept: storage lives in memory, IndexedDB goes to
 // throwaway databases ("panel-mode:<name>") emptied at every start, no cloud sync (the Firebase module is
-// skipped), no offline helper, English. The built-in lessons load as for a new user (they are part of the app;
+// skipped), no offline helper, English unless the address says "&lang=he" (B309). The built-in lessons load as for a new user (they are part of the app;
 // its tools need them). Without the parameter nothing here runs.
 window.PANEL = (function () { var m = /[?&]panel=(eti)(&|$)/.exec(location.search); return m ? m[1] : ""; })();
 if (window.PANEL) (function () {
@@ -2389,7 +2389,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B308</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B309</span>
     </div>
   </div>
 </div>
@@ -20148,8 +20148,14 @@ function __detabaseMain() {
     $("langSw").textContent = LANG === "he" ? "🌐 English" : "🌐 עברית";
     $("langSw").classList.add("no-tr");
     $("langSw").addEventListener("click", function () {
-      try { localStorage.setItem("detabase.lang", LANG === "he" ? "en" : "he"); } catch (e) {}
+      var to = LANG === "he" ? "en" : "he";
       window.__detabaseWillReload("language switch");
+      if (window.PANEL) {                    // panel mode: storage is in memory, so the choice goes in the address
+        var s = location.search.replace(/([?&])lang=[^&]*&?/, "$1").replace(/[?&]$/, "");
+        location.replace(location.pathname + s + (to === "he" ? (s ? "&" : "?") + "lang=he" : "") + location.hash);
+        return;
+      }
+      try { localStorage.setItem("detabase.lang", to); } catch (e) {}
       location.reload();
     });
   }
@@ -20427,7 +20433,11 @@ if (!window.PANEL && "serviceWorker" in navigator) navigator.serviceWorker.regis
 // swapped. Nothing saved ever changes: the owner's data and the method copies stay English.
 // The owner's own items: store.altNames = { refKey: name in the other language } (heOwnerNames).
 // =========================================================
-var LANG = (function () { try { return localStorage.getItem("detabase.lang") === "he" ? "he" : "en"; } catch (e) { return "en"; } })();
+// Panel mode keeps nothing, so there the language rides in the address instead: "&lang=he" (B309).
+var LANG = (function () {
+  if (window.PANEL) return /[?&]lang=he(&|$)/.test(location.search) ? "he" : "en";
+  try { return localStorage.getItem("detabase.lang") === "he" ? "he" : "en"; } catch (e) { return "en"; }
+})();
 var HE = {}, HE_D = new Map(), HE_RE = [];
 function heLoad() {
   if (LANG !== "he") return Promise.resolve();
