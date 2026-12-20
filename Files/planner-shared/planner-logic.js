@@ -82,9 +82,7 @@ export function sessionDisplayTitle(d, s) {
 
 // ---- goals ----
 export function goalMode(g) { return g.mode || (g.long ? "long" : "short"); }
-export function goalBiz(g) { return !!(g && g.business === true && goalMode(g) === "short"); }   // old business plans (gone after the move)
 export function shortGoalsOf(d, parentId) { return d.goals.filter((x) => goalMode(x) === "short" && (x.parentIds || []).indexOf(parentId) >= 0); }
-export function goalSessions(d, goalId) { return d.sessions.filter((s) => s.goalId === goalId); }
 export function skillsList(d) { return d.goals.filter((g) => goalMode(g) === "skill"); }
 
 // XP = minutes of done sessions
@@ -126,7 +124,8 @@ export function totalSkillXp(d) {
   return Math.round(total);
 }
 
-// progress: short = done sessions / target; long = mean of its short goals; skill = its level
+// progress (plan 2026-12-20, Part 2): short = its steps done / all (no steps: its done tick); long = mean of its
+// short goals; skill = its level (XP from old done sessions: frozen, owner 2026-12-21)
 export function goalProgress(d, g) {
   const m = goalMode(g);
   if (m === "skill") { const p = progressAtXp(skillXp(d, g.id)); p.mode = "skill"; return p; }
@@ -137,13 +136,19 @@ export function goalProgress(d, g) {
     kids.forEach((k) => { const p = goalProgress(d, k).pct; sum += p; if (p >= 100) complete++; });
     return { mode: "long", total: kids.length, done: complete, pct: Math.round(sum / kids.length), kids: kids.length };
   }
-  const sess = goalSessions(d, g.id);
-  const total = goalBiz(g) ? sess.length : (g.targetCount || sess.length || 0);
-  const done = sess.filter((s) => s.done).length;
-  return { mode: "short", total, done, pct: total ? Math.min(100, Math.round(done / total * 100)) : 0 };
+  const steps = g.steps || [];
+  if (!steps.length) { const done = g.done ? 1 : 0; return { mode: "short", total: 0, done, pct: done * 100 }; }
+  const done = steps.filter((x) => x.done).length;
+  return { mode: "short", total: steps.length, done, pct: Math.round(done / steps.length * 100) };
 }
 export function goalIsComplete(d, g) { return !!g && (!!g.done || goalProgress(d, g).pct >= 100); }
-// the side panel's rings: short goals marked current and not finished
-export function currentShortGoals(d) {
-  return d.goals.filter((g) => goalMode(g) === "short" && g.current && !goalIsComplete(d, g));
+// ---- goal stages ----
+// planner list "stages" [{ id, title, done }] in their saved order; a short goal's stageId puts it in one;
+// daySettings.currentStage = the current one (else the first not done)
+export function stageGoals(d, stageId) { return d.goals.filter((g) => goalMode(g) === "short" && g.stageId === stageId); }
+export function currentStage(d) {
+  const st = d.stages || [], pick = d.daySettings && d.daySettings.currentStage;
+  return st.find((s) => s.id === pick) || st.find((s) => !s.done) || null;
 }
+// the goals worked on now: the current stage's short goals that are not finished (rings, Working on now, Study)
+export function currentGoals(d) { const s = currentStage(d); return s ? stageGoals(d, s.id).filter((g) => !goalIsComplete(d, g)) : []; }
