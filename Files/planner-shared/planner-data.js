@@ -3,8 +3,12 @@
 //
 // Records (Firestore, collection "sync", the same place ETI already syncs to):
 //   sync/planner          { v, templates:{id:item}, dayFormats:{}, goals:{}, kinds:{}, sessions:{} (undated only),
-//                           daySettings:{}, order:{templates:[ids], dayFormats:[], goals:[]}, months:{"YYYY-MM": true} }
-//   sync/planner_YYYY-MM  { sessions:{id:item}, events:{id:item} }   (dated items of that month)
+//                           bank:{} (the task bank), stages:{} (goal stages), workouts:{}, sessionKinds:{},
+//                           daySettings:{} (also currentStage, running = the live session), order:{templates:[ids],
+//                           dayFormats:[], goals:[], stages:[], workouts:[], sessionKinds:[]}, months:{"YYYY-MM": true} }
+//   sync/planner_YYYY-MM  { sessions:{id:item}, events:{id:item}, sessionLog:{id:item} }   (dated items of that month)
+// Plan 2026-12-20 (task bank, goal stages, live sessions) added bank / stages / workouts / sessionKinds / sessionLog;
+// their shapes and rules are in bank-logic.js, goal-logic.js and session-logic.js.
 // Every item is written alone (field path "<list>.<id>"), stamped with u = when it changed, so two devices
 // never overwrite each other's other items; the same item changed on two devices: the later write wins.
 // Offline: Firestore's own cache keeps the data and queues writes (see firebase.js); this file doesn't care.
@@ -13,16 +17,18 @@
 
 import { monthOf, uid } from "./planner-logic.js";
 
-export const LISTS = ["sessions", "events", "templates", "dayFormats", "goals", "kinds"];
+export const LISTS = ["sessions", "events", "templates", "dayFormats", "goals", "kinds", "bank", "stages", "workouts", "sessionKinds", "sessionLog"];
+export const ORDERED = ["templates", "dayFormats", "goals", "stages", "workouts", "sessionKinds"];   // lists with a saved order
+const PREFIX = { events: "pe_", sessions: "ps_", bank: "pb_", stages: "pst_", workouts: "pw_", sessionKinds: "psk_", sessionLog: "plg_" };
 const ID_OK = /^\w+$/;                       // letters, digits, _ : safe inside a field path
 const MONTH_OK = /^\d{4}-\d{2}$/;
 const DATE_OK = /^\d{4}-\d{2}-\d{2}$/;
 export const MAIN_ID = "planner";
 export const monthId = (ym) => "planner_" + ym;
 
-// which record an item lives in: dated sessions and events in their month ("YYYY-MM"), the rest in "main"
+// which record an item lives in: dated sessions, events and session log entries in their month ("YYYY-MM"), the rest in "main"
 export function placeOf(list, item) {
-  if (list === "events" || (list === "sessions" && item.date)) {
+  if (list === "events" || list === "sessionLog" || (list === "sessions" && item.date)) {
     if (!DATE_OK.test(String(item.date))) throw new Error("planner: bad date " + item.date);
     return monthOf(item.date);
   }
@@ -97,13 +103,14 @@ export function createPlanner({ fs, db, now = () => Date.now() }) {
     const v = {
       templates: vals(m.templates), dayFormats: vals(m.dayFormats), goals: vals(m.goals), kinds: vals(m.kinds),
       sessions: vals(m.sessions), events: [],
+      bank: vals(m.bank), stages: vals(m.stages), workouts: vals(m.workouts), sessionKinds: vals(m.sessionKinds), sessionLog: [],
       daySettings: Object.assign({}, m.daySettings), order: Object.assign({}, m.order),
     };
     Object.keys(docs.months).sort().forEach((ym) => {
       const md = docs.months[ym] || {};
-      v.sessions.push(...vals(md.sessions)); v.events.push(...vals(md.events));
+      v.sessions.push(...vals(md.sessions)); v.events.push(...vals(md.events)); v.sessionLog.push(...vals(md.sessionLog));
     });
-    ["templates", "dayFormats", "goals"].forEach((k) => {           // saved order first, the rest by when made
+    ORDERED.forEach((k) => {                                         // saved order first, the rest by when made
       const rank = {}; (v.order[k] || []).forEach((id, i) => { rank[id] = i; });
       v[k].sort((a, b) => (a.id in rank ? rank[a.id] : 1e9) - (b.id in rank ? rank[b.id] : 1e9));
     });
@@ -139,7 +146,7 @@ export function createPlanner({ fs, db, now = () => Date.now() }) {
   // `saved` promise (true once the cloud has it)
   function put(list, item) {
     checkList(list);
-    const it = cleanItem(Object.assign({}, item, { id: item.id || uid(list === "events" ? "pe_" : list === "sessions" ? "ps_" : "pl_") }));
+    const it = cleanItem(Object.assign({}, item, { id: item.id || uid(PREFIX[list] || "pl_") }));
     if (!ID_OK.test(it.id)) throw new Error("planner: bad id " + it.id);
     it.u = now();
     const place = placeOf(list, it), was = whereNow(list, it.id), b = fs.writeBatch(db);
@@ -170,8 +177,17 @@ export function createPlanner({ fs, db, now = () => Date.now() }) {
     b.set(mainRef, { daySettings: cleanItem(patch) }, { merge: true });
     return send(b, "day settings");
   }
+  // the live session (session-logic.js): replaced whole, never merged (a merge would keep fields of the last
+  // one, e.g. its workout); null = none running. Returns the promise of the cloud's answer.
+  function setRunning(run) {
+    if (closed) throw new Error("planner: closed");
+    const b = fs.writeBatch(db);
+    b.set(mainRef, {}, { merge: true });
+    b.update(mainRef, "daySettings.running", run ? cleanItem(run) : null);
+    return send(b, "running session");
+  }
   function setOrder(list, ids) {
-    if (["templates", "dayFormats", "goals"].indexOf(list) < 0) throw new Error("planner: no order for " + list);
+    if (ORDERED.indexOf(list) < 0) throw new Error("planner: no order for " + list);
     const b = fs.writeBatch(db);
     b.set(mainRef, {}, { merge: true });
     b.update(mainRef, "order." + list, ids.slice());
@@ -182,7 +198,7 @@ export function createPlanner({ fs, db, now = () => Date.now() }) {
     ready,                                   // resolves once the main record and every month have arrived
     data,                                    // the planner as lists (don't change what it returns)
     get: (list, id) => (data()[list] || []).find((x) => x.id === id) || null,
-    put, putMany, remove, setSettings, setOrder,
+    put, putMany, remove, setSettings, setRunning, setOrder,
     onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     onError(fn) { errorListeners.add(fn); return () => errorListeners.delete(fn); },
     flushed: () => Promise.all([...sending]),   // resolves when every write so far has reached the cloud
