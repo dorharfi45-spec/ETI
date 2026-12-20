@@ -13,6 +13,8 @@ Words used in this plan:
 - **Long-term goal**: a group of short-term goals. Nothing else.
 - **Goal bank**: short-term goals that are not in any stage yet.
 - **Business plan / plan stage**: the business plans and their stages that already exist in Coath's task manager.
+- **Identity**: what a task or plan is *about*. For now the only identities are the **products** (ETI, Coath, …);
+  later more identity types can be added (management, marketing, maintenance — when those Coath pages exist).
 - **Session**: a live, timed piece of work started with **Start session** (Part 3). Not a calendar block any more.
 - **Calendar**: only **events** (appointments at a set time) and **deadlines**.
 
@@ -36,8 +38,10 @@ One place for every task, called **Task bank**, with two sections:
 - **Business**: all business tasks, grouped as:
   - **By plan**: tasks that belong to a business plan, under *plan → stage*. These are the tasks of the business
     plans' stages in the task manager — the bank shows them, it does not copy them (one task, one place in the data).
-  - **Unattached**: tasks not in any plan. Each still has a **product** (ETI, Coath, …). Grouped by product.
-- Quick add: title + Business/Personal; for Business, a product (and optionally a plan + stage).
+  - **Unattached**: tasks not in any plan. Each still has an **identity** (a product for now). Grouped by identity.
+- Quick add: title + Business/Personal; for Business, an identity (and optionally a plan + stage).
+- **Identity filter**: the same filter (pick one or more identities) in the task manager, the Planner's task bank and
+  the Business session screen; it shows every task with that identity, in plans and unattached.
 - Moving an unattached task into a plan stage (and back) is a drag or a menu choice.
 - This is where "add to the tasks …" ideas go.
 
@@ -46,17 +50,22 @@ One place for every task, called **Task bank**, with two sections:
   `claude/peaceful-sagan-jkomyy` (commit "Planner: task bank data layer"): a `bank` list in `sync/planner`,
   helpers in `planner-logic.js`, tests in `Files/planner-shared/test/bank.test.mjs`. Apply it to Coath/shared
   (the original) and make ETI's copy match again (Coath's copy-compare test must pass).
-- Change it to the new shape: a bank item `{ id, title, notes, area: "business" | "personal", productId, planId,
-  planStageId, done, doneAt, created, due? }`. `productId` for unattached business tasks; `planId`/`planStageId`
+- Change it to the new shape: a bank item `{ id, title, notes, area: "business" | "personal", identityId, planId,
+  planStageId, done, doneAt, created, due? }`. `identityId` for unattached business tasks; `planId`/`planStageId`
   when it belongs to a plan. Read Part 0 first: if business-plan tasks already live in the task manager's own
   records, the bank should **read those** for "By plan" and only store unattached + personal tasks itself.
-- `products`: a short list `{ id, name, color }` (check first whether the existing `kinds` already is this).
+- `identities`: one list `{ id, name, type, color }`, with `type: "product"` for every entry for now. Other types
+  (management, marketing, maintenance) get added later without any change to tasks or filters.
+  A **business plan has an identity**; its tasks take the plan's identity (a task only stores its own when it is
+  unattached). So one filter covers plans and unattached tasks alike, and an identity is set once per plan.
+  Check in Part 0 whether Coath already has a products list to start this from.
 - **Drop** `scheduleBank` / `sessionFromBankItem` (tasks no longer become calendar sessions, see Part 3).
   Instead: tasks are ticked off during a session; a task with a `due` date shows as a **deadline** on the calendar.
 
 ### Screens
 - Planner app: **Task bank** screen with the Business / Personal sections and the groups above.
-- Coath task manager: the same bank as a tab; each product page shows its unattached tasks plus its plans' tasks.
+- Coath task manager: the same bank as a tab, with the identity filter; each product page shows every task with
+  that product identity (its plans' tasks and its unattached tasks).
 - Later, optional: "Claude, add to the tasks …" — Claude writes to Firestore with a limited credential (only the
   `sync` collection), or appends to a `bank-inbox.json` that a **Sync** button imports (ids make a double import harmless).
 
@@ -104,12 +113,15 @@ What goes: sessions linked to goals for progress, the lines between goals, the u
 2. Before starting: pick the **session kind** (Business, Personal / errands, Workout, Study; the list is editable).
 3. **Start** starts a clock. **Pause** / **Resume**; **End** saves the session.
 4. While it runs, the screen shows what this kind of session is for, and everything can be ticked off as you go:
-   - **Business**: all business tasks from the task bank, by plan → stage and unattached by product.
+   - **Business**: all business tasks from the task bank, by plan → stage and unattached by identity, with the
+     identity filter.
    - **Personal**: all personal tasks.
+   - Ticked tasks stay visible, crossed out, until the session ends; then they leave the bank lists and go to a
+     **Done** view (kept, never deleted).
    - **Workout**: pick a workout (e.g. Leg day); it shows that workout's exercises (sets / reps) to tick off.
      Workouts are a small editable list `{ id, name, exercises: [{ name, sets, reps, note }] }`.
-   - **Study**: the study goals of the **current stage**, with their steps and bars, the stage view and the
-     long-term bars; tick steps as you go.
+   - **Study**: by default the study goals of the **current stage**, with their steps and bars, the stage view
+     and the long-term bars; tick steps as you go. A **Pick another goal** button lets you choose any goal instead.
 5. Ending saves a **session log** entry: `{ id, date, kind, workoutId?, startedAt, endedAt, activeMs (without
    pauses), ticked: [what was ticked in it] }`, in the month record like dated items now.
 6. A session survives closing the app / switching device: the running state (start time, pauses) is saved, so the
@@ -117,21 +129,22 @@ What goes: sessions linked to goals for progress, the lines between goals, the u
 
 ### Day progression
 - A **Day progression** button: for the day, each session (kind, time spent without pauses), total time per kind,
-  what was ticked, goal progress that changed, and skill progress.
+  what was ticked, and goal progress that changed. (Skill progress: see "Skills" below.)
 
-## Open questions for the owner (ask before the part they belong to)
-1. **Skills** (Part 2/3): skill XP used to come from done sessions linked to a skill. New idea: XP from session
-   time of a kind (e.g. Study time → the study skill, Workout time → fitness), or from ticked goal steps. Which?
-2. Long-term bar (Part 2): count of finished short-term goals, or the mean of their bars?
-3. Goal bank vs task bank: this plan keeps them separate (tasks are ticked in sessions; goals go into stages). OK?
-4. Product (Part 1): a new `products` list, or the existing `kinds`?
-5. Study session (Part 3): only the current stage's goals, or also a way to pick any goal?
-6. Does a ticked task stay visible (crossed out) until the session ends, then leave the bank? Recommended: yes,
-   and done tasks are kept in a "Done" view, not deleted.
+## Decisions (owner, 2026-12-20)
+1. **Skills**: leave them as they are for now — don't rework skill XP in this plan. They will later be merged with
+   ETI's "bubble up" system (a separate plan). Keep whatever skill XP needs working; if removing linked sessions
+   would break it, keep the minimum to leave skills unchanged and say so.
+2. **Long-term goal bar** = the average of its short-term goals' bars.
+3. **Goal bank and task bank stay separate.**
+4. **Identity** (see the word list and Part 1): products only for now, more identity types later; one filter in the
+   task manager, the Planner's bank and the session screen.
+5. **Study session**: current stage's goals by default; a **Pick another goal** button to choose any goal.
+6. **Ticked tasks**: crossed out until the session ends, then into a **Done** view; never deleted.
 
 ## Order of work
 1. Part 0 (read + back up).
-2. Shared data layer, in Coath/shared, with tests, ETI's copy made to match: bank (new shape), products,
+2. Shared data layer, in Coath/shared, with tests, ETI's copy made to match: bank (new shape), identities,
    steps / stages / `stageId`, workouts, session log, deadlines. They change the same files, so together.
 3. Part 2 goal page (stages, drag, long-term icons) and removal of lines / unlocks; then 2d (move old goals).
 4. Part 1 screens: Task bank in the Planner, bank tab in the task manager, product pages.
