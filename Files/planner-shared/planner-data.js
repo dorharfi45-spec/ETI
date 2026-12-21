@@ -4,9 +4,12 @@
 // Records (Firestore, collection "sync", the same place ETI already syncs to):
 //   sync/planner          { v, templates:{id:item}, dayFormats:{}, goals:{}, kinds:{}, sessions:{} (undated only),
 //                           bank:{} (the task bank), stages:{} (goal stages), workouts:{}, sessionKinds:{},
-//                           daySettings:{} (also currentStage, running = the live session), order:{templates:[ids],
-//                           dayFormats:[], goals:[], stages:[], workouts:[], sessionKinds:[]}, months:{"YYYY-MM": true} }
-//   sync/planner_YYYY-MM  { sessions:{id:item}, events:{id:item}, sessionLog:{id:item} }   (dated items of that month)
+//                           targetPresets:{} (saved day targets), daySettings:{} (also currentStage, running = the live
+//                           session), order:{templates:[ids], dayFormats:[], goals:[], stages:[], workouts:[],
+//                           sessionKinds:[], targetPresets:[]}, months:{"YYYY-MM": true} }
+//   sync/planner_YYYY-MM  { sessions:{id:item}, events:{id:item}, sessionLog:{id:item}, dayTargets:{id:item} }
+//                         (dated items of that month)
+// Plan 2026-12-21 (progress window) added dayTargets / targetPresets: shapes in progress-logic.js.
 // Plan 2026-12-20 (task bank, goal stages, live sessions) added bank / stages / workouts / sessionKinds / sessionLog;
 // their shapes and rules are in bank-logic.js, goal-logic.js and session-logic.js.
 // Every item is written alone (field path "<list>.<id>"), stamped with u = when it changed, so two devices
@@ -17,18 +20,18 @@
 
 import { monthOf, uid } from "./planner-logic.js";
 
-export const LISTS = ["sessions", "events", "templates", "dayFormats", "goals", "kinds", "bank", "stages", "workouts", "sessionKinds", "sessionLog"];
-export const ORDERED = ["templates", "dayFormats", "goals", "stages", "workouts", "sessionKinds"];   // lists with a saved order
-const PREFIX = { events: "pe_", sessions: "ps_", bank: "pb_", stages: "pst_", workouts: "pw_", sessionKinds: "psk_", sessionLog: "plg_" };
+export const LISTS = ["sessions", "events", "templates", "dayFormats", "goals", "kinds", "bank", "stages", "workouts", "sessionKinds", "sessionLog", "dayTargets", "targetPresets"];
+export const ORDERED = ["templates", "dayFormats", "goals", "stages", "workouts", "sessionKinds", "targetPresets"];   // lists with a saved order
+const PREFIX = { events: "pe_", sessions: "ps_", bank: "pb_", stages: "pst_", workouts: "pw_", sessionKinds: "psk_", sessionLog: "plg_", dayTargets: "pdt_", targetPresets: "ptp_" };
 const ID_OK = /^\w+$/;                       // letters, digits, _ : safe inside a field path
 const MONTH_OK = /^\d{4}-\d{2}$/;
 const DATE_OK = /^\d{4}-\d{2}-\d{2}$/;
 export const MAIN_ID = "planner";
 export const monthId = (ym) => "planner_" + ym;
 
-// which record an item lives in: dated sessions, events and session log entries in their month ("YYYY-MM"), the rest in "main"
+// which record an item lives in: dated sessions, events, session log entries and day targets in their month ("YYYY-MM"), the rest in "main"
 export function placeOf(list, item) {
-  if (list === "events" || list === "sessionLog" || (list === "sessions" && item.date)) {
+  if (list === "events" || list === "sessionLog" || list === "dayTargets" || (list === "sessions" && item.date)) {
     if (!DATE_OK.test(String(item.date))) throw new Error("planner: bad date " + item.date);
     return monthOf(item.date);
   }
@@ -103,12 +106,12 @@ export function createPlanner({ fs, db, now = () => Date.now() }) {
     const v = {
       templates: vals(m.templates), dayFormats: vals(m.dayFormats), goals: vals(m.goals), kinds: vals(m.kinds),
       sessions: vals(m.sessions), events: [],
-      bank: vals(m.bank), stages: vals(m.stages), workouts: vals(m.workouts), sessionKinds: vals(m.sessionKinds), sessionLog: [],
+      bank: vals(m.bank), stages: vals(m.stages), workouts: vals(m.workouts), sessionKinds: vals(m.sessionKinds), sessionLog: [], dayTargets: [], targetPresets: vals(m.targetPresets),
       daySettings: Object.assign({}, m.daySettings), order: Object.assign({}, m.order),
     };
     Object.keys(docs.months).sort().forEach((ym) => {
       const md = docs.months[ym] || {};
-      v.sessions.push(...vals(md.sessions)); v.events.push(...vals(md.events)); v.sessionLog.push(...vals(md.sessionLog));
+      v.sessions.push(...vals(md.sessions)); v.events.push(...vals(md.events)); v.sessionLog.push(...vals(md.sessionLog)); v.dayTargets.push(...vals(md.dayTargets));
     });
     ORDERED.forEach((k) => {                                         // saved order first, the rest by when made
       const rank = {}; (v.order[k] || []).forEach((id, i) => { rank[id] = i; });
