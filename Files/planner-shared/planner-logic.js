@@ -83,8 +83,67 @@ export function goalProgress(d, g) {
   }
   const steps = g.steps || [];
   if (!steps.length) { const done = g.done ? 1 : 0; return { mode: "short", total: 0, done, pct: done * 100 }; }
-  const done = steps.filter((x) => x.done).length;
+  const done = steps.filter((x) => stepProgress(d, x).complete).length;
   return { mode: "short", total: steps.length, done, pct: Math.round(done / steps.length * 100) };
+}
+// ---- plan tasks, and goal steps made of tasks (plan 2026-12-21-goals-link-business-work.md) ----
+// A plan's tasks come from Coath's tasks copy (sync/coath-tasks) + the ticks waiting for Coath on the PC. A tick newer than
+// the task's last change (doneAt) shows instead of the copy's value, `pending` while Coath hasn't taken it (the phone's rule).
+export function planTasks(tasksCopy, ticks) {
+  const plans = {}; ((tasksCopy && tasksCopy.plans) || []).forEach((p) => { plans[p.id] = p; });
+  return ((tasksCopy && tasksCopy.tasks) || []).map((t) => {
+    const k = ticks && ticks[t.id], p = plans[t.plan];
+    const out = Object.assign({}, t, { identityId: (p && p.product) || t.product || "" });
+    return k && k.at > (t.doneAt || 0) ? Object.assign(out, { done: !!k.done, pending: !!k.done !== !!t.done }) : out;
+  });
+}
+// d.taskState = { tasksCopy (parsed), ticks } is given by the app (planner-data.js setTaskSource); without it a linked
+// task is unknown (not done, not "gone"). The last result is kept while the copy and the ticks are the same objects.
+let memo = { copy: null, ticks: null, list: [] };
+function planTasksOf(ts) {
+  if (memo.copy !== ts.tasksCopy || memo.ticks !== ts.ticks) memo = { copy: ts.tasksCopy, ticks: ts.ticks, list: planTasks(ts.tasksCopy, ts.ticks) };
+  return memo.list;
+}
+const planForm = (t) => ({ source: "plan", id: t.id, title: t.name || "", done: !!t.done, pending: !!t.pending, planName: t.planName || "", stageName: t.stageName || "", identityId: t.identityId || "" });
+const bankForm = (x) => ({ source: "bank", id: x.id, title: x.title || "", done: !!x.done, area: x.area || "personal", identityId: x.identityId || "" });
+// A task by its id, wherever it is now: a task keeps its id when it moves between the bank and a plan (plan 2026-12-22, stage 1).
+// In both for a moment (a move under way) = the plan's. → the task's form, or null
+export function findTask(d, id) {
+  const ts = d.taskState, t = ts && ts.tasksCopy ? planTasksOf(ts).find((x) => x.id === id) : null;
+  if (t) return planForm(t);
+  const x = (d.bank || []).find((b) => b.id === id);
+  return x ? bankForm(x) : null;
+}
+// the bank items that are not (also) a plan's task: every list of bank tasks starts from these
+export function bankOnly(d, tasksCopy) {
+  const inPlan = new Set(((tasksCopy && tasksCopy.tasks) || []).map((t) => t.id));
+  return (d.bank || []).filter((x) => !inPlan.has(x.id));
+}
+// One of a step's items → { tasks: [{ source: "bank" | "plan", id, title, done, ... }], gone (what it pointed at is deleted), unknown (Coath's copy not here yet) }
+// item = { kind: "bank" | "task" (one task, looked up by id: which of the two only says where it was when added) | "stage" (a plan's
+//   stage: all its tasks, also later ones), id }
+export function resolveItem(d, it) {
+  const ts = d.taskState, copy = ts && ts.tasksCopy;
+  if (it.kind !== "stage") { const t = findTask(d, it.id); return t ? { tasks: [t] } : copy ? { tasks: [], gone: true } : { tasks: [], unknown: true }; }
+  if (!copy) return { tasks: [], unknown: true };
+  const all = planTasksOf(ts);
+  const there = (copy.plans || []).some((p) => (p.stages || []).some((s) => s.id === it.id));
+  return there ? { tasks: all.filter((t) => t.stage === it.id).map(planForm) } : { tasks: [], gone: true };
+}
+// a step's tasks, each once (the same task in two items counts once)
+export function stepTasks(d, step) {
+  const seen = new Set(), out = [];
+  (step.items || []).forEach((it) => resolveItem(d, it).tasks.forEach((t) => { const k = t.source + ":" + t.id; if (!seen.has(k)) { seen.add(k); out.push(t); } }));
+  return out;
+}
+// a step's progress: a step with tasks = done when every one is done (a deleted or empty link keeps it open); a step
+// without any = its own tick (g.steps [{ id, text, done, items? }])
+export function stepProgress(d, step) {
+  const items = step.items || [];
+  if (!items.length) return { linked: false, total: 0, done: step.done ? 1 : 0, complete: !!step.done, gone: 0 };
+  const tasks = stepTasks(d, step), done = tasks.filter((t) => t.done).length;
+  const rs = items.map((it) => resolveItem(d, it)), bad = rs.some((r) => r.gone || r.unknown || !r.tasks.length);
+  return { linked: true, total: tasks.length, done, complete: !bad && tasks.length > 0 && done >= tasks.length, gone: rs.filter((r) => r.gone).length };
 }
 export function goalIsComplete(d, g) { return !!g && (!!g.done || goalProgress(d, g).pct >= 100); }
 // ---- goal stages ----

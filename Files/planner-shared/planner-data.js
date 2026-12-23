@@ -72,7 +72,7 @@ export function createPlanner({ fs, db, now = () => Date.now() }) {
   const monthRef = (ym) => fs.doc(db, "sync", monthId(ym));
   const docs = { main: null, months: {} };   // last snapshot data of each record
   const unsubs = {}, listeners = new Set(), errorListeners = new Set(), sending = new Set();
-  let view = null, closed = false, mainSeen = false, readyDone;
+  let view = null, closed = false, mainSeen = false, readyDone, taskSource = null;
   const ready = new Promise((r) => { readyDone = r; });
 
   function changed() {
@@ -117,6 +117,8 @@ export function createPlanner({ fs, db, now = () => Date.now() }) {
       const rank = {}; (v.order[k] || []).forEach((id, i) => { rank[id] = i; });
       v[k].sort((a, b) => (a.id in rank ? rank[a.id] : 1e9) - (b.id in rank ? rank[b.id] : 1e9));
     });
+    // Coath's plan tasks and ticks for goal steps made of tasks (planner-logic.js resolveItem): read live, never cached here
+    Object.defineProperty(v, "taskState", { get: () => (taskSource ? taskSource() : null), enumerable: false });
     view = v;
     return v;
   }
@@ -199,7 +201,9 @@ export function createPlanner({ fs, db, now = () => Date.now() }) {
 
   return {
     ready,                                   // resolves once the main record and every month have arrived
-    data,                                    // the planner as lists (don't change what it returns)
+    data,                                    // the planner as lists (don't change what it returns; d.taskState = setTaskSource's answer)
+    setTaskSource(fn) { taskSource = fn; },
+    refresh() { if (!closed) changed(); },   // tell the listeners something outside the records changed (Coath's copies: see setTaskSource)  // fn() → { tasksCopy (parsed), ticks } = Coath's copies (shared/coath-copies.js), so goal steps can see their tasks
     get: (list, id) => (data()[list] || []).find((x) => x.id === id) || null,
     put, putMany, remove, setSettings, setRunning, setOrder,
     onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
