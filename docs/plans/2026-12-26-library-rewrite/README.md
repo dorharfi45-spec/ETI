@@ -11,12 +11,12 @@ special, and stay short. He has asked for the letters several times. He does not
 
 | Part | State |
 |---|---|
-| mec11, mec12, mec14: 10 cards, English + Hebrew | done, letter check passes |
-| Methods pp_bi_mecwork, pp_bi_mecenergy, pp_bi_mecpower | done (letters in the first step) |
-| Everything else: 545 cards and tools, 189 methods | **not done** |
+| Mechanics, all 19 tabs (mec1–12, mec14–20): 71 cards, English + Hebrew | done, letter check passes |
+| Mechanics methods (`pp_bi_mec…`): 30 | done, letters in the first step, `--methods mec` passes |
+| Everything else | **not done** |
 
-`python3 tools/check_letters.py` flags 489 of 555 cards and tools. Some of those do explain the letter, in wording the
-check doesn't recognize. The check covers cards only, not methods, and not labels inside pictures.
+`tools/check_letters.py` checks cards, `--methods mec` checks methods. Before the rewrite it flagged 489 of 555 cards. Some of those do explain
+the letter, in wording the check doesn't recognize. It doesn't see labels inside pictures.
 
 ## Do it in this order
 
@@ -41,6 +41,18 @@ One subject at a time: rewrite, check, look at it in both languages, commit, add
   divided by n, quartile rule, arcsec range…). **Course notation wins** over the usual one, with one line saying so.
 - `.gitignore` mentions course PDFs in `Files/sources/`. If they are on this PC, use them for order and notation. Never commit them.
 
+## How a subject is written (since 2026-12-26)
+
+One text file per group of tabs in `tabs/` (format: the comment above `_old` in `tools/cards.py`), letters used again and again in
+`tabs/letters.txt`. Build: `python -c "import sys; sys.path.insert(0,'tools'); import cards; cards.build('<file>', '<tabs/letters.txt>')"` (needs lxml, `PYTHONUTF8=1`).
+All letters of a card end up in one list, wherever the `* ` lines stand. `k` lines and pictures are read from the **current** eti.html:
+to build a file that uses `k` a second time, first put the old content back. A changed card order is noted in `#biLinks` `"was"`,
+so devices follow it (`followCardOrder`). Table cells take formulas as `$...$`; plain text like `(1/2)MR²` comes out backwards in Hebrew.
+
+**The course book** is Kirsh, יסודות הפיסיקה (his PDFs in `Files/sources/`). Its chapter order is the tab order. Its letters are kept: torque `M`,
+angular momentum `J`, efficiency `E`, mechanical advantage `R`; a line in the card says what other books write.
+One difference: distance is `d` in mec11 (approved), the book prints `S`.
+
 ## Traps
 
 - Card ids (`data-id`) never change and are never reused for another subject: methods, his notes and his practice records point to them.
@@ -59,3 +71,5 @@ One subject at a time: rewrite, check, look at it in both languages, commit, add
   Fixed a bug in `texDraw`: a formula listed twice was drawn twice and lost its indices.
   Added `docs/CONTENT-RULES.md`, `tools/cards.py`, `tools/check_letters.py`, `CLAUDE.md`.
   On the branch `claude/work-energy-rewrite`, not merged into `main`.
+- **2026-12-26 (B322, B323)** Published the work and energy tabs. Rewrote the rest of Mechanics: mec1–10, mec15–20, and the letters of all its methods.
+  Added impulse, `M = Iα`, range and flight time. "Torque as a vector" is now "Torque and turning". Checked on screen in English and Hebrew, 820 and 375 px, light and dark.
