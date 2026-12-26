@@ -13,7 +13,7 @@ def letters(code):
     if ALONE.match(code): return set()
     s = unicodedata.normalize("NFD", code)
     s = re.sub(r"([\d⁰-⁹¹²³π])\s*(?:%s)(?:[⁰-⁹²³⁻]*)(?:\s*[/·]\s*\(?(?:%s)[²³]?(?:·(?:%s))?\)?)*(?![A-Za-z])" % (UNIT, UNIT, UNIT), r"\1 ", s)
-    s = re.sub(r"\b(?:%s)\b" % FUNC, " ", s)
+    s = re.sub(r"(?<![A-Za-z])(?:%s)(?![A-Za-z])" % FUNC, " ", s)
     s = re.sub(r"_\([A-Za-z]{3,}\)", "", s)                       # a word as an index (W_net) explains itself
     s = re.sub(r"[A-Za-z]{4,}", " ", s)                           # words
     s = re.sub(r"(?<![A-Za-z])d(?=[a-zθφ])", "", s)               # dx: x is what has to be explained

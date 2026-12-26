@@ -14,6 +14,7 @@ special, and stay short. He has asked for the letters several times. He does not
 | Mechanics, all 19 tabs (mec1–12, mec14–20): 71 cards, English + Hebrew | done, letter check passes |
 | Mechanics methods (`pp_bi_mec…`): 30 | done, letters in the first step, `--methods mec` passes |
 | Thermodynamics (mec13, mod2: 8 cards) and Waves (wav1–6: 21 cards), with their methods | done, letter check passes |
+| Optics (opt1–5: 17 cards), with its methods | done, letter check passes |
 | Everything else | **not done** |
 
 `tools/check_letters.py` checks cards, `--methods mec` checks methods. Before the rewrite it flagged 489 of 555 cards. Some of those do explain
@@ -75,3 +76,4 @@ One difference: distance is `d` in mec11 (approved), the book prints `S`.
 - **2026-12-26 (B322, B323)** Published the work and energy tabs. Rewrote the rest of Mechanics: mec1–10, mec15–20, and the letters of all its methods.
   Added impulse, `M = Iα`, range and flight time. "Torque as a vector" is now "Torque and turning". Checked on screen in English and Hebrew, 820 and 375 px, light and dark.
 - **2026-12-26 (B324)** Rewrote Thermodynamics and Waves. New: heat flow `H = kA(T₂ − T₁)/L` and thermal expansion (both from the book), `sin(kx − ωt)`. Fixed `v̄²` (it is the mean of the squares: now `v_(rms)²`).
+- **2026-12-26 (B325)** Rewrote Optics (opt1–5) with the book's `s`, `p`, `m`. Added Malus and the resolution angle; the thin-film card now says when bright and dark change places; flat mirror: it swaps front and back, not left and right.
