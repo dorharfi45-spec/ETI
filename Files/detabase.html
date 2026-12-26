@@ -1956,6 +1956,9 @@ if (window.PANEL) (function () {
   }
   .tool-title { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); font-weight: 700; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
   .tool-title::before { content: "▸"; }
+  .tool-title code, .tool-title .mono, .tool-title .ML__latex { text-transform: none; }   /* d must not turn into D */
+  [dir="rtl"] :is(.resultbox, .eqout .branch, .tool .btnrow button) { unicode-bidi: plaintext; }   /* "x ∈ [2, 11)" is maths: left to right in Hebrew too */
+  [dir="rtl"] .tool :is(input[type="number"], .flex:has(input[type="number"])) { direction: ltr; }   /* a solver's row is an equation */
 
   button {
     cursor: pointer;
@@ -2434,7 +2437,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B330</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B331</span>
     </div>
   </div>
 </div>

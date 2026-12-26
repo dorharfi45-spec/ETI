@@ -20,6 +20,7 @@ special, and stay short. He has asked for the letters several times. He does not
 | Functions, limits, derivatives (`fn`, `lm`, `dv`) | done (B328) |
 | Integrals and series (`in`: 41 cards, `se`: 32 cards), with their methods. **All of calculus now passes** | done, letter check passes (B329) |
 | Statistics, probability, combinatorics, random variables (`dst` 55 cards, `prb` 22, `cmb` 10, `rv` 24), with their methods | done, letter check passes (B330) |
+| Base: trigonometry (`s1`–`s6`, 25 cards), algebra (`a1`–`a3`, 11), with their methods (`al`, `tr`) | done, letter check passes (B331) |
 | Everything else | **not done** |
 
 `tools/check_letters.py` checks cards, `--methods mec` checks methods. Before the rewrite it flagged 489 of 555 cards. Some of those do explain
@@ -87,3 +88,4 @@ One difference: distance is `d` in mec11 (approved), the book prints `S`.
 - **2026-12-26 (B328)** Rewrote Functions (fn1–8), Limits (lm1–8) and Derivatives (dv1–13) and their 41 methods. Added the squeeze theorem, `(arcsin x)'`, and `sec²x` as another name for `1/cos²x`. A critical point must be inside the domain. `tools/cards.py` now keeps plain tables with their Hebrew cells. Checked on screen in Hebrew (820 px) and English (375 px).
 - **2026-12-26 (B329)** Rewrote Integrals (in1–18) and Series (se1–9) and their 31 methods. Substitution now uses the course book's `u` (it was `t`). Pressure is `P = ρgh` with the density in kg/m³. Added the average height of a graph and `∫ ln x dx`. Wide tables now scroll inside their card on a phone. All of calculus passes the letter check.
 - **2026-12-26 (B330)** Rewrote Descriptive statistics (dst1–15), Probability (prb1–9), Combinatorics (cmb1–5) and Random variables (rv1–9) with their 29 methods, in the course book's order and letters. The mean, the median and the standard deviation now come first in their tabs. Found and fixed an app bug since B158: a comment in the middle of a line had switched off the drawing of "n choose k" and of hats and tildes. `tools/cards.py` now keeps a card in the tab it is in when its id names another tab.
+- **2026-12-26 (B331)** Rewrote the base tabs Trigonometry (s1–s6) and Algebra (a1–a3) with their 9 methods. Fixed: `|E| ≤ 0` and `√f ≤ 0` do have a solution; the quadratic formula and the one-root case were missing; the radius is extended backwards for tan in QII and QIII. In Hebrew, solver rows, answers and the two angle tables now read left to right; tool titles no longer turn small letters into capitals. `tools/cards.py` keeps sliders and solvers as they are.

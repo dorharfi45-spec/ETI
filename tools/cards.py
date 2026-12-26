@@ -7,6 +7,7 @@ A block is (kind, english, hebrew); `math` in backticks, **bold**. Kinds:
 Hebrew text must use exactly the same `math` pieces as the English, in any order.
 """
 import json, re, html
+from html.parser import HTMLParser
 ETI, HE = "Files/content/eti.html", "Files/content/he.json"
 LETTERS = "What each letter means"
 
@@ -79,26 +80,60 @@ def save(t, j):
 # title English || Hebrew         a new title (the old one is kept as a keyword)      tags A, B      kw a, b
 # = / * / p / - / d  English || Hebrew        eq, sym, p, li, desc (see the top of this file)
 # * $key                          a letter from the dictionary: `$key English || Hebrew` lines at the top or in letters.txt
-# k 4                             the card's old line 4 (counted as in he.json: paragraphs and list lines), both languages
+# k 4                             the card's old line 4 (its paragraphs and list lines, those of a tool not counted), both languages
+# k= 4 / kd 4 / kp 4 / k- 4       the same, made a formula line, a plain line, an explanation or a list line
+# tools                           the card's sliders, solvers and their buttons, as they are (the app finds them by id)
+# whole                           a tool that is a card by itself (class="tool"): kept as it is; only * lines may follow
 # svg 0 / table 0 / tree 0        the card's old picture, table or tree number 0, as it is; `svg 0 of <card id>` from another card
 # !<method id> <part id>          then * lines: the letters go at the end of that part's text
 # +<part id> English || Hebrew    under a ! line: that part's text is replaced (\n for a new line)
+class _Tree(HTMLParser):
+    """every element of a piece of HTML with its place: [tag, attrs, start, inner start, inner end, end, parent]"""
+    def __init__(self, src):
+        super().__init__(convert_charrefs=False); self.els, self.open_ = [], []; self.at0 = [0]
+        for l in src.split("\n"): self.at0.append(self.at0[-1] + len(l) + 1)
+        self.src = src; self.feed(src); self.close()
+    def _pos(self): l, c = self.getpos(); return self.at0[l - 1] + c
+    def handle_starttag(self, tag, attrs):
+        p = self._pos(); e = p + len(self.get_starttag_text()); self.els.append([tag, dict(attrs), p, e, e, e, self.open_[-1] if self.open_ else None])
+        if tag not in ("input", "br", "img", "hr"): self.open_.append(self.els[-1])
+    def handle_startendtag(self, tag, attrs):
+        p = self._pos(); e = p + len(self.get_starttag_text()); self.els.append([tag, dict(attrs), p, e, e, e, self.open_[-1] if self.open_ else None])
+    def handle_endtag(self, tag):
+        while self.open_:
+            x = self.open_.pop(); x[4] = self._pos(); x[5] = self.src.index(">", x[4]) + 1
+            if x[0] == tag: break
+
+def _heb(e):                                                    # HE_BLOCKS in detabase.html: what he.json's "b" counts
+    c = (e[1].get("class") or "").split(); return e[0] in ("h4", "h3", "h5", "p", "li", "td", "th", "dt", "dd", "figcaption", "summary", "caption", "label") or "tool-title" in c or "note" in c
+
 def _old(t, cid):
-    from lxml import html as LH
-    m = re.search(r'<div data-id="%s".*?(?=\n<div data-id=|\n</section>)' % re.escape(cid), t, re.S)
+    m = re.search(r'<div data-id="%s".*?(?=\n\s*<div data-id=|\n</section>)' % re.escape(cid), t, re.S)
     if not m: return None
-    src = m[0]; ln = []
-    flat = re.sub(r"<svg.*?</svg>", lambda m: " " * len(m[0]), src, flags=re.S); at_, cells = [], []   # he.json counts p, li, th and td
-    for n, x in enumerate(re.finditer(r"<(p|li|th|td)\b([^>]*)>(.*?)</\1>", flat, re.S), 1):
-        if x[1] in ("p", "li"): ln.append((x.start(), x[1], x[2], x[3])); at_.append(n)
-        else: cells.append((x.start(), n))
-    plain = [(m.start(), m.end(), m[0]) for m in re.finditer(r"<table\b.*?</table>", src, re.S)]
-    def wrap(pos):
-        u = list(re.finditer(r"<(ul|ol)\b([^>]*)>", src[:pos])); return u[-1][2] if u else ""
-    lines = [("eq" if "idlist" in wrap(p) else "sym" if "letters" in wrap(p) else "li") if tag == "li" else ("p" if "muted" in at else "desc") for p, tag, at, _ in ln]
-    return {"src": src, "at": at_, "plain": [(h, [n for p, n in cells if a < p < e]) for a, e, h in plain], "lines": list(zip(lines, [x[3].strip() for x in ln])),
-            "svg": re.findall(r"<svg.*?</svg>", src, re.S), "table": re.findall(r'<div class="bi-table".*?</div>', src, re.S), "tree": re.findall(r'<div class="bi-tree".*?</div>', src, re.S),
-            "title": re.search(r"<h4>(.*?)</h4>", src, re.S)[1], "tags": (re.search(r'data-tags="([^"]*)"', src) or [0, ""])[1], "kw": (re.search(r'data-kw="([^"]*)"', src) or [0, ""])[1]}
+    els = _Tree(m[0]).els; card = els[0]; src = m[0][:card[5]]; blocks = []
+    for e in els[1:]:
+        up = e[6]
+        while up is not card and up is not None and not _heb(up): up = up[6]
+        if _heb(e) and up is card: blocks.append(e)
+    def cells(e): return [n for n, x in enumerate(blocks) if e[2] <= x[2] < e[5]]
+    raw = {"svg": [], "table": [], "tree": [], "tool": []}; lines, at_, plain = [], [], []
+    def line(e, kind): lines.append((kind, src[e[3]:e[4]].strip())); at_.append(blocks.index(e))
+    for e in els[1:]:
+        if e[6] is not card: continue
+        c = (e[1].get("class") or "").split(); h = src[e[2]:e[5]]
+        if e[0] == "h4": continue
+        if e[0] == "p": line(e, "p" if "muted" in c else "desc")
+        elif e[0] in ("ul", "ol"):
+            for x in els:
+                if x[6] is e and x[0] == "li": line(x, "eq" if "idlist" in c else "sym" if "letters" in c else "li")
+        elif e[0] == "svg": raw["svg"].append(h)
+        elif "bi-table" in c: raw["table"].append(h)
+        elif "bi-tree" in c: raw["tree"].append(h)
+        elif e[0] == "table": plain.append((h, cells(e)))
+        else: raw["tool"].append((h, cells(e)))                   # a slider, a solver, its buttons
+    title = re.search(r'<h4>(.*?)</h4>|<p class="tool-title">(.*?)</p>', src, re.S)
+    return dict(raw, src=src, at=at_, plain=plain, lines=lines, n=len(blocks), whole="card" not in (card[1].get("class") or "").split(), svgs=re.findall(r"<svg.*?</svg>", src, re.S),
+                title=title[1] or title[2], tags=card[1].get("data-tags") or "", kw=card[1].get("data-kw") or "")
 
 def _was(t, pane, ids):
     """notes a tab's order before it changes: devices that saved it as the default then follow the new one (followCardOrder)"""
@@ -130,17 +165,21 @@ def build(path, letters=None):
             if l[0] == "@":
                 cid = l[1:].strip(); old = _old(t, cid); cur = {"id": cid, "old": old, "b": [], "title": None, "kw": old and old["kw"], "tags": old and old["tags"]}; cards.append(cur); continue
             if l[0] == "!": cur = dict(zip(("m", "part"), l[1:].split()), b=[], texts={}); meth.append(cur); continue
-            c, r = l.split(" ", 1)
+            c, r = (l + " ").split(" ", 1); r = r.strip()
             if c[0] == "+": cur["texts"][c[1:]] = [x.replace("\\n", "\n") for x in two(r, n)]
             elif c == "title": cur["title"] = two(r, n)
             elif c in ("tags", "kw"): cur[c] = r
-            elif c == "k":
+            elif c in ("k", "k=", "kd", "kp", "k-"):
                 for i in r.split():
-                    kind, en = cur["old"]["lines"][int(i) - 1]; cur["b"].append((kind, en, j["cards"][cur["id"]]["b"][cur["old"]["at"][int(i) - 1]], "kept"))
+                    if int(i) > len(cur["old"]["lines"]): raise SystemExit("%s has no line %s" % (cur["id"], i))
+                    kind, en = cur["old"]["lines"][int(i) - 1]; kind = KIND.get(c[1:], kind); cur["b"].append((kind, en, (j["cards"][cur["id"]]["b"] + [None] * 99)[cur["old"]["at"][int(i) - 1]], "kept"))
+            elif c == "whole": cur["whole"] = True
+            elif c == "tools":
+                for h, ns in cur["old"]["tool"]: cur["b"].append(("raw", h, [(j["cards"][cur["id"]]["b"] + [None] * 99)[n] for n in ns]))
             elif c in ("svg", "table", "tree"):
                 a = r.split(" of "); src = _old(t, a[1].strip()) if len(a) > 1 else cur["old"]
                 if c == "table" and not src["table"]:
-                    h, ns = src["plain"][int(a[0])]; cur["b"].append(("raw", h, [j["cards"][a[1].strip() if len(a) > 1 else cur["id"]]["b"][n] for n in ns])); continue
+                    h, ns = src["plain"][int(a[0])]; cur["b"].append(("raw", h, [(j["cards"][a[1].strip() if len(a) > 1 else cur["id"]]["b"] + [None] * 99)[n] for n in ns])); continue
                 cur["b"].append(("raw", src[c][int(a[0])], None))
             elif c in KIND:
                 en, he = D[r[1:]] if r[0] == "$" else two(r, n); cur["b"].append((KIND[c], en, he))
@@ -148,21 +187,27 @@ def build(path, letters=None):
     panes = {}
     for c in cards: panes.setdefault(home.get(c["id"]) or c["id"].split(":")[0], []).append(c)   # a card stays in the tab it is in, whatever its id says
     for pane, cs in panes.items():
-        sec = re.search(r'<section class="pane[^"]*" id="pane-%s">\n<h2>.*?</h2>\n(.*?)</section>' % pane, t, re.S)
+        sec = re.search(r'<section class="pane[^"]*" id="pane-%s">\n<h2[^>]*>.*?</h2>\n(.*?)</section>' % pane, t, re.S)
         have = re.findall(r'<div data-id="([^"]+)"', sec[1]); lost = set(have) - {c["id"] for c in cs}
         if lost: raise SystemExit("%s: cards left out: %s" % (pane, lost))
         out = []
         for c in cs:
             old = c["old"]
+            if c.get("whole"):                                    # a tool that is a card by itself: only a letter list is added at its end
+                o = j["cards"].setdefault(c["id"], {"b": []}); ls = [x for x in c["b"] if x[0] == "sym"]
+                if "letters" in old["src"] or len(ls) != len(c["b"]): raise SystemExit("whole: " + c["id"])
+                o["b"] = (o["b"] + [None] * 99)[:old["n"]] + [_he(x[1], x[2]) for x in ls]
+                box = '  <ul class="letters" data-label="%s">\n%s\n  </ul>\n' % (LETTERS, "\n".join("    <li>%s</li>" % _en(x[1]) for x in ls)) if ls else ""
+                out.append(old["src"][:old["src"].rindex("</div>")] + box + "</div>"); continue
             if not c["title"]: title = old["title"]
             else:
                 title, ht = c["title"]; j["names"][title] = ht
                 if old and old["title"] != title and old["title"] not in (c["kw"] or ""): c["kw"] = ", ".join(x for x in (c["kw"], old["title"]) if x)
             h, b = card(c["id"], title, c["tags"], c["b"], c["kw"]); out.append(h); new = {"b": b}
             was = (j["cards"].get(c["id"]) or {}).get("s")
-            svgs = [x[1] for x in c["b"] if x[0] == "raw" and x[1].startswith("<svg")]
+            svgs = [v for x in c["b"] if x[0] == "raw" for v in re.findall(r"<svg.*?</svg>", x[1], re.S)]
             if was:
-                if svgs == old["svg"]: new["s"] = was
+                if svgs == old["svgs"]: new["s"] = was
                 else: print("picture labels in Hebrew dropped:", c["id"], was)
             j["cards"][c["id"]] = new
         now = [c["id"] for c in cs]
