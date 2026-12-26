@@ -19,4 +19,4 @@ Write cards with `tools/cards.py` (it makes both languages and stops when the ma
 methods, notes and practice records point to them. Raise a method's `v` when its text changes (`edit_method` does).
 
 Check: `python3 tools/check_letters.py mec11 mec12` fails if a letter in those tabs is not explained;
-with no names it reports the whole library. Subjects that are finished: Mechanics (every mec tab, and its methods: `--methods mec`).
+with no names it reports the whole library. Subjects that are finished: Mechanics, Thermodynamics (mec13, mod2), Waves, with their methods (`--methods mec wav`).

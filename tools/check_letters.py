@@ -3,7 +3,7 @@ usage: check_letters.py [tab …]              e.g. check_letters.py mec11 mec12
        check_letters.py --methods [start …]  the same for methods, by the start of their id: --methods mec wav"""
 import json, re, sys, unicodedata
 from lxml import html
-UNIT = r"g/cm³|kWh|hp|°C|kJ|kg|km|cm|mm|kW|Hz|Pa|rad|mol|min|J|N|W|V|A|C|K|T|Ω|F|m|s|h"
+UNIT = r"g/cm³|atm|nm|kWh|hp|°C|kJ|kg|km|cm|mm|kW|Hz|Pa|rad|mol|min|J|N|W|V|A|C|K|T|Ω|F|m|s|h"
 FUNC = r"arcsin|arccos|arctan|sinh|cosh|tanh|sin|cos|tan|cot|sec|csc|log|ln|lim|max|min|det"
 SAYS = re.compile(r"^\s*(?:\([^)]*\)\s*)?(?:is|are|means|—|=\s*the)\b|^\s*—")
 
