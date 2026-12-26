@@ -35,7 +35,7 @@ def card(cid, title, tags, blocks, kw=None):
     for kind, en, he, *kept in blocks:                          # kept: a line taken over from the old card, already HTML
         E, H = (en, he) if kept else (_en(en), None if kind == "raw" else _he(en, he))
         if open_ and open_ != kind: h.append("  </ul>"); open_ = None
-        if kind == "raw": h.append("  " + en); continue
+        if kind == "raw": h.append("  " + en); b.extend(he or []); continue   # he: the cells of a plain <table>, which count as lines
         if kind in wrap:
             if not open_: h.append("  " + wrap[kind]); open_ = kind
             h.append("    <li>%s</li>" % E)
@@ -88,11 +88,15 @@ def _old(t, cid):
     m = re.search(r'<div data-id="%s".*?(?=\n<div data-id=|\n</section>)' % re.escape(cid), t, re.S)
     if not m: return None
     src = m[0]; ln = []
-    for x in re.finditer(r"<(p|li)\b([^>]*)>(.*?)</\1>", src, re.S): ln.append((x.start(), x[1], x[2], x[3]))
+    flat = re.sub(r"<svg.*?</svg>", lambda m: " " * len(m[0]), src, flags=re.S); at_, cells = [], []   # he.json counts p, li, th and td
+    for n, x in enumerate(re.finditer(r"<(p|li|th|td)\b([^>]*)>(.*?)</\1>", flat, re.S), 1):
+        if x[1] in ("p", "li"): ln.append((x.start(), x[1], x[2], x[3])); at_.append(n)
+        else: cells.append((x.start(), n))
+    plain = [(m.start(), m.end(), m[0]) for m in re.finditer(r"<table\b.*?</table>", src, re.S)]
     def wrap(pos):
         u = list(re.finditer(r"<(ul|ol)\b([^>]*)>", src[:pos])); return u[-1][2] if u else ""
     lines = [("eq" if "idlist" in wrap(p) else "sym" if "letters" in wrap(p) else "li") if tag == "li" else ("p" if "muted" in at else "desc") for p, tag, at, _ in ln]
-    return {"src": src, "lines": list(zip(lines, [x[3].strip() for x in ln])),
+    return {"src": src, "at": at_, "plain": [(h, [n for p, n in cells if a < p < e]) for a, e, h in plain], "lines": list(zip(lines, [x[3].strip() for x in ln])),
             "svg": re.findall(r"<svg.*?</svg>", src, re.S), "table": re.findall(r'<div class="bi-table".*?</div>', src, re.S), "tree": re.findall(r'<div class="bi-tree".*?</div>', src, re.S),
             "title": re.search(r"<h4>(.*?)</h4>", src, re.S)[1], "tags": (re.search(r'data-tags="([^"]*)"', src) or [0, ""])[1], "kw": (re.search(r'data-kw="([^"]*)"', src) or [0, ""])[1]}
 
@@ -130,9 +134,11 @@ def build(path, letters=None):
             elif c in ("tags", "kw"): cur[c] = r
             elif c == "k":
                 for i in r.split():
-                    kind, en = cur["old"]["lines"][int(i) - 1]; cur["b"].append((kind, en, j["cards"][cur["id"]]["b"][int(i)], "kept"))
+                    kind, en = cur["old"]["lines"][int(i) - 1]; cur["b"].append((kind, en, j["cards"][cur["id"]]["b"][cur["old"]["at"][int(i) - 1]], "kept"))
             elif c in ("svg", "table", "tree"):
                 a = r.split(" of "); src = _old(t, a[1].strip()) if len(a) > 1 else cur["old"]
+                if c == "table" and not src["table"]:
+                    h, ns = src["plain"][int(a[0])]; cur["b"].append(("raw", h, [j["cards"][a[1].strip() if len(a) > 1 else cur["id"]]["b"][n] for n in ns])); continue
                 cur["b"].append(("raw", src[c][int(a[0])], None))
             elif c in KIND:
                 en, he = D[r[1:]] if r[0] == "$" else two(r, n); cur["b"].append((KIND[c], en, he))

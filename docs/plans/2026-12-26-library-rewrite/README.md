@@ -17,6 +17,7 @@ special, and stay short. He has asked for the letters several times. He does not
 | Optics (opt1–5: 17 cards), with its methods | done, letter check passes |
 | Electricity and magnetism (elm1–15: 49 cards), with its methods | done, letter check passes |
 | Modern physics (mod1, mod3–10: 25 cards), with its methods. **All of physics now passes** (164 cards, 62 methods) | done, letter check passes |
+| Functions, limits, derivatives (`fn`, `lm`, `dv`) | done (B328) |
 | Everything else | **not done** |
 
 `tools/check_letters.py` checks cards, `--methods mec` checks methods. Before the rewrite it flagged 489 of 555 cards. Some of those do explain
@@ -81,3 +82,4 @@ One difference: distance is `d` in mec11 (approved), the book prints `S`.
 - **2026-12-26 (B325)** Rewrote Optics (opt1–5) with the book's `s`, `p`, `m`. Added Malus and the resolution angle; the thin-film card now says when bright and dark change places; flat mirror: it swaps front and back, not left and right.
 - **2026-12-26 (B326)** Rewrote Electricity and magnetism (elm1–15) and its 14 methods. Coil torque is now `M = NIAB sin α` as in the course book (it used `N` for two things). Voltage card starts from `ΔU = qΔV`. Added reactances. AC power: said that `P = IV` with rms values is only for a resistor. The builder accepts method steps that are only a formula.
 - **2026-12-26 (B327)** Rewrote Modern physics (mod1, mod3–10). Fixed the size of the nucleus (it said a hundred-thousandth of the atom next to numbers that give 1/10,000). Added Rydberg's formula and the mass-defect formula. All of physics passes the letter check.
+- **2026-12-26 (B328)** Rewrote Functions (fn1–8), Limits (lm1–8) and Derivatives (dv1–13) and their 41 methods. Added the squeeze theorem, `(arcsin x)'`, and `sec²x` as another name for `1/cos²x`. A critical point must be inside the domain. `tools/cards.py` now keeps plain tables with their Hebrew cells. Checked on screen in Hebrew (820 px) and English (375 px).
