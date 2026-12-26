@@ -1,0 +1,277 @@
+@rv1:what-a-random-variable-is
+= **Random variable:** `X` = a number that depends on chance || **משתנה מקרי:** `X` = מספר שתלוי במקרה
+* $qX
+* $qx
+* $qPx
+p **Example:** toss a coin 3 times. `X` is the number of heads. It can be `0, 1, 2, 3`. || **דוגמה:** מטילים מטבע 3 פעמים. `X` הוא מספר הפעמים שיצא עץ. הוא יכול להיות `0, 1, 2, 3`.
+p Two heads can come in three ways: `HHT, HTH, THH`, where `H` is heads and `T` is tails. All 8 results have the same chance, so `P(X = 2) = 3/8`. || שתי פעמים עץ יכולות לצאת בשלוש דרכים: `HHT, HTH, THH`, כאשר `H` הוא עץ ו־`T` הוא פלי. לכל 8 התוצאות אותו סיכוי, ולכן `P(X = 2) = 3/8`.
+p **Discrete:** you can list the values, like a count. **Continuous:** any value in a range, like a time. || **בדיד:** אפשר לרשום את הערכים, כמו בספירה. **רציף:** כל ערך בטווח, כמו זמן.
+@rv2:the-probability-function
+= **All the probabilities add up to 1:** `∑ P(X = x) = 1` || **כל ההסתברויות מסתכמות ל־1:** `∑ P(X = x) = 1`
+* $qX
+* $qx
+* $qPx
+* $sum
+table 0
+svg 0
+p **In words:** a table with every value and its chance. || **במילים:** טבלה עם כל ערך והסיכוי שלו.
+p **Example:** the number of heads in 3 tosses. At least 2: `P(X ≥ 2) = 3/8 + 1/8 = 1/2`. || **דוגמה:** מספר הפעמים שיצא עץ ב־3 הטלות. לפחות 2: `P(X ≥ 2) = 3/8 + 1/8 = 1/2`.
+p **Check your table:** no number is negative, and the total is 1. || **בודקים את הטבלה:** אין מספר שלילי, והסכום הוא 1.
+@rv2:the-cumulative-distribution-function
+= **Cumulative distribution:** `F(x) = P(X ≤ x)` || **התפלגות מצטברת:** `F(x) = P(X ≤ x)`
+* `F(x)` — the probability that `X` is `x` or less || `F(x)` — ההסתברות ש־`X` הוא `x` או פחות
+* `P` — the probability of what stands in the brackets || `P` — ההסתברות של מה שבסוגריים
+* $qX
+* `x` — any number || `x` — מספר כלשהו
+svg 0
+p **Example:** heads in 3 tosses: `F(1) = 1/8 + 3/8 = 1/2`. || **דוגמה:** מספר הפעמים שיצא עץ ב־3 הטלות: `F(1) = 1/8 + 3/8 = 1/2`.
+p **Between two numbers:** `P(a < X ≤ b) = F(b) − F(a)`. || **בין שני מספרים:** `P(a < X ≤ b) = F(b) − F(a)`.
+* `a`, `b` — the two ends you ask about || `a`, `b` — שני הקצוות ששואלים עליהם
+p **The graph is a staircase.** It jumps at every value of `X`, and it goes from 0 up to 1. || **הגרף הוא מדרגות.** הוא קופץ בכל ערך של `X`, ועולה מ־0 עד 1.
+@rv4:the-expected-value
+= **Expected value:** `E(X) = ∑ x P(X = x)` || **תוחלת:** `E(X) = ∑ x P(X = x)`
+* $qE
+* $qX
+* $qx
+* $qPx
+* $sum
+p **In words:** multiply every value by its probability, and add. || **במילים:** כופלים כל ערך בהסתברות שלו, ומחברים.
+p **Example:** a prize of 10 with probability 0.2, and nothing with probability 0.8: `E(X) = 10 · 0.2 + 0 · 0.8 = 2`. || **דוגמה:** פרס של 10 בהסתברות 0.2, וכלום בהסתברות 0.8: `E(X) = 10 · 0.2 + 0 · 0.8 = 2`.
+p If you play many times, you win about 2 in each game. || אם משחקים הרבה פעמים, זוכים בערך ב־2 בכל משחק.
+p **Example:** one die: `E(X) = (1 + 2 + 3 + 4 + 5 + 6)/6 = 3.5`. No roll gives 3.5. It is only an average. || **דוגמה:** קובייה אחת: `E(X) = (1 + 2 + 3 + 4 + 5 + 6)/6 = 3.5`. שום הטלה לא נותנת 3.5. זה רק ממוצע.
+p **Another name:** `μ` (mu) is the same as `E(X)`. || **שם נוסף:** `μ` (מיו) הוא אותו דבר כמו `E(X)`.
+@rv4:rules-for-expectation
+= **Multiply and add:** `E(a X + b) = a E(X) + b` || **כופלים ומחברים:** `E(a X + b) = a E(X) + b`
+= **A function of `X`:** `E(g(X)) = ∑ g(x) P(X = x)` || **פונקציה של `X`:** `E(g(X)) = ∑ g(x) P(X = x)`
+* $qE
+* $qX
+* `a`, `b` — fixed numbers || `a`, `b` — מספרים קבועים
+* `g` — any rule you calculate with, like squaring || `g` — כלל כלשהו שמחשבים איתו, כמו העלאה בריבוע
+* $qx
+* $qPx
+* $sum
+p **Example:** one die, `E(X) = 3.5`. You win 5 for every dot and pay 2: `E(5X − 2) = 5 · 3.5 − 2 = 15.5`. || **דוגמה:** קובייה אחת, `E(X) = 3.5`. זוכים ב־5 על כל נקודה ומשלמים 2: `E(5X − 2) = 5 · 3.5 − 2 = 15.5`.
+p **Example with a square:** `X` is 0 or 2, each with probability 1/2. `E(X²) = 0² · 1/2 + 2² · 1/2 = 2`. || **דוגמה עם ריבוע:** `X` הוא 0 או 2, כל אחד בהסתברות 1/2. `E(X²) = 0² · 1/2 + 2² · 1/2 = 2`.
+p **Be careful:** this is not `(E(X))²`, which is 1 here. || **זהירות:** זה לא `(E(X))²`, שהוא 1 כאן.
+p **A fixed number:** its expected value is the number itself. || **מספר קבוע:** התוחלת שלו היא המספר עצמו.
+@rv5:variance-of-a-random-variable
+= **Variance:** `V(X) = E((X − μ)²)` || **שונות:** `V(X) = E((X − μ)²)`
+= **Shortcut:** `V(X) = E(X²) − (E(X))²` || **נוסחה מקוצרת:** `V(X) = E(X²) − (E(X))²`
+= **Standard deviation:** `σ(X) = √(V(X))` || **סטיית תקן:** `σ(X) = √(V(X))`
+* $qV
+* $qX
+* `μ` (mu) — the expected value of `X`. The same as `E(X)` || `μ` (מיו) — התוחלת של `X`. אותו דבר כמו `E(X)`
+* `E(X²)` — the expected value of the square of `X` || `E(X²)` — התוחלת של הריבוע של `X`
+* $qs
+p **In words:** how far `X` usually is from its average. The distance is squared. || **במילים:** כמה `X` רחוק בדרך כלל מהממוצע שלו. המרחק בריבוע.
+p **Example:** `X` is 0 or 2, each with probability 1/2. `E(X) = 1` and `E(X²) = 2`. || **דוגמה:** `X` הוא 0 או 2, כל אחד בהסתברות 1/2. `E(X) = 1` ו־`E(X²) = 2`.
+p `V(X) = 2 − 1² = 1`, so `σ(X) = 1`. || `V(X) = 2 − 1² = 1`, ולכן `σ(X) = 1`.
+p **Check:** the variance is never negative. || **בדיקה:** השונות אף פעם לא שלילית.
+@rv5:rules-for-variance
+= **Multiply and add:** `V(a X + b) = a² V(X)` || **כופלים ומחברים:** `V(a X + b) = a² V(X)`
+= **Standard deviation:** `σ(a X + b) = |a| σ(X)` || **סטיית תקן:** `σ(a X + b) = |a| σ(X)`
+* $qV
+* $qs
+* $qX
+* `a` — the number you multiply by. `|a|` — its size, without a minus || `a` — המספר שכופלים בו. `|a|` — הגודל שלו, בלי מינוס
+* `b` — the number you add || `b` — המספר שמוסיפים
+p **In words:** adding moves all the values together, so the spread stays. Multiplying stretches it. || **במילים:** חיבור מזיז את כל הערכים יחד, ולכן הפיזור נשאר. כפל מותח אותו.
+p **Example:** `V(X) = 4`. Then `V(3X + 5) = 9 · 4 = 36` and `σ(3X + 5) = 6`. || **דוגמה:** `V(X) = 4`. אז `V(3X + 5) = 9 · 4 = 36` ו־`σ(3X + 5) = 6`.
+p **A fixed number** has the variance 0. || **למספר קבוע** יש שונות 0.
+@rv5:expectation-and-variance-of-the-special-
+table 0
+* $qE
+* $qV
+* `U(a, b)` — whole numbers from `a` to `b`, all with the same chance || `U(a, b)` — מספרים שלמים מ־`a` עד `b`, לכולם אותו סיכוי
+* `B(n, p)` — binomial: how many successes in `n` tries || `B(n, p)` — בינומית: כמה הצלחות ב־`n` ניסיונות
+* `G(p)` — geometric: how many tries until the first success || `G(p)` — גאומטרית: כמה ניסיונות עד ההצלחה הראשונה
+* `P(λ)` — Poisson: how many events, when the average is `λ` (lambda) || `P(λ)` — פואסונית: כמה מאורעות, כשהממוצע הוא `λ` (למדא)
+* $qp
+* $qq
+* $qX
+p **Example:** 100 tosses of a coin: `100 · 1/2 = 50` heads on average. || **דוגמה:** 100 הטלות מטבע: `100 · 1/2 = 50` פעמים עץ בממוצע.
+p **Example:** waiting for a 6 takes `1/(1/6) = 6` rolls on average. || **דוגמה:** ההמתנה ל־6 לוקחת `1/(1/6) = 6` הטלות בממוצע.
+@rv3:discrete-uniform-x-u-a-b
+= **Uniform, `X ~ U(a, b)`:** `P(X = k) = 1/(b − a + 1)` || **אחידה, `X ~ U(a, b)`:** `P(X = k) = 1/(b − a + 1)`
+* `X` — a whole number, chosen at random || `X` — מספר שלם שנבחר באקראי
+* `X ~ U(a, b)` — `X` has the uniform distribution || `X ~ U(a, b)` — ההתפלגות של `X` היא אחידה
+* `a`, `b` — the smallest and the largest number || `a`, `b` — המספר הקטן ביותר והגדול ביותר
+* `k` — any whole number from `a` to `b` || `k` — מספר שלם כלשהו מ־`a` עד `b`
+* `P(X = k)` — the probability of this number || `P(X = k)` — ההסתברות של המספר הזה
+p **When:** all the numbers have the same chance. || **מתי:** לכל המספרים יש אותו סיכוי.
+p **Example:** a die is `U(1, 6)`: `1/(6 − 1 + 1) = 1/6`. || **דוגמה:** קובייה היא `U(1, 6)`: `1/(6 − 1 + 1) = 1/6`.
+p **Why plus 1:** from 1 to 6 there are 6 numbers, not 5. || **למה פלוס 1:** מ־1 עד 6 יש 6 מספרים, לא 5.
+@rv3:binomial-x-b-n-p
+= **Binomial, `X ~ B(n, p)`:** `P(X = k) = binom(n,k) pᵏ qⁿ⁻ᵏ` || **בינומית, `X ~ B(n, p)`:** `P(X = k) = binom(n,k) pᵏ qⁿ⁻ᵏ`
+* `X` — how many successes there are || `X` — כמה הצלחות יש
+* `X ~ B(n, p)` — `X` has the binomial distribution || `X ~ B(n, p)` — ההתפלגות של `X` היא בינומית
+* `P(X = k)` — the probability of exactly `k` || `P(X = k)` — ההסתברות לבדיוק `k`
+* `n` — how many tries || `n` — כמה ניסיונות
+* $qp
+* $qq
+* `k` — the number of successes you ask about || `k` — מספר ההצלחות ששואלים עליו
+* `binom(n,k)` — in how many ways the `k` successes can be placed || `binom(n,k)` — בכמה דרכים אפשר למקם את `k` ההצלחות
+p **When:** a fixed number of tries, each one yes or no, all with the same chance, and independent. || **מתי:** מספר קבוע של ניסיונות, כל אחד כן או לא, לכולם אותו סיכוי, והם בלתי תלויים.
+p **Example:** 4 tosses of a coin, exactly 2 heads: `binom(4,2) · (1/2)² · (1/2)² = 6/16 = 0.375`. || **דוגמה:** 4 הטלות מטבע, בדיוק 2 פעמים עץ: `binom(4,2) · (1/2)² · (1/2)² = 6/16 = 0.375`.
+p **Example:** you guess 10 questions, each with 4 answers. Exactly 3 right: `binom(10,3) · (1/4)³ · (3/4)⁷ ≈ 0.25`. || **דוגמה:** מנחשים 10 שאלות, לכל אחת 4 תשובות. בדיוק 3 נכונות: `binom(10,3) · (1/4)³ · (3/4)⁷ ≈ 0.25`.
+p **Why:** one order, like yes, yes, no, no, has the probability `p² q²`. Multiply by the number of orders. || **למה:** לסדר אחד, כמו כן, כן, לא, לא, יש הסתברות `p² q²`. כופלים במספר הסדרים.
+@rv3:geometric-x-g-p
+= **Geometric, `X ~ G(p)`:** `P(X = k) = qᵏ⁻¹ p` || **גאומטרית, `X ~ G(p)`:** `P(X = k) = qᵏ⁻¹ p`
+* `X` — how many tries until the first success, with the success || `X` — כמה ניסיונות עד ההצלחה הראשונה, כולל ההצלחה
+* `X ~ G(p)` — `X` has the geometric distribution || `X ~ G(p)` — ההתפלגות של `X` היא גאומטרית
+* `P(X = k)` — the probability of exactly `k` || `P(X = k)` — ההסתברות לבדיוק `k`
+* $qp
+* $qq
+* `k` — the number of tries you ask about: 1, 2, 3, … || `k` — מספר הניסיונות ששואלים עליו: 1, 2, 3, …
+p **In words:** first `k − 1` failures, and then a success. || **במילים:** קודם `k − 1` כישלונות, ואז הצלחה.
+p **Example:** the first 6 comes on the third roll: `(5/6)² · 1/6 ≈ 0.116`. || **דוגמה:** ה־6 הראשון יוצא בהטלה השלישית: `(5/6)² · 1/6 ≈ 0.116`.
+p **More than `k` tries:** `P(X > k) = qᵏ`. All the first `k` failed. || **יותר מ־`k` ניסיונות:** `P(X > k) = qᵏ`. כל `k` הראשונים נכשלו.
+p **No memory:** after many failures, the next chance is still `p`. The die doesn't owe you a 6. || **חוסר זיכרון:** אחרי הרבה כישלונות, הסיכוי הבא הוא עדיין `p`. הקובייה לא חייבת לכם 6.
+@rv3:poisson-x-p
+= **Poisson, `X ~ P(λ)`:** `P(X = k) = (λᵏ)/(k!) · e^(−λ)` || **פואסונית, `X ~ P(λ)`:** `P(X = k) = (λᵏ)/(k!) · e^(−λ)`
+* `X` — how many times something happens || `X` — כמה פעמים משהו קורה
+* `X ~ P(λ)` — `X` has the Poisson distribution || `X ~ P(λ)` — ההתפלגות של `X` היא פואסונית
+* `P(X = k)` — the probability of exactly `k` || `P(X = k)` — ההסתברות לבדיוק `k`
+* `λ` (lambda) — how many times it happens on average || `λ` (למדא) — כמה פעמים זה קורה בממוצע
+* `k` — the number you ask about: 0, 1, 2, … || `k` — המספר ששואלים עליו: 0, 1, 2, …
+* `k!` — factorial: `1 · 2 · … · k`, and `0! = 1` || `k!` — עצרת: `1 · 2 · … · k`, ו־`0! = 1`
+* $ce
+p **When:** things happen at random times, at a steady average, and one doesn't change the next. Calls in a minute, typos on a page. || **מתי:** דברים קורים בזמנים אקראיים, בממוצע קבוע, ואחד לא משפיע על הבא. שיחות בדקה, שגיאות הקלדה בעמוד.
+p **Example:** 5 calls in a minute on average. Exactly 3 calls: `(5³)/(3!) · e^(−5) ≈ 0.14`. || **דוגמה:** 5 שיחות בדקה בממוצע. בדיוק 3 שיחות: `(5³)/(3!) · e^(−5) ≈ 0.14`.
+p **Another length of time:** change `λ`. For half a minute it is 2.5. || **משך זמן אחר:** משנים את `λ`. לחצי דקה הוא 2.5.
+p **Instead of the binomial:** with many tries and a very small chance, use `λ = n p`. || **במקום הבינומית:** עם הרבה ניסיונות וסיכוי קטן מאוד, משתמשים ב־`λ = n p`.
+* `n` — how many tries. `p` — the chance of success in each || `n` — כמה ניסיונות. `p` — סיכוי ההצלחה בכל אחד
+@rv6:the-joint-probability-function
+= **Both together:** `P_(XY)(x, y) = P(X = x, Y = y)` || **שניהם יחד:** `P_(XY)(x, y) = P(X = x, Y = y)`
+* $qXY
+* `x`, `y` — one value of each || `x`, `y` — ערך אחד של כל אחד
+* `P_(XY)(x, y)` — the probability that both values come together || `P_(XY)(x, y)` — ההסתברות ששני הערכים יוצאים יחד
+table 0
+p **In words:** a table. Every cell is the chance of one pair. All the cells add up to 1. || **במילים:** טבלה. כל תא הוא הסיכוי של זוג אחד. כל התאים מסתכמים ל־1.
+p **Example:** two tosses of a coin. `X` is the number of heads. `Y` is 1 if the first toss is heads, and 0 if not. || **דוגמה:** שתי הטלות מטבע. `X` הוא מספר הפעמים שיצא עץ. `Y` הוא 1 אם בהטלה הראשונה יצא עץ, ו־0 אם לא.
+p One head, and it came first: that is the cell with `x = 1` and `y = 1`. Its chance is `1/4`. || פעם אחת עץ, והיא הייתה ראשונה: זה התא עם `x = 1` ו־`y = 1`. הסיכוי שלו הוא `1/4`.
+@rv6:marginal-distributions
+= **Only `X`:** `P_(X)(x) = ∑_(y) P_(XY)(x, y)` || **רק `X`:** `P_(X)(x) = ∑_(y) P_(XY)(x, y)`
+= **Only `Y`:** `P_(Y)(y) = ∑_(x) P_(XY)(x, y)` || **רק `Y`:** `P_(Y)(y) = ∑_(x) P_(XY)(x, y)`
+* $qXY
+* `x`, `y` — one value of each || `x`, `y` — ערך אחד של כל אחד
+* `P_(XY)(x, y)` — the cell of the table || `P_(XY)(x, y)` — התא בטבלה
+* `P_(X)(x)` — the probability of `x` alone. `P_(Y)(y)` — of `y` alone || `P_(X)(x)` — ההסתברות של `x` לבד. `P_(Y)(y)` — של `y` לבד
+* $sum
+p **In words:** the total of a row, or the total of a column. || **במילים:** הסכום של שורה, או הסכום של עמודה.
+p **Example:** two tosses. `X` is the number of heads, and `Y` is 1 if the first toss is heads. The row of `X = 1` has `1/4` and `1/4`. So `P_(X)(1) = 1/2`. || **דוגמה:** שתי הטלות. `X` הוא מספר הפעמים שיצא עץ, ו־`Y` הוא 1 אם בהטלה הראשונה יצא עץ. בשורה של `X = 1` יש `1/4` ו־`1/4`. לכן `P_(X)(1) = 1/2`.
+p **The other way doesn't work:** the totals alone don't tell you the cells. || **הכיוון ההפוך לא עובד:** הסכומים לבדם לא מגלים את התאים.
+@rv6:independent-random-variables
+= **Independent, in every cell:** `P_(XY)(x, y) = P_(X)(x) · P_(Y)(y)` || **בלתי תלויים, בכל תא:** `P_(XY)(x, y) = P_(X)(x) · P_(Y)(y)`
+* $qXY
+* `x`, `y` — one value of each || `x`, `y` — ערך אחד של כל אחד
+* `P_(XY)(x, y)` — the cell of the table || `P_(XY)(x, y)` — התא בטבלה
+* `P_(X)(x)`, `P_(Y)(y)` — the total of its row and of its column || `P_(X)(x)`, `P_(Y)(y)` — הסכום של השורה שלו ושל העמודה שלו
+p **In words:** knowing one tells you nothing about the other. || **במילים:** לדעת אחד מהם לא אומר כלום על השני.
+p **One cell that fails is enough** to show that they are dependent. || **מספיק תא אחד שנכשל** כדי להראות שהם תלויים.
+p **Example:** a cell is 0. Its row total is `1/4` and its column total is `1/2`. The product is `1/8` and not 0, so they are dependent. || **דוגמה:** תא אחד הוא 0. סכום השורה שלו `1/4` וסכום העמודה `1/2`. המכפלה היא `1/8` ולא 0, ולכן הם תלויים.
+p **A new variable, like `X + Y`:** calculate it in every cell. Then add the cells that give the same number. || **משתנה חדש, כמו `X + Y`:** מחשבים אותו בכל תא. אחר כך מחברים את התאים שנותנים אותו מספר.
+@rv7:expectation-of-a-sum-and-of-a-product
+= **Sum, always:** `E(X + Y) = E(X) + E(Y)` || **סכום, תמיד:** `E(X + Y) = E(X) + E(Y)`
+= **Product, only when independent:** `E(X Y) = E(X) · E(Y)` || **מכפלה, רק כשהם בלתי תלויים:** `E(X Y) = E(X) · E(Y)`
+* $qXY
+* `E` — the expected value: the average in the long run || `E` — התוחלת: הממוצע לאורך זמן
+p **Example, a sum:** two dice: `3.5 + 3.5 = 7`. || **דוגמה, סכום:** שתי קוביות: `3.5 + 3.5 = 7`.
+p **Example, a product:** two dice are independent, so the average product is `3.5 · 3.5 = 12.25`. || **דוגמה, מכפלה:** שתי קוביות הן בלתי תלויות, ולכן המכפלה הממוצעת היא `3.5 · 3.5 = 12.25`.
+p **When they are dependent,** calculate `E(X Y)` from the table: `x · y ·` the cell, over all the cells. || **כשהם תלויים,** מחשבים את `E(X Y)` מהטבלה: `x · y ·` התא, בכל התאים.
+* `x`, `y` — the values in the row and in the column || `x`, `y` — הערכים בשורה ובעמודה
+@rv7:covariance
+= **Covariance:** `cov(X, Y) = E((X − μ_(X))(Y − μ_(Y)))` || **שונות משותפת:** `cov(X, Y) = E((X − μ_(X))(Y − μ_(Y)))`
+= **Shortcut:** `cov(X, Y) = E(X Y) − E(X) · E(Y)` || **נוסחה מקוצרת:** `cov(X, Y) = E(X Y) − E(X) · E(Y)`
+* `cov(X, Y)` — the covariance: do `X` and `Y` grow together? || `cov(X, Y)` — השונות המשותפת: האם `X` ו־`Y` גדלים יחד?
+* `E` — the expected value || `E` — התוחלת
+* `μ_(X)`, `μ_(Y)` — the expected values of `X` and of `Y` || `μ_(X)`, `μ_(Y)` — התוחלות של `X` ושל `Y`
+p **In words:** plus means that they grow together. Minus means that one grows when the other shrinks. || **במילים:** פלוס אומר שהם גדלים יחד. מינוס אומר שאחד גדל כשהשני קטן.
+p **Example:** two tosses. `X` is the number of heads. `Y` is 1 if the first toss is heads. || **דוגמה:** שתי הטלות. `X` הוא מספר הפעמים שיצא עץ. `Y` הוא 1 אם בהטלה הראשונה יצא עץ.
+p `E(X Y) = 1 · 1/4 + 2 · 1/4 = 3/4` and `E(X) · E(Y) = 1 · 1/2`. So `cov(X, Y) = 3/4 − 1/2 = 1/4`. || `E(X Y) = 1 · 1/4 + 2 · 1/4 = 3/4` ו־`E(X) · E(Y) = 1 · 1/2`. לכן `cov(X, Y) = 3/4 − 1/2 = 1/4`.
+p **Variance of a sum:** `V(X + Y) = V(X) + V(Y) + 2 cov(X, Y)`. When they are independent, the last part is 0. || **שונות של סכום:** `V(X + Y) = V(X) + V(Y) + 2 cov(X, Y)`. כשהם בלתי תלויים, החלק האחרון הוא 0.
+* `V` — the variance || `V` — השונות
+@rv7:the-correlation-coefficient
+= **Correlation:** `ρ(X, Y) = (cov(X, Y))/(σ(X) · σ(Y))` || **מקדם המתאם:** `ρ(X, Y) = (cov(X, Y))/(σ(X) · σ(Y))`
+* `ρ` (rho) — how close the relation is to a line, from −1 to 1. No units || `ρ` (רו) — כמה הקשר קרוב לקו, מ־−1 עד 1. בלי יחידות
+* $qXY
+* `cov(X, Y)` — the covariance || `cov(X, Y)` — השונות המשותפת
+* `σ(X)`, `σ(Y)` (sigma) — the standard deviations || `σ(X)`, `σ(Y)` (סיגמא) — סטיות התקן
+p **In words:** the covariance without its units. || **במילים:** השונות המשותפת בלי היחידות שלה.
+p **Example:** `cov(X, Y) = 3`, `σ(X) = 2`, `σ(Y) = 5`: `ρ = 3/(2 · 5) = 0.3`. A weak relation. || **דוגמה:** `cov(X, Y) = 3`, `σ(X) = 2`, `σ(Y) = 5`: `ρ = 3/(2 · 5) = 0.3`. קשר חלש.
+p **Exactly on a line:** 1 when it rises, −1 when it falls. || **בדיוק על קו:** 1 כשהוא עולה, −1 כשהוא יורד.
+p **Changing the units** doesn't change it. || **שינוי היחידות** לא משנה אותו.
+@rv7:uncorrelated-is-not-independent
+= **Uncorrelated:** `cov(X, Y) = 0` || **בלתי מתואמים:** `cov(X, Y) = 0`
+= **Independent ⇒ uncorrelated.** But not the other way || **בלתי תלויים ⇐ בלתי מתואמים.** אבל לא להפך
+* $qXY
+* `cov(X, Y)` — the covariance || `cov(X, Y)` — השונות המשותפת
+p **In words:** the covariance sees only straight lines. || **במילים:** השונות המשותפת רואה רק קווים ישרים.
+p **Example:** `X` is −1, 0 or 1, each with probability 1/3, and `Y = X²`. || **דוגמה:** `X` הוא −1, 0 או 1, כל אחד בהסתברות 1/3, ו־`Y = X²`.
+p `E(X) = 0` and `E(X Y) = E(X³) = 0`, so the covariance is 0. But `X` decides `Y` completely. || `E(X) = 0` ו־`E(X Y) = E(X³) = 0`, ולכן השונות המשותפת היא 0. אבל `X` קובע את `Y` לגמרי.
+* `E` — the expected value || `E` — התוחלת
+@rv8:the-density-function
+= **Probability is an area:** `P(a < X < b)` = the area under `g(x)` from `a` to `b` || **הסתברות היא שטח:** `P(a < X < b)` = השטח מתחת ל־`g(x)` מ־`a` עד `b`
+= **All the area together** is 1 || **כל השטח יחד** הוא 1
+* `X` — a random variable with any value in a range, like a time || `X` — משתנה מקרי עם כל ערך בטווח, כמו זמן
+* `a`, `b` — the two ends you ask about || `a`, `b` — שני הקצוות ששואלים עליהם
+* $qg
+* `x` — a value of `X` || `x` — ערך של `X`
+svg 0
+p **Example:** the triangle in the picture. Its area is `1/2 · 2 · 1 = 1`. || **דוגמה:** המשולש בציור. השטח שלו הוא `1/2 · 2 · 1 = 1`.
+p Less than 0.5 is the small triangle: `1/2 · 0.5 · 0.5 = 0.125`. || פחות מ־0.5 הוא המשולש הקטן: `1/2 · 0.5 · 0.5 = 0.125`.
+p **One exact value** has the probability 0, because a line has no area. So `<` and `≤` give the same answer. || **לערך אחד מדויק** יש הסתברות 0, כי לקו אין שטח. לכן `<` ו־`≤` נותנים אותה תשובה.
+p **The height is not a probability.** It may even be more than 1. || **הגובה הוא לא הסתברות.** הוא יכול להיות אפילו יותר מ־1.
+@rv8:the-cumulative-distribution-of-a-continu
+= **Cumulative distribution:** `F(x) = P(X ≤ x)` || **התפלגות מצטברת:** `F(x) = P(X ≤ x)`
+= **Between two numbers:** `P(a < X < b) = F(b) − F(a)` || **בין שני מספרים:** `P(a < X < b) = F(b) − F(a)`
+* `F(x)` — the area to the left of `x` || `F(x)` — השטח משמאל ל־`x`
+* `P` — the probability of what stands in the brackets || `P` — ההסתברות של מה שבסוגריים
+* `X` — a continuous random variable || `X` — משתנה מקרי רציף
+* `x` — any number || `x` — מספר כלשהו
+* `a`, `b` — the two ends you ask about || `a`, `b` — שני הקצוות ששואלים עליהם
+p **Example:** the density is a line that rises from 0, and its height at `x` is `x`, up to 1. The area up to `x` is a triangle: `F(x) = 1/2 · x · x = x²/2`. || **דוגמה:** הצפיפות היא קו שעולה מ־0, והגובה שלו ב־`x` הוא `x`, עד 1. השטח עד `x` הוא משולש: `F(x) = 1/2 · x · x = x²/2`.
+p **Straight pieces:** when the graph is made of straight lines, use rectangles, triangles and trapezoids. No integrals. || **קטעים ישרים:** כשהגרף בנוי מקווים ישרים, משתמשים במלבנים, במשולשים ובטרפזים. בלי אינטגרלים.
+p **The graph** rises smoothly from 0 to 1. No jumps. || **הגרף** עולה חלק מ־0 עד 1. בלי קפיצות.
+p **The rules for the expected value and the variance** are the same as before. When the density is symmetric, the expected value is in the middle. || **הכללים לתוחלת ולשונות** זהים לקודם. כשהצפיפות סימטרית, התוחלת היא באמצע.
+@rv8:continuous-uniform-x-u-a-b
+= **Uniform, `X ~ U(a, b)`:** `P(c < X < d) = (d − c)/(b − a)` || **אחידה, `X ~ U(a, b)`:** `P(c < X < d) = (d − c)/(b − a)`
+* `X` — a number chosen at random between `a` and `b` || `X` — מספר שנבחר באקראי בין `a` ל־`b`
+* `X ~ U(a, b)` — `X` has the uniform distribution || `X ~ U(a, b)` — ההתפלגות של `X` היא אחידה
+* `P(c < X < d)` — the probability that `X` is in this part || `P(c < X < d)` — ההסתברות ש־`X` נמצא בחלק הזה
+* `a`, `b` — the two ends of the whole range || `a`, `b` — שני הקצוות של כל הטווח
+* `c`, `d` — the two ends of the part you ask about || `c`, `d` — שני הקצוות של החלק ששואלים עליו
+p **In words:** the length of the part, divided by the whole length. || **במילים:** אורך החלק, חלקי כל האורך.
+p **Example:** a bus comes every 10 minutes. You wait more than 7 minutes: `(10 − 7)/(10 − 0) = 0.3`. || **דוגמה:** אוטובוס מגיע כל 10 דקות. מחכים יותר מ־7 דקות: `(10 − 7)/(10 − 0) = 0.3`.
+p **The density** is flat: `g(x) = 1/(b − a)`. || **הצפיפות** שטוחה: `g(x) = 1/(b − a)`.
+* `g(x)` — the height of the graph at the value `x` || `g(x)` — גובה הגרף בערך `x`
+p **Expected value and variance:** `E(X) = (a + b)/2` and `V(X) = ((b − a)²)/12`. For the bus, you wait 5 minutes on average. || **תוחלת ושונות:** `E(X) = (a + b)/2` ו־`V(X) = ((b − a)²)/12`. עבור האוטובוס, מחכים 5 דקות בממוצע.
+* `E(X)` — the expected value. `V(X)` — the variance || `E(X)` — התוחלת. `V(X)` — השונות
+@rv9:x-n
+= **Normal distribution:** `X ~ N(μ, σ²)` || **התפלגות נורמלית:** `X ~ N(μ, σ²)`
+* $qX
+* `~` — "has the distribution" || `~` — "מתפלג לפי"
+* `N` — normal: the shape of a bell || `N` — נורמלית: צורה של פעמון
+* `μ` (mu) — the middle: the expected value || `μ` (מיו) — האמצע: התוחלת
+* `σ` (sigma) — the standard deviation. `σ²` — the variance || `σ` (סיגמא) — סטיית התקן. `σ²` — השונות
+svg 0
+p **How much is near the middle:** 68% within one `σ`, 95% within two, 99.7% within three. || **כמה נמצא ליד האמצע:** 68% בתוך `σ` אחת, 95% בתוך שתיים, 99.7% בתוך שלוש.
+p **Example:** heights with `μ = 170` and `σ = 10` cm. About 95% of the people are between 150 and 190. || **דוגמה:** גבהים עם `μ = 170` ו־`σ = 10` ס"מ. בערך 95% מהאנשים הם בין 150 ל־190.
+p **Be careful:** the second number is the variance. In `N(100, 225)` the standard deviation is `√225 = 15`. || **זהירות:** המספר השני הוא השונות. ב־`N(100, 225)` סטיית התקן היא `√225 = 15`.
+p **When:** heights, errors in measurement, and sums of many small things. || **מתי:** גבהים, שגיאות מדידה, וסכומים של הרבה דברים קטנים.
+p **Multiply and add:** `a X + b` is normal too, with the middle `a μ + b` and the variance `a² σ²`. || **כופלים ומחברים:** גם `a X + b` הוא נורמלי, עם האמצע `a μ + b` והשונות `a² σ²`.
+* `a`, `b` — fixed numbers || `a`, `b` — מספרים קבועים
+@rv9:the-standard-normal-and
+= **Turn it into a z-score:** `z = (x − μ)/σ` || **הופכים לציון תקן:** `z = (x − μ)/σ`
+= **Look it up in the table:** `P(X ≤ x) = Φ(z)` || **מחפשים בטבלה:** `P(X ≤ x) = Φ(z)`
+* `z` — how many standard deviations `x` is from the middle || `z` — כמה סטיות תקן `x` רחוק מהאמצע
+* `X` — a normal random variable. `x` — the value you ask about || `X` — משתנה מקרי נורמלי. `x` — הערך ששואלים עליו
+* `P` — the probability of what stands in the brackets || `P` — ההסתברות של מה שבסוגריים
+* `μ` (mu) — the expected value. `σ` (sigma) — the standard deviation || `μ` (מיו) — התוחלת. `σ` (סיגמא) — סטיית התקן
+* `Φ(z)` (phi) — the area to the left of `z`, from the table || `Φ(z)` (פי) — השטח משמאל ל־`z`, מהטבלה
+table 0
+p **Example:** heights with `μ = 170` and `σ = 10`. Up to 180 cm: `z = (180 − 170)/10 = 1`, and `Φ(1) = 0.8413`. So about 84%. || **דוגמה:** גבהים עם `μ = 170` ו־`σ = 10`. עד 180 ס"מ: `z = (180 − 170)/10 = 1`, ו־`Φ(1) = 0.8413`. כלומר בערך 84%.
+p **More than:** `P(X > x) = 1 − Φ(z)`. Taller than 180: about 16%. || **יותר מ־:** `P(X > x) = 1 − Φ(z)`. גבוהים מ־180: בערך 16%.
+p **Between two values:** find both, and subtract the smaller from the larger. || **בין שני ערכים:** מוצאים את שניהם, ומחסרים את הקטן מהגדול.
+p **Minus z:** `Φ(−z) = 1 − Φ(z)`, because the bell is symmetric. || **z שלילי:** `Φ(−z) = 1 − Φ(z)`, כי הפעמון סימטרי.
+p **Worth remembering:** 5% are above `z = 1.645`, and 2.5% are above `z = 1.96`. || **כדאי לזכור:** 5% הם מעל `z = 1.645`, ו־2.5% הם מעל `z = 1.96`.

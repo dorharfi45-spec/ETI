@@ -1933,12 +1933,17 @@ if (window.PANEL) (function () {
   .idlist li:last-child { border-bottom: none; }
   .idlist b { color: var(--text-primary); font-weight: 700; }
 
+  /* the "What each letter means" list under a card's formulas (docs/CONTENT-RULES.md) */
+  .letters { list-style: none; margin: 14px 0; padding: 10px 16px; border-inline-start: 3px solid var(--accent); background: var(--surface-2); border-radius: 8px; }
+  .letters::before { content: attr(data-label); display: block; font-weight: 700; font-size: .88rem; margin-bottom: 4px; }
+  .letters li { padding: 3px 0; line-height: 1.6; text-align: start; }
   .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
 
   table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: .92rem; }
   th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: center; }
   th { background: var(--surface-2); font-weight: 650; }
   tbody tr:hover { background: var(--surface-2); }
+  @media (max-width: 600px) { .cp-part > table { display: block; max-width: 100%; overflow-x: auto; } }   /* a wide table scrolls inside its card, not the page */
   tr.hl td { background: color-mix(in srgb, var(--accent) 16%, transparent); }
 
   .tool {
@@ -1951,6 +1956,9 @@ if (window.PANEL) (function () {
   }
   .tool-title { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); font-weight: 700; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
   .tool-title::before { content: "▸"; }
+  .tool-title code, .tool-title .mono, .tool-title .ML__latex { text-transform: none; }   /* d must not turn into D */
+  [dir="rtl"] :is(.resultbox, .eqout .branch, .tool .btnrow button) { unicode-bidi: plaintext; }   /* "x ∈ [2, 11)" is maths: left to right in Hebrew too */
+  [dir="rtl"] .tool :is(input[type="number"], .flex:has(input[type="number"])) { direction: ltr; }   /* a solver's row is an equation */
 
   button {
     cursor: pointer;
@@ -2429,7 +2437,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B321</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B333</span>
     </div>
   </div>
 </div>
@@ -4301,7 +4309,7 @@ function __detabaseMain() {
       label: "Equilateral",
       rules: ["<b>3 equal sides</b>, <b>3 angles = 60°</b>", "Also isosceles (in fact, every axis of symmetry)",
         "From any vertex the <b>median = altitude = angle bisector = perpendicular bisector</b> coincide",
-        "Height <code>h = (√3/2)·s</code>", "<b>Area = (√3/4)·s²</b>", "Circumradius <code>R = s/√3</code>, inradius <code>r = s/(2√3)</code>"],
+        "Height <code>h = (√3/2)·s</code>", "Area <code>S = (√3)/4 · s²</code>, where <code>s</code> is the side", "Circumradius <code>R = s/√3</code>, inradius <code>r = s/(2√3)</code>"],
       spec: function () { return { poly: triByAngles(60, 60, 60), names: ["A", "B", "C"], equalSides: [[0, 1, 1], [1, 2, 1], [2, 0, 1]], equalAngles: [[0, 1], [1, 1], [2, 1]] }; }
     },
     isosceles: {
@@ -8314,6 +8322,24 @@ function __detabaseMain() {
     saveStore();
   }
 
+  // B323: a concept whose built-in cards were put in a new order (#biLinks "was" = its earlier orders, written by
+  // tools/cards.py). A place saved for a card counts as the owner's own only when the cards were moved: places that still
+  // spell an earlier built-in order are let go, so the new order shows. Runs on every load; it finds nothing the next time.
+  function followCardOrder() {
+    var was = JSON.parse($("biLinks").textContent).was || {}, place = store.place || {}, drop = [];
+    biEnsure();
+    Object.keys(was).forEach(function (tab) {
+      var ks = Object.keys(BI.cards).filter(function (id) { var s = place["c|" + id]; return s && s.p === "b:" + tab && BI.cards[id].home === s.p; })
+        .sort(function (a, b) { return place["c|" + a].o - place["c|" + b].o; });
+      var same = ks.length && was[tab].some(function (old) { return ks.join("|") === old.filter(function (id) { return ks.indexOf(id) >= 0; }).join("|"); });
+      if (same) drop = drop.concat(ks);
+    });
+    if (!drop.length) return;
+    try { window.DBX.put("__pre_order_" + $("buildTag").textContent, { store: JSON.stringify(mainSnapshot()), ts: Date.now() }); } catch (e) { return; }
+    drop.forEach(function (id) { delete store.place["c|" + id]; });
+    saveStore();
+  }
+
   // ---- method folders and card links ----
   //   store.methodFolders = [{ id, subject, name, order }]       a method: pg.folder (or none = unfiled), pg.order
   //   pg.cardIds = [cardId]                                       direct links, beside the derived ones
@@ -8704,7 +8730,7 @@ function __detabaseMain() {
     var doc = canvasCache[id] || window.DBX.get(id), el = byId(store.elements, id);
     body.innerHTML = "";
     if (!doc) { body.innerHTML = '<div class="doc-empty">Syncing this element…</div>'; return; }
-    if (el && el.kind === "bi") { biBlockIn(body, biBlocks(el.card)[elBody(id).bi]); return; }   // the real block: its tool keeps working
+    if (el && el.kind === "bi") { biBlockIn(body, biKeptBlock(el.card, elBody(id).bi)); return; }   // the real block: its tool keeps working
     if (el && el.kind) { body.appendChild(elStatic(id)); return; }
     body.appendChild(renderDocStatic(doc, libBlockWidth(body) - 4));
   }
@@ -17631,7 +17657,7 @@ function __detabaseMain() {
     if (k === "graph") return graphEl(b.svg);
     if (k === "tree") return treeEl(b.tree);
     if (k === "table") return tableEl(b.table);
-    var n = biBlocks(e.card)[b.bi];                    // a clone: only a card's own page holds the real block
+    var n = biKeptBlock(e.card, b.bi);                    // a clone: only a card's own page holds the real block
     return n ? cloneForAsset([n]) : document.createElement("div");
   }
   // the words an element holds, for search
@@ -17823,7 +17849,9 @@ function __detabaseMain() {
       });
       else if (!n.matches("h3")) out.push(n);
     });
-    return c.blocks = out;
+    // a card's letters list is counted last, so the block numbers kept by cards edited before it was added still fit
+    var let_ = out.filter(function (x) { return x.matches(".letters"); });
+    return c.blocks = out.filter(function (x) { return !x.matches(".letters"); }).concat(let_);
   }
   function biPrint(cardId) {
     var s = biBlocks(cardId).map(function (n) { return n.textContent; }).join("|"), h = 0;
@@ -17848,6 +17876,16 @@ function __detabaseMain() {
     }
     if (n.matches("p")) return walk(n).trim();
     return Array.prototype.map.call(n.children, function (li) { return "- " + walk(li).trim(); }).join("\n");
+  }
+  // the original picture, table or tool an edited card kept, by its block number then. When the original was rewritten
+  // since, that number can hold a text or nothing: then it is matched by its place among the pictures, tables and tools
+  function biKeptBlock(cardId, i) {
+    var bl = biBlocks(cardId);
+    if (bl[i] && biBlockText(bl[i]) == null) return bl[i];
+    var kept = store.elements.filter(function (e) { return e.card === cardId && e.kind === "bi"; })
+      .map(function (e) { return elBody(e.id).bi; })
+      .filter(function (x, k, all) { return all.indexOf(x) === k; }).sort(function (a, b) { return a - b; });
+    return bl.filter(function (n) { return biBlockText(n) == null; })[kept.indexOf(i)];
   }
   function biOverride(cardId) {
     try { window.DBX.put("__pre_bi_" + cardId, { store: JSON.stringify({ elements: store.elements }), ts: Date.now() }); } catch (e) {}
@@ -20137,6 +20175,7 @@ function __detabaseMain() {
   // anything that read the built-in cards before they had their ids (a filtered sidebar does) is read again
   try { tagBuiltinElements(); biPartsBuild(); BI = null; } catch (e) { if (window.console) console.error("tagBuiltinElements:", e); }
   try { migratePlacement(); } catch (e) { if (window.console) console.error("migratePlacement:", e); }
+  try { followCardOrder(); } catch (e) { if (window.console) console.error("followCardOrder:", e); }
   try { seedBuiltins(); } catch (e) { if (window.console) console.error("seedBuiltins:", e); }
   try { initSortables(); } catch (e) { if (window.console) console.error("initSortables:", e); }
   try { applyAllOrders(); } catch (e) { if (window.console) console.error("applyAllOrders:", e); }
@@ -20470,15 +20509,20 @@ function __detabaseMain() {
       s = s.slice(0, at) + "\\sqrt{" + s.slice(at + 2, i) + "}" + s.slice(i + 1);
     }
     s = s.replace(/√([0-9A-Za-zπθ]+)/g, "\\sqrt{$1}");
-    for (var was; was !== s;) { was = s; s = s.replace(/\^\(([^()]*)\)/g, "^{$1}").replace(/_\(([^()]*)\)/g, "_{$1}"); }   // inside out: z_(x_(i))
+    for (var from = 0, hit; (hit = s.slice(from).search(/[\^_]\(/)) >= 0;) {   // ^(…) and _(…), whatever brackets they hold: z_(x_(i)), a^(f(x))
+      var j = from += hit + 1, dep = 0;
+      for (; j < s.length; j++) { dep += s[j] === "(" ? 1 : s[j] === ")" ? -1 : 0; if (!dep) break; }
+      if (j < s.length) s = s.slice(0, from) + "{" + s.slice(from + 1, j) + "}" + s.slice(j + 1);
+    }
     var SUP = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "ⁿ": "n", "ᵏ": "k", "ᵐ": "m", "ˣ": "x", "ʸ": "y", "ᶜ": "c", "ᵃ": "a", "ᵇ": "b", "⁺": "+", "⁻": "-", "ᵖ": "p", "⁽": "(", "⁾": ")" };
     var SUB = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9", "ₙ": "n", "ₖ": "k", "ᵢ": "i", "ⱼ": "j", "ₘ": "m", "ₜ": "t" };
     function runs(map, mark) {
       s = s.replace(new RegExp("[" + Object.keys(map).join("") + "]+", "g"), function (m) { return mark + "{" + m.split("").map(function (c) { return map[c]; }).join("") + "}"; });
     }
     runs(SUP, "^"); runs(SUB, "_");
+    s = s.replace(/(^|[\s(={+·,\u2212-])\^\{([^{}]*)\}\\sqrt\{/g, "$1\\sqrt[$2]{");   // ⁿ√a: a small number with nothing before it belongs to the root
     var FN = { sin: 1, cos: 1, tan: 1, cot: 1, sec: 1, csc: 1, arcsin: 1, arccos: 1, arctan: 1, sinh: 1, cosh: 1, ln: 1, log: 1, exp: 1, max: 1, min: 1, lim: 1 };
-    s = s.replace(/([A-Za-z])\u0304/g, "\\bar{$1}").replace(/([A-Z]{2})\u20d7/g, "\\overrightarrow{$1}").replace(/([A-Za-z])\u20d7/g, "\\vec{$1}")   // AB⃗: the arrow over both points (B158).replace(/([A-Za-z])\u0302/g, "\\hat{$1}").replace(/([A-Za-z])\u0303/g, "\\tilde{$1}").replace(/binom\(([^(),]*),([^(),]*)\)/g, "\\binom{$1}{$2}");   // x̄, x̃ (combining marks), binom(n,k) (B136); A⃗, x̂ (B146)
+    s = s.replace(/([A-Za-z])\u0304/g, "\\mathord{\\bar{$1}}").replace(/([A-Z]{2})\u20d7/g, "\\mathord{\\overrightarrow{$1}}").replace(/([A-Za-z0])\u20d7/g, "\\mathord{\\vec{$1}}")   /* AB⃗: the arrow over both points (B158) */.replace(/([A-Za-z])\u0302/g, "\\mathord{\\hat{$1}}").replace(/([A-Za-z])\u0303/g, "\\mathord{\\tilde{$1}}").replace(/binom\(([^(),]*),([^(),]*)\)/g, "\\binom{$1}{$2}");   // x̄, x̃ (combining marks), binom(n,k) (B136); A⃗, x̂ (B146); \mathord: without it the + and = next to such a letter lose their spaces (B333)
     s = s.replace(/[A-Za-z]{2,}/g, function (w, at, all) {
       if (all[at - 1] === "\\") return w;
       if (FN[w]) return "\\" + w;
@@ -20524,6 +20568,7 @@ function __detabaseMain() {
     Array.prototype.forEach.call(list, texDraw);
   }
   function texDraw(c) {
+    if (c.hasAttribute("data-fx")) return;     // listed twice (a node and its parent both new): drawing it again loses its indices
     c.setAttribute("data-fx", "1");
     c.__src = codeSource(c);
     c.innerHTML = texHtml(plainToTex(c.__src));

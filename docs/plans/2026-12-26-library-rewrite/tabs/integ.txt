@@ -1,0 +1,481 @@
+@in1:integrals-and-antiderivatives
+= **Integral:** `∫ f(x) dx = F(x) + C` || **אינטגרל:** `∫ f(x) dx = F(x) + C`
+* $isgn
+* $ifx
+* $iF
+* $iC
+p **In words:** the integral is the derivative run backwards. It asks: which function has this derivative? || **במילים:** האינטגרל הוא הנגזרת בכיוון ההפוך. הוא שואל: לאיזו פונקציה יש הנגזרת הזאת?
+p **Example:** `∫ 2x dx = x² + C`, because `(x²)' = 2x`. || **דוגמה:** `∫ 2x dx = x² + C`, כי `(x²)' = 2x`.
+p **Why `+ C`:** `x²`, `x² + 1` and `x² − 7` all have the derivative `2x`. Nothing tells them apart, so we write them all at once. || **למה `+ C`:** ל־`x²`, ל־`x² + 1` ול־`x² − 7` יש אותה נגזרת `2x`. שום דבר לא מבדיל ביניהן, ולכן כותבים את כולן יחד.
+svg 0
+p **The picture:** moving the graph up does not change its slope. || **הציור:** הזזה של הגרף למעלה לא משנה את השיפוע שלו.
+p **Check yourself:** differentiate your answer. You must get back the function inside the integral. || **בדיקה:** גוזרים את התשובה. חייבים לקבל חזרה את הפונקציה שבתוך האינטגרל.
+@in1:the-integral-sign-and-its-bounds
+= **Without bounds, a function:** `∫ f(x) dx` || **בלי גבולות, פונקציה:** `∫ f(x) dx`
+= **With bounds, a number:** `∫_(a)^(b) f(x) dx` || **עם גבולות, מספר:** `∫_(a)^(b) f(x) dx`
+* $isgn
+* $ifx
+* `a` — the lower bound: where it starts. `b` — the upper bound: where it ends || `a` — הגבול התחתון: איפה מתחילים. `b` — הגבול העליון: איפה גומרים
+p **What the number means:** the area between the graph and the x-axis, from `a` to `b`. Area below the axis counts as minus. || **מה המספר אומר:** השטח בין הגרף לציר x, מ־`a` עד `b`. שטח מתחת לציר נחשב במינוס.
+p **Example:** `∫ 2x dx = x² + C` is a function. `∫_(0)^(3) 2x dx = 9` is a number: a triangle with a base of 3 and a height of 6. || **דוגמה:** `∫ 2x dx = x² + C` היא פונקציה. `∫_(0)^(3) 2x dx = 9` הוא מספר: משולש עם בסיס 3 וגובה 6.
+* $iC
+p **The sign** is a stretched letter S, for "sum". || **הסימן** הוא האות S מתוחה, מהמילה "סכום" (Sum).
+@in1:what-dx-means
+= **One thin slice of the area:** `f(x) dx` || **פרוסה דקה אחת של השטח:** `f(x) dx`
+* `f(x)` — the height of the slice || `f(x)` — הגובה של הפרוסה
+* `dx` — its width: very thin || `dx` — הרוחב שלה: דק מאוד
+p **In words:** cut the area into thin slices. Each is almost a rectangle, height times width. The integral adds them all up. || **במילים:** חותכים את השטח לפרוסות דקות. כל אחת היא כמעט מלבן, גובה כפול רוחב. האינטגרל מחבר את כולן.
+svg 0
+* `a`, `b` in the picture — where the area starts and ends || `a`, `b` בציור — איפה השטח מתחיל ונגמר
+p **It also names the variable.** In `∫ x t dt` the variable is `t`, and `x` is treated as a plain number. || **הוא גם אומר מה המשתנה.** ב־`∫ x t dt` המשתנה הוא `t`, ומתייחסים ל־`x` כמו למספר רגיל.
+* `t` — another variable || `t` — משתנה אחר
+p **Example:** `∫ x t dt = (x t²)/2 + C`. || **דוגמה:** `∫ x t dt = (x t²)/2 + C`.
+* $iC
+@in1:darboux-and-riemann-sums
+= **Riemann sum:** `∫_(a)^(b) f(x) dx = lim_(n→∞) ∑_(i=1)^(n) f(x_(i)) Δx` || **סכום רימן:** `∫_(a)^(b) f(x) dx = lim_(n→∞) ∑_(i=1)^(n) f(x_(i)) Δx`
+* $iab
+* `n` — how many strips || `n` — כמה רצועות
+* `Δx` — the width of one strip: `(b − a)/n` || `Δx` — הרוחב של רצועה אחת: `(b − a)/n`
+* `x_(i)` — any point in strip number `i` || `x_(i)` — נקודה כלשהי ברצועה מספר `i`
+* `f(x_(i))` — the height of the graph there || `f(x_(i))` — הגובה של הגרף שם
+* `∑` — add them all up || `∑` — מחברים את כולן
+p **In words:** we can't measure a curved area, but we can measure rectangles. The thinner they are, the closer the sum gets to the real area. || **במילים:** אי אפשר למדוד שטח עקום, אבל אפשר למדוד מלבנים. ככל שהם דקים יותר, הסכום מתקרב לשטח האמיתי.
+svg 0
+p **Example (the picture):** `x²` from 0 to 1. The low rectangles give too little, the high ones too much. Both close in on `1/3`. || **דוגמה (הציור):** `x²` מ־0 עד 1. המלבנים הנמוכים נותנים פחות מדי, הגבוהים יותר מדי. שניהם מתקרבים ל־`1/3`.
+p **Darboux sums:** the lower sum uses the lowest height in each strip, and the upper sum the highest. When both reach the same number, that is the integral. || **סכומי דרבו:** הסכום התחתון משתמש בגובה הנמוך ביותר בכל רצועה, והעליון בגבוה ביותר. כששניהם מגיעים לאותו מספר, זה האינטגרל.
+p **Good to know:** every continuous function on `[a, b]` has an integral. || **כדאי לדעת:** לכל פונקציה רציפה ב־`[a, b]` יש אינטגרל.
+
+@in2:newton-leibniz-theorem
+= **Newton–Leibniz:** `∫_(a)^(b) f(x) dx = F(b) − F(a)` || **ניוטון–לייבניץ:** `∫_(a)^(b) f(x) dx = F(b) − F(a)`
+* `f(x)` — the function you integrate. It must be continuous || `f(x)` — הפונקציה שעושים לה אינטגרל. היא חייבת להיות רציפה
+* $iF
+* $iab
+p **In words:** find an antiderivative. Put in the end, put in the start, subtract. || **במילים:** מוצאים פונקציה קדומה. מציבים את הסוף, מציבים את ההתחלה, מחסרים.
+p **Example:** `∫_(1)^(3) x² dx`. An antiderivative is `x³/3`. So `27/3 − 1/3 = 26/3`. || **דוגמה:** `∫_(1)^(3) x² dx`. פונקציה קדומה היא `x³/3`. לכן `27/3 − 1/3 = 26/3`.
+p **How it is written on the way:** `[F(x)]_(a)^(b)` means `F(b) − F(a)`. || **איך כותבים את זה בדרך:** `[F(x)]_(a)^(b)` פירושו `F(b) − F(a)`.
+p **No `+ C` here:** it would be added and taken away again. || **כאן בלי `+ C`:** היינו מוסיפים אותו ומחסרים אותו שוב.
+* `C` — the constant from the integral without bounds || `C` — הקבוע מהאינטגרל בלי הגבולות
+svg 0
+p **The picture:** the area under the derivative equals how much the function has grown: 4 on both sides. || **הציור:** השטח מתחת לנגזרת שווה לכמה שהפונקציה גדלה: 4 בשני הצדדים.
+* `f′(x)` in the picture — the derivative of `f(x)` || `f′(x)` בציור — הנגזרת של `f(x)`
+@in2:fundamental-theorem-of-calculus
+= **If** `F(x) = ∫_(a)^(x) f(t) dt`, **then** `F'(x) = f(x)` || **אם** `F(x) = ∫_(a)^(x) f(t) dt`, **אז** `F'(x) = f(x)`
+* `f` — a continuous function || `f` — פונקציה רציפה
+* `a` — where the area starts. It stays fixed || `a` — איפה השטח מתחיל. זה קבוע
+* `x` — where the area ends. It moves || `x` — איפה השטח נגמר. זה זז
+* `F(x)` — the area up to `x`. `F'(x)` — how fast it grows || `F(x)` — השטח עד `x`. `F'(x)` — כמה מהר הוא גדל
+* `t` — the variable inside, because `x` is already taken || `t` — המשתנה שבפנים, כי `x` כבר תפוס
+p **In words:** the area grows as fast as the graph is high. || **במילים:** השטח גדל בקצב ששווה לגובה של הגרף.
+p **Example:** `F(x) = ∫_(0)^(x) sin t dt` has the derivative `sin x`. No need to calculate the integral. || **דוגמה:** ל־`F(x) = ∫_(0)^(x) sin t dt` יש הנגזרת `sin x`. לא צריך לחשב את האינטגרל.
+svg 0
+p **Why (the picture):** move the end by a small `h`. The new strip has the width `h` and the height `f(x)`. So the area grew by about `f(x) · h`. || **למה (הציור):** מזיזים את הסוף ב־`h` קטן. לרצועה החדשה יש רוחב `h` וגובה `f(x)`. לכן השטח גדל בערך ב־`f(x) · h`.
+* $dh
+p **If the end is a function,** use the chain rule: `(∫_(0)^(x²) sin t dt)' = sin(x²) · 2x`. || **אם הסוף הוא פונקציה,** משתמשים בכלל השרשרת: `(∫_(0)^(x²) sin t dt)' = sin(x²) · 2x`.
+
+@in3:sums-and-constants
+= **Sum:** `∫ (f(x) + g(x)) dx = ∫ f(x) dx + ∫ g(x) dx` || **סכום:** `∫ (f(x) + g(x)) dx = ∫ f(x) dx + ∫ g(x) dx`
+= **A number comes out:** `∫ k f(x) dx = k ∫ f(x) dx` || **מספר יוצא החוצה:** `∫ k f(x) dx = k ∫ f(x) dx`
+* `f(x)`, `g(x)` — two functions || `f(x)`, `g(x)` — שתי פונקציות
+* `k` — a constant number || `k` — מספר קבוע
+p **Example:** `∫ (3x² − 4x + 5) dx = x³ − 2x² + 5x + C`. One term at a time. || **דוגמה:** `∫ (3x² − 4x + 5) dx = x³ − 2x² + 5x + C`. איבר אחרי איבר.
+* $iC
+p **Products have no such rule.** `∫ f g dx` is **not** the product of the two integrals. Use substitution or parts. || **למכפלה אין כלל כזה.** `∫ f g dx` הוא **לא** המכפלה של שני האינטגרלים. משתמשים בהצבה או באינטגרציה בחלקים.
+p **With bounds** both rules work the same. || **עם גבולות** שני הכללים עובדים אותו דבר.
+@in3:properties-of-the-definite-integral
+= **Cut in two:** `∫_(a)^(b) f(x) dx = ∫_(a)^(c) f(x) dx + ∫_(c)^(b) f(x) dx` || **חותכים לשניים:** `∫_(a)^(b) f(x) dx = ∫_(a)^(c) f(x) dx + ∫_(c)^(b) f(x) dx`
+= **Swap the bounds:** `∫_(b)^(a) f(x) dx = −∫_(a)^(b) f(x) dx` || **מחליפים את הגבולות:** `∫_(b)^(a) f(x) dx = −∫_(a)^(b) f(x) dx`
+= **No width:** `∫_(a)^(a) f(x) dx = 0` || **בלי רוחב:** `∫_(a)^(a) f(x) dx = 0`
+* $ifx
+* $iab
+* `c` — the point where you cut || `c` — הנקודה שבה חותכים
+p **Example:** from 0 to 2 the integral is 5, and from 2 to 3 it is −1. So from 0 to 3 it is 4, and from 3 back to 0 it is −4. || **דוגמה:** מ־0 עד 2 האינטגרל הוא 5, ומ־2 עד 3 הוא −1. לכן מ־0 עד 3 הוא 4, ומ־3 חזרה ל־0 הוא −4.
+p **What it is good for:** a function that changes its rule in the middle. Cut there. || **למה זה טוב:** פונקציה שמחליפה כלל באמצע. חותכים שם.
+
+@in4:polynomials-and-roots
+= **Power:** `∫ xⁿ dx = xⁿ⁺¹/(n + 1) + C` || **חזקה:** `∫ xⁿ dx = xⁿ⁺¹/(n + 1) + C`
+= **The one exception:** `∫ 1/x dx = ln|x| + C` || **היוצא מן הכלל היחיד:** `∫ 1/x dx = ln|x| + C`
+= **A number alone:** `∫ k dx = k x + C` || **מספר לבד:** `∫ k dx = k x + C`
+* `x` — the variable || `x` — המשתנה
+* `n` — the power: any number except −1 || `n` — החזקה: כל מספר חוץ מ־−1
+* `k` — a constant number || `k` — מספר קבוע
+* $iC
+p **In words:** raise the power by one, then divide by the new power. || **במילים:** מעלים את החזקה באחד, ואז מחלקים בחזקה החדשה.
+p **Example:** `∫ x³ dx = x⁴/4 + C`. || **דוגמה:** `∫ x³ dx = x⁴/4 + C`.
+p **Roots and fractions are powers too:** `∫ √x dx = ∫ x^(1/2) dx = (2/3) x^(3/2) + C`. || **גם שורשים ושברים הם חזקות:** `∫ √x dx = ∫ x^(1/2) dx = (2/3) x^(3/2) + C`.
+p **Another one:** `∫ 1/x³ dx = ∫ x⁻³ dx = −1/(2x²) + C`. || **ועוד אחד:** `∫ 1/x³ dx = ∫ x⁻³ dx = −1/(2x²) + C`.
+p **Why not −1:** you would divide by 0. The sign `|x|` is there so that it also works for negative numbers. || **למה לא −1:** היינו מחלקים ב־0. הסימן `|x|` נמצא שם כדי שזה יעבוד גם למספרים שליליים.
+@in4:a-linear-function-to-a-power
+= **Power:** `∫ (a x + b)ⁿ dx = ((a x + b)ⁿ⁺¹)/(a(n + 1)) + C` || **חזקה:** `∫ (a x + b)ⁿ dx = ((a x + b)ⁿ⁺¹)/(a(n + 1)) + C`
+= **One over it:** `∫ 1/(a x + b) dx = (1/a) ln|a x + b| + C` || **אחד חלקי:** `∫ 1/(a x + b) dx = (1/a) ln|a x + b| + C`
+* $dx
+* `a`, `b` — two numbers. `a` is not 0 || `a`, `b` — שני מספרים. `a` לא 0
+* `n` — the power, not −1 || `n` — החזקה, לא −1
+* $iC
+p **In words:** the usual rule, and then divide by the number next to `x`. || **במילים:** הכלל הרגיל, ואז מחלקים במספר שליד `x`.
+p **Example:** `∫ (3x − 1)⁴ dx = ((3x − 1)⁵)/15 + C`. The 15 is 5 times 3. || **דוגמה:** `∫ (3x − 1)⁴ dx = ((3x − 1)⁵)/15 + C`. ה־15 הוא 5 כפול 3.
+p **Why:** when you differentiate, the chain rule multiplies by `a`. So here you divide by it. || **למה:** כשגוזרים, כלל השרשרת כופל ב־`a`. לכן כאן מחלקים בו.
+p **Only for a straight line inside.** For `(x² + 1)⁴` it does not work. || **רק כשבפנים יש ביטוי קווי.** עבור `(x² + 1)⁴` זה לא עובד.
+@in4:integrals-that-give-ln
+= **The top is the derivative of the bottom:** `∫ (f'(x))/(f(x)) dx = ln|f(x)| + C` || **המונה הוא הנגזרת של המכנה:** `∫ (f'(x))/(f(x)) dx = ln|f(x)| + C`
+* `f(x)` — the bottom || `f(x)` — המכנה
+* `f'(x)` — its derivative, on the top || `f'(x)` — הנגזרת שלו, במונה
+* `ln` — the natural logarithm || `ln` — הלוגריתם הטבעי
+* $iC
+p **Example:** `∫ (2x)/(x² + 1) dx = ln(x² + 1) + C`. || **דוגמה:** `∫ (2x)/(x² + 1) dx = ln(x² + 1) + C`.
+p **Example:** `∫ (cos x)/(sin x) dx = ln|sin x| + C`. || **דוגמה:** `∫ (cos x)/(sin x) dx = ln|sin x| + C`.
+p **Only a number is missing?** Fix it: `∫ x/(x² + 1) dx = (1/2) ln(x² + 1) + C`. || **חסר רק מספר?** מתקנים: `∫ x/(x² + 1) dx = (1/2) ln(x² + 1) + C`.
+p **Looks similar, but isn't:** `∫ 1/(1 + x²) dx = arctan x + C`. || **נראה דומה, אבל לא:** `∫ 1/(1 + x²) dx = arctan x + C`.
+@in4:sine-and-cosine
+= **sin:** `∫ sin x dx = −cos x + C` || **סינוס:** `∫ sin x dx = −cos x + C`
+= **cos:** `∫ cos x dx = sin x + C` || **קוסינוס:** `∫ cos x dx = sin x + C`
+* `x` — the angle, in radians || `x` — הזווית, ברדיאנים
+* $iC
+p **Watch the minus.** It belongs to the integral of sin, because `(cos x)' = −sin x`. || **שימו לב למינוס.** הוא שייך לאינטגרל של סינוס, כי `(cos x)' = −sin x`.
+p **A straight line inside:** divide by the number next to `x`. Example: `∫ cos(2x + 1) dx = (1/2) sin(2x + 1) + C`. || **ביטוי קווי בפנים:** מחלקים במספר שליד `x`. דוגמה: `∫ cos(2x + 1) dx = (1/2) sin(2x + 1) + C`.
+p **Something else inside,** like `sin(x²)`: this rule does not work. Try substitution. || **משהו אחר בפנים,** כמו `sin(x²)`: הכלל הזה לא עובד. מנסים הצבה.
+@in4:exponential-functions
+= **`e` to the power `x`:** `∫ eˣ dx = eˣ + C` || **`e` בחזקת `x`:** `∫ eˣ dx = eˣ + C`
+= **A straight line in the power:** `∫ e^(a x + b) dx = (1/a) e^(a x + b) + C` || **ביטוי קווי בחזקה:** `∫ e^(a x + b) dx = (1/a) e^(a x + b) + C`
+* $ce
+* $dx
+* `a`, `b` — two numbers. `a` is not 0 || `a`, `b` — שני מספרים. `a` לא 0
+* $iC
+p **Example:** `∫ e^(−2x) dx = −(1/2) e^(−2x) + C`. || **דוגמה:** `∫ e^(−2x) dx = −(1/2) e^(−2x) + C`.
+p **Why:** `eˣ` is its own derivative, so it is also its own integral. || **למה:** `eˣ` היא הנגזרת של עצמה, ולכן היא גם האינטגרל של עצמה.
+p **Another base:** `∫ 2ˣ dx = 2ˣ/(ln 2) + C`. || **בסיס אחר:** `∫ 2ˣ dx = 2ˣ/(ln 2) + C`.
+
+@in5:what-the-substitution-does
+= **Substitution:** `∫ f(g(x)) g'(x) dx = ∫ f(u) du` || **הצבה:** `∫ f(g(x)) g'(x) dx = ∫ f(u) du`
+* `g(x)` — the inside. `g'(x)` — its derivative || `g(x)` — מה שבפנים. `g'(x)` — הנגזרת שלו
+* `f` — the outside function || `f` — הפונקציה החיצונית
+* `u` — a short name for the inside: `u = g(x)` || `u` — שם קצר למה שבפנים: `u = g(x)`
+* `du` — its derivative times `dx`: `du = g'(x) dx` || `du` — הנגזרת שלו כפול `dx`: `du = g'(x) dx`
+p **How to spot it:** there is something inside a function, and its derivative is also there, multiplying. || **איך מזהים:** יש משהו בתוך פונקציה, וגם הנגזרת שלו נמצאת שם, בכפל.
+p **Example:** `∫ x sin(x²) dx`. Take `u = x²`, so `du = 2x dx`, and `x dx = (du)/2`. || **דוגמה:** `∫ x sin(x²) dx`. לוקחים `u = x²`, ולכן `du = 2x dx`, ו־`x dx = (du)/2`.
+p It becomes `(1/2) ∫ sin u du = −(1/2) cos u + C`. Put `x` back: `−(1/2) cos(x²) + C`. || מקבלים `(1/2) ∫ sin u du = −(1/2) cos u + C`. מחזירים את `x`: `−(1/2) cos(x²) + C`.
+* $iC
+p **With bounds:** change them too. The new ones are `g(a)` and `g(b)`. || **עם גבולות:** משנים גם אותם. החדשים הם `g(a)` ו־`g(b)`.
+* `a`, `b` — the old bounds of `x` || `a`, `b` — הגבולות הישנים של `x`
+svg 0
+p **The picture:** `∫_(0)^(1) 2x e^(x²) dx` turns into `∫_(0)^(1) e^(u) du`. Different graphs, the same area. || **הציור:** `∫_(0)^(1) 2x e^(x²) dx` הופך ל־`∫_(0)^(1) e^(u) du`. גרפים שונים, אותו שטח.
+* $ce
+p **Where it comes from:** it is the chain rule, backwards. || **מאיפה זה מגיע:** זה כלל השרשרת, בכיוון ההפוך.
+
+@in6:integration-by-parts-formula
+= **Integration by parts:** `∫ u v' dx = u v − ∫ u' v dx` || **אינטגרציה בחלקים:** `∫ u v' dx = u v − ∫ u' v dx`
+* `u` — the factor you will differentiate. `u'` — its derivative || `u` — הגורם שגוזרים. `u'` — הנגזרת שלו
+* `v'` — the factor you will integrate. `v` — its integral || `v'` — הגורם שעושים לו אינטגרל. `v` — האינטגרל שלו
+* $dx
+p **When:** a product, like `x eˣ` or `x sin x`. || **מתי:** מכפלה, כמו `x eˣ` או `x sin x`.
+p **How to choose:** `u` is the factor that gets simpler when you differentiate it. || **איך בוחרים:** `u` הוא הגורם שנעשה פשוט יותר כשגוזרים אותו.
+p **Example:** `∫ x eˣ dx`. Take `u = x` and `v' = eˣ`. Then `u' = 1` and `v = eˣ`. || **דוגמה:** `∫ x eˣ dx`. לוקחים `u = x` ו־`v' = eˣ`. אז `u' = 1` ו־`v = eˣ`.
+p So it is `x eˣ − ∫ eˣ dx = x eˣ − eˣ + C`. || לכן זה `x eˣ − ∫ eˣ dx = x eˣ − eˣ + C`.
+* $ce
+* $iC
+p **A surprise:** `∫ ln x dx = x ln x − x + C`. Take `u = ln x` and `v' = 1`. || **הפתעה:** `∫ ln x dx = x ln x − x + C`. לוקחים `u = ln x` ו־`v' = 1`.
+p **Where it comes from:** the product rule `(u v)' = u' v + u v'`. Integrate both sides, and move one integral over. || **מאיפה זה מגיע:** כלל המכפלה `(u v)' = u' v + u v'`. עושים אינטגרל לשני הצדדים, ומעבירים אינטגרל אחד לצד השני.
+svg 0
+p **The picture:** the big rectangle minus the small one equals the two colored areas together. || **הציור:** המלבן הגדול פחות הקטן שווה לשני השטחים הצבועים יחד.
+* `u₁`, `u₂`, `v₁`, `v₂` in the picture — the values at the start and at the end || `u₁`, `u₂`, `v₁`, `v₂` בציור — הערכים בהתחלה ובסוף
+
+@in7:integral-value-and-area
+= **The integral, with signs:** `∫_(a)^(b) f(x) dx` || **האינטגרל, עם סימנים:** `∫_(a)^(b) f(x) dx`
+= **The real area:** `∫_(a)^(b) |f(x)| dx` || **השטח האמיתי:** `∫_(a)^(b) |f(x)| dx`
+* $iab
+* `f(x)` — the height of the graph || `f(x)` — הגובה של הגרף
+* `|f(x)|` — the same height, without a minus || `|f(x)|` — אותו גובה, בלי מינוס
+p **In words:** the integral counts what is below the axis as minus. An area is never minus. || **במילים:** האינטגרל סופר את מה שמתחת לציר במינוס. שטח אף פעם לא במינוס.
+p **Example:** `x` from −1 to 2. The integral is `4/2 − 1/2 = 3/2`. The area is `1/2 + 2 = 5/2`. || **דוגמה:** `x` מ־−1 עד 2. האינטגרל הוא `4/2 − 1/2 = 3/2`. השטח הוא `1/2 + 2 = 5/2`.
+svg 0
+p **The picture:** one whole wave of `sin x`. The integral is `2 − 2 = 0`, but the area is 4. || **הציור:** גל שלם אחד של `sin x`. האינטגרל הוא `2 − 2 = 0`, אבל השטח הוא 4.
+* $pi
+p **The average height** of a graph: `(1/(b − a)) ∫_(a)^(b) f(x) dx`. Divide the integral by the width. || **הגובה הממוצע** של גרף: `(1/(b − a)) ∫_(a)^(b) f(x) dx`. מחלקים את האינטגרל ברוחב.
+@in7:area-between-two-curves
+= **Area between two graphs:** `∫_(a)^(b) (f(x) − g(x)) dx` || **שטח בין שני גרפים:** `∫_(a)^(b) (f(x) − g(x)) dx`
+* `f(x)` — the upper graph || `f(x)` — הגרף העליון
+* `g(x)` — the lower graph || `g(x)` — הגרף התחתון
+* $iab
+p **In words:** each thin slice is as high as top minus bottom. || **במילים:** הגובה של כל פרוסה דקה הוא העליון פחות התחתון.
+p **Example:** `y = x` and `y = x³` from 0 to 1. The line is on top: `∫_(0)^(1) (x − x³) dx = 1/2 − 1/4 = 1/4`. || **דוגמה:** `y = x` ו־`y = x³` מ־0 עד 1. הישר למעלה: `∫_(0)^(1) (x − x³) dx = 1/2 − 1/4 = 1/4`.
+* `y` — the height on the graph || `y` — הגובה בגרף
+svg 0
+p **When the graphs cross,** the upper one changes. Cut there, and do each piece alone. || **כשהגרפים נחתכים,** העליון מתחלף. חותכים שם, ומחשבים כל חלק לבד.
+@in7:even-and-odd-functions-on-a-symmetric-in
+= **Even:** `∫_(−a)^(a) f(x) dx = 2 ∫_(0)^(a) f(x) dx` || **זוגית:** `∫_(−a)^(a) f(x) dx = 2 ∫_(0)^(a) f(x) dx`
+= **Odd:** `∫_(−a)^(a) f(x) dx = 0` || **אי־זוגית:** `∫_(−a)^(a) f(x) dx = 0`
+* `a` — how far it goes, the same to both sides || `a` — עד כמה רחוק הולכים, אותו דבר לשני הצדדים
+* $ifx
+p **Even** means `f(−x) = f(x)`: a mirror image, like `x²` and `cos x`. Two equal halves. || **זוגית** פירושו `f(−x) = f(x)`: תמונת מראה, כמו `x²` ו־`cos x`. שני חצאים שווים.
+p **Odd** means `f(−x) = −f(x)`, like `x³` and `sin x`. One half is above the axis and the other below, so they cancel. || **אי־זוגית** פירושו `f(−x) = −f(x)`, כמו `x³` ו־`sin x`. חצי אחד מעל הציר והשני מתחתיו, ולכן הם מתקזזים.
+p **Example:** `∫_(−2)^(2) x² dx = 2 · 8/3 = 16/3`, and `∫_(−2)^(2) x³ dx = 0`. || **דוגמה:** `∫_(−2)^(2) x² dx = 2 · 8/3 = 16/3`, ו־`∫_(−2)^(2) x³ dx = 0`.
+svg 0
+p **Careful:** for an odd function the integral is 0, but the area is not. || **זהירות:** בפונקציה אי־זוגית האינטגרל הוא 0, אבל השטח לא.
+
+@in8:comparison-of-integrals
+= **If** `f(x) ≤ g(x)`, **then** `∫_(a)^(b) f(x) dx ≤ ∫_(a)^(b) g(x) dx` || **אם** `f(x) ≤ g(x)`, **אז** `∫_(a)^(b) f(x) dx ≤ ∫_(a)^(b) g(x) dx`
+* `f(x)`, `g(x)` — the lower function and the upper function || `f(x)`, `g(x)` — הפונקציה הנמוכה והפונקציה הגבוהה
+* `a`, `b` — the start and the end, with `a` before `b` || `a`, `b` — ההתחלה והסוף, כש־`a` לפני `b`
+p **In words:** a lower graph has a smaller integral. || **במילים:** לגרף נמוך יותר יש אינטגרל קטן יותר.
+svg 0
+p **Example:** between 0 and 1, `x² ≤ x`. And indeed the integrals are `1/3` and `1/2`. || **דוגמה:** בין 0 ל־1, `x² ≤ x`. ואכן האינטגרלים הם `1/3` ו־`1/2`.
+p **What it is good for:** an integral you can't calculate. Put it between two that you can. || **למה זה טוב:** אינטגרל שאי אפשר לחשב. שמים אותו בין שניים שאפשר.
+@in8:bounds-from-the-minimum-and-maximum
+= **Between two rectangles:** `m(b − a) ≤ ∫_(a)^(b) f(x) dx ≤ M(b − a)` || **בין שני מלבנים:** `m(b − a) ≤ ∫_(a)^(b) f(x) dx ≤ M(b − a)`
+* `m` — the smallest value of the function there || `m` — הערך הקטן ביותר של הפונקציה שם
+* `M` — the largest value there || `M` — הערך הגדול ביותר שם
+* $iab
+* `f(x)` — a continuous function || `f(x)` — פונקציה רציפה
+p **In words:** the area is more than the low rectangle and less than the high one. || **במילים:** השטח גדול מהמלבן הנמוך וקטן מהמלבן הגבוה.
+svg 0
+p **Example:** `∫_(0)^(1) e^(−x²) dx` can't be calculated exactly. The function falls from 1 to `1/e`. So the integral is between 0.37 and 1. || **דוגמה:** את `∫_(0)^(1) e^(−x²) dx` אי אפשר לחשב במדויק. הפונקציה יורדת מ־1 ל־`1/e`. לכן האינטגרל בין 0.37 ל־1.
+* $ce
+p **Finding the smallest and the largest:** check the two ends, and the critical points between them. || **איך מוצאים את הקטן ואת הגדול:** בודקים את שני הקצוות, ואת הנקודות הקריטיות ביניהם.
+
+@in9:what-an-improper-integral-is
+= **Up to infinity:** `∫_(a)^(∞) f(x) dx = lim_(r→∞) ∫_(a)^(r) f(x) dx` || **עד אינסוף:** `∫_(a)^(∞) f(x) dx = lim_(r→∞) ∫_(a)^(r) f(x) dx`
+* `a` — where the integral starts || `a` — איפה האינטגרל מתחיל
+* `r` — a temporary end, which then runs away to infinity || `r` — סוף זמני, שאחר כך בורח לאינסוף
+* $ifx
+p **In words:** stop at `r`, calculate as usual, and then let `r` grow. || **במילים:** עוצרים ב־`r`, מחשבים כרגיל, ואז נותנים ל־`r` לגדול.
+p **Example:** `∫_(1)^(r) 1/x² dx = 1 − 1/r`. This goes to 1. The area never ends, but it is exactly 1. || **דוגמה:** `∫_(1)^(r) 1/x² dx = 1 − 1/r`. זה שואף ל־1. השטח לא נגמר, אבל הוא בדיוק 1.
+svg 0
+p **Converges** means that the limit is an ordinary number. **Diverges** means that it isn't. || **מתכנס** פירושו שהגבול הוא מספר רגיל. **מתבדר** פירושו שלא.
+p **Example that diverges:** `∫_(1)^(r) 1/x dx = ln r`, which grows without end. || **דוגמה שמתבדרת:** `∫_(1)^(r) 1/x dx = ln r`, שגדל בלי סוף.
+p **Infinite on both sides:** cut anywhere. Both pieces must converge. || **אינסופי בשני הצדדים:** חותכים במקום כלשהו. שני החלקים חייבים להתכנס.
+@in9:improper-integrals-of-unbounded-function
+= **The graph shoots up at `a`:** `∫_(a)^(b) f(x) dx = lim_(r→a⁺) ∫_(r)^(b) f(x) dx` || **הגרף מתפוצץ ב־`a`:** `∫_(a)^(b) f(x) dx = lim_(r→a⁺) ∫_(r)^(b) f(x) dx`
+* `a` — the bad point: there the function grows without end || `a` — הנקודה הבעייתית: שם הפונקציה גדלה בלי סוף
+* `b` — the other end || `b` — הקצה השני
+* `r` — a temporary start, a little after `a` || `r` — התחלה זמנית, קצת אחרי `a`
+* $ifx
+p **Example:** `∫_(r)^(1) 1/(√x) dx = 2 − 2√r`. When `r` goes to 0 this goes to 2. || **דוגמה:** `∫_(r)^(1) 1/(√x) dx = 2 − 2√r`. כש־`r` שואף ל־0 זה שואף ל־2.
+svg 0
+p **Example that diverges:** `∫_(r)^(1) 1/x² dx = 1/r − 1`, which grows without end. || **דוגמה שמתבדרת:** `∫_(r)^(1) 1/x² dx = 1/r − 1`, שגדל בלי סוף.
+p **A bad point in the middle:** cut the integral there, and check both pieces. || **נקודה בעייתית באמצע:** חותכים שם את האינטגרל, ובודקים את שני החלקים.
+@in9:harmonic-integral-p-integral
+= **To infinity:** `∫_(1)^(∞) 1/(x^(p)) dx` converges when `p > 1` || **עד אינסוף:** `∫_(1)^(∞) 1/(x^(p)) dx` מתכנס כש־`p > 1`
+= **Near 0:** `∫_(0)^(1) 1/(x^(p)) dx` converges when `p < 1` || **ליד 0:** `∫_(0)^(1) 1/(x^(p)) dx` מתכנס כש־`p < 1`
+* $dx
+* `p` — the power on the bottom || `p` — החזקה שבמכנה
+p **Otherwise** they diverge. For `p = 1` both diverge. || **אחרת** הם מתבדרים. עבור `p = 1` שניהם מתבדרים.
+p **Example:** `1/x²` has a finite area from 1 on: it is 1. `1/x` has an infinite one, although the two graphs look alike. || **דוגמה:** ל־`1/x²` יש שטח סופי מ־1 והלאה: הוא 1. ל־`1/x` יש שטח אינסופי, למרות ששני הגרפים נראים דומים.
+svg 0
+p **When it converges to infinity,** the value is `1/(p − 1)`. || **כשהוא מתכנס באינסוף,** הערך הוא `1/(p − 1)`.
+p **What it is good for:** you compare other integrals with these. || **למה זה טוב:** משווים אינטגרלים אחרים לאלה.
+@in9:comparison-test-for-improper-integrals
+d Two functions with `0 ≤ f(x) ≤ g(x)`: || שתי פונקציות עם `0 ≤ f(x) ≤ g(x)`:
+= **The big one converges** ⇒ **the small one converges** || **הגדולה מתכנסת** ⇐ **הקטנה מתכנסת**
+= **The small one diverges** ⇒ **the big one diverges** || **הקטנה מתבדרת** ⇐ **הגדולה מתבדרת**
+* `f(x)` — the small function || `f(x)` — הפונקציה הקטנה
+* `g(x)` — the big function || `g(x)` — הפונקציה הגדולה
+p **In words:** what is under a finite area is finite. What is above an infinite area is infinite. || **במילים:** מה שמתחת לשטח סופי הוא סופי. מה שמעל שטח אינסופי הוא אינסופי.
+p **Example:** `∫_(1)^(∞) 1/(x² + 1) dx`. This function is smaller than `1/x²`, whose integral converges. So it converges too. || **דוגמה:** `∫_(1)^(∞) 1/(x² + 1) dx`. הפונקציה הזאת קטנה מ־`1/x²`, שהאינטגרל שלה מתכנס. לכן גם הוא מתכנס.
+p **What tells you nothing:** the big one diverges, or the small one converges. Then compare with something else. || **מה לא אומר כלום:** הגדולה מתבדרת, או הקטנה מתכנסת. אז משווים למשהו אחר.
+
+@in10:powers-of-sin-and-cos
+= **Both powers even:** `sin²x = (1 − cos 2x)/2`, `cos²x = (1 + cos 2x)/2` || **שתי החזקות זוגיות:** `sin²x = (1 − cos 2x)/2`, `cos²x = (1 + cos 2x)/2`
+= **One power odd:** `sin²x + cos²x = 1` || **חזקה אחת אי־זוגית:** `sin²x + cos²x = 1`
+* `x` — the angle || `x` — הזווית
+p **Even example:** `∫ cos²x dx = ∫ (1 + cos 2x)/2 dx = x/2 + (sin 2x)/4 + C`. || **דוגמה זוגית:** `∫ cos²x dx = ∫ (1 + cos 2x)/2 dx = x/2 + (sin 2x)/4 + C`.
+* $iC
+p **Odd example:** `∫ sin³x dx`. Keep one `sin x`, and write the rest with cos: `∫ (1 − cos²x) sin x dx`. || **דוגמה אי־זוגית:** `∫ sin³x dx`. שומרים `sin x` אחד, ואת השאר כותבים עם cos: `∫ (1 − cos²x) sin x dx`.
+p Now substitute `u = cos x`, `du = −sin x dx`. The answer is `−cos x + (cos³x)/3 + C`. || עכשיו מציבים `u = cos x`, `du = −sin x dx`. התשובה היא `−cos x + (cos³x)/3 + C`.
+* $iu
+@in10:powers-of-tan-and-sec
+= **tan:** `∫ tan x dx = −ln|cos x| + C` || **טנגנס:** `∫ tan x dx = −ln|cos x| + C`
+= **sec squared:** `∫ sec²x dx = ∫ 1/(cos²x) dx = tan x + C` || **סקנס בריבוע:** `∫ sec²x dx = ∫ 1/(cos²x) dx = tan x + C`
+= **sec:** `∫ sec x dx = ln|sec x + tan x| + C` || **סקנס:** `∫ sec x dx = ln|sec x + tan x| + C`
+* `x` — the angle || `x` — הזווית
+* `sec x` — short for `1/(cos x)` || `sec x` — קיצור של `1/(cos x)`
+* $iC
+p **Example:** `∫ tan²x dx = ∫ (sec²x − 1) dx = tan x − x + C`. It uses `1 + tan²x = sec²x`. || **דוגמה:** `∫ tan²x dx = ∫ (sec²x − 1) dx = tan x − x + C`. משתמשים ב־`1 + tan²x = sec²x`.
+p **An even power of sec:** keep one `sec²x`, write the rest with tan, and substitute `u = tan x`. || **חזקה זוגית של סקנס:** שומרים `sec²x` אחד, כותבים את השאר עם tan, ומציבים `u = tan x`.
+* `u` — a new letter for the inside || `u` — אות חדשה למה שבפנים
+p **Why the first one is a logarithm:** `tan x = (sin x)/(cos x)`, and the top is minus the derivative of the bottom. || **למה הראשון הוא לוגריתם:** `tan x = (sin x)/(cos x)`, והמונה הוא מינוס הנגזרת של המכנה.
+
+@in11:trig-substitution
+table 0
+* $dx
+* `a` — a positive number || `a` — מספר חיובי
+* `θ` (theta) — the new variable: an angle || `θ` (תטא) — המשתנה החדש: זווית
+* `sec θ` — short for `1/(cos θ)` || `sec θ` — קיצור של `1/(cos θ)`
+p **In words:** the root looks like a side of a right triangle. Write `x` with an angle, and the root disappears. || **במילים:** השורש נראה כמו צלע של משולש ישר זווית. כותבים את `x` בעזרת זווית, והשורש נעלם.
+svg 0
+p **Example:** `∫ 1/(√(4 − x²)) dx`. Take `x = 2 sin θ`, so `dx = 2 cos θ dθ`, and the root is `2 cos θ`. || **דוגמה:** `∫ 1/(√(4 − x²)) dx`. לוקחים `x = 2 sin θ`, ולכן `dx = 2 cos θ dθ`, והשורש הוא `2 cos θ`.
+p Everything cancels: `∫ 1 dθ = θ + C = arcsin(x/2) + C`. || הכול מצטמצם: `∫ 1 dθ = θ + C = arcsin(x/2) + C`.
+* $iC
+p **Going back to `x`:** draw the triangle, and read sin, cos and tan from it. || **חזרה ל־`x`:** מציירים את המשולש, וקוראים ממנו sin, cos ו־tan.
+
+@in12:partial-fractions
+= **Take a fraction apart:** `1/((x − r)(x − s)) = A/(x − r) + B/(x − s)` || **מפרקים שבר:** `1/((x − r)(x − s)) = A/(x − r) + B/(x − s)`
+* $dx
+* `r`, `s` — the roots of the bottom: where it is 0 || `r`, `s` — השורשים של המכנה: איפה הוא 0
+* `A`, `B` — numbers that you find || `A`, `B` — מספרים שמוצאים
+p **In words:** adding fractions, backwards. Each small piece is easy to integrate. || **במילים:** חיבור שברים, בכיוון ההפוך. לכל חלק קטן קל לעשות אינטגרל.
+p **Example:** `(5x − 1)/((x − 1)(x + 2)) = A/(x − 1) + B/(x + 2)`. Multiply by the bottom: `5x − 1 = A(x + 2) + B(x − 1)`. || **דוגמה:** `(5x − 1)/((x − 1)(x + 2)) = A/(x − 1) + B/(x + 2)`. כופלים במכנה: `5x − 1 = A(x + 2) + B(x − 1)`.
+p Put in 1: `4 = 3A`. Put in −2: `−11 = −3B`. So `A = 4/3` and `B = 11/3`. || מציבים 1: `4 = 3A`. מציבים −2: `−11 = −3B`. לכן `A = 4/3` ו־`B = 11/3`.
+p The integral is `(4/3) ln|x − 1| + (11/3) ln|x + 2| + C`. || האינטגרל הוא `(4/3) ln|x − 1| + (11/3) ln|x + 2| + C`.
+* $iC
+p **First check the degrees:** if the top is not smaller than the bottom, do long division first. || **קודם בודקים את המעלות:** אם המונה לא קטן מהמכנה, עושים קודם חילוק ארוך.
+p **A root that appears twice** needs two pieces: `A/(x − r) + B/((x − r)²)`. || **שורש שמופיע פעמיים** צריך שני חלקים: `A/(x − r) + B/((x − r)²)`.
+p **A quadratic without roots** gets `(A x + B)` on top. || **ביטוי ריבועי בלי שורשים** מקבל `(A x + B)` במונה.
+
+@in13:substitutions-that-remove-roots
+= **A root of a straight line:** `u = √(a x + b)` || **שורש של ביטוי קווי:** `u = √(a x + b)`
+= **Two different roots, `√x` and `∛x`:** `x = u⁶` || **שני שורשים שונים, `√x` ו־`∛x`:** `x = u⁶`
+= **A fraction with sin and cos:** `u = tan(x/2)` || **שבר עם sin ו־cos:** `u = tan(x/2)`
+* $dx
+* `u` — the new variable || `u` — המשתנה החדש
+* `a`, `b` — two numbers || `a`, `b` — שני מספרים
+p **In words:** name the root with a new letter. What is left is a fraction without roots. || **במילים:** נותנים לשורש אות חדשה. מה שנשאר הוא שבר בלי שורשים.
+p **Example:** `∫ 1/(1 + √x) dx`. Take `u = √x`, so `x = u²` and `dx = 2u du`. || **דוגמה:** `∫ 1/(1 + √x) dx`. לוקחים `u = √x`, ולכן `x = u²` ו־`dx = 2u du`.
+p It becomes `∫ (2u)/(1 + u) du = 2u − 2 ln|1 + u| + C`, which is `2√x − 2 ln(1 + √x) + C`. || מקבלים `∫ (2u)/(1 + u) du = 2u − 2 ln|1 + u| + C`, שזה `2√x − 2 ln(1 + √x) + C`.
+* $iC
+p **For the third one** you also need: `sin x = (2u)/(1 + u²)`, `cos x = (1 − u²)/(1 + u²)`, `dx = (2 du)/(1 + u²)`. || **בשלישי** צריך גם: `sin x = (2u)/(1 + u²)`, `cos x = (1 − u²)/(1 + u²)`, `dx = (2 du)/(1 + u²)`.
+
+@in14:the-trapezoid-rule-and-simpson-s-rule
+= **Trapezoids:** `(Δx)/2 (y₀ + 2y₁ + 2y₂ + … + yₙ)` || **טרפזים:** `(Δx)/2 (y₀ + 2y₁ + 2y₂ + … + yₙ)`
+= **Simpson:** `(Δx)/3 (y₀ + 4y₁ + 2y₂ + 4y₃ + … + yₙ)` || **סימפסון:** `(Δx)/3 (y₀ + 4y₁ + 2y₂ + 4y₃ + … + yₙ)`
+* `n` — how many strips. For Simpson it must be even || `n` — כמה רצועות. בסימפסון זה חייב להיות זוגי
+* `Δx` — the width of one strip || `Δx` — הרוחב של רצועה אחת
+* `y₀`, `y₁`, … `yₙ` — the heights of the graph, from the start to the end || `y₀`, `y₁`, … `yₙ` — הגבהים של הגרף, מההתחלה עד הסוף
+p **When:** there is no antiderivative to use, or you only have measured values. || **מתי:** אין פונקציה קדומה להשתמש בה, או שיש רק ערכים שנמדדו.
+svg 0
+* `y`, `x` in the picture — the height and the place || `y`, `x` בציור — הגובה והמקום
+p **Example:** `1/x` from 1 to 3 with 4 strips, each 0.5 wide. The heights: 1, 0.667, 0.5, 0.4, 0.333. || **דוגמה:** `1/x` מ־1 עד 3 עם 4 רצועות, כל אחת ברוחב 0.5. הגבהים: 1, 0.667, 0.5, 0.4, 0.333.
+p Trapezoids give 1.1167. Simpson gives 1.1000. The true value is `ln 3 ≈ 1.0986`. || הטרפזים נותנים 1.1167. סימפסון נותן 1.1000. הערך האמיתי הוא `ln 3 ≈ 1.0986`.
+p **How big the error can be:** trapezoids `((b − a)³ M)/(12n²)`, Simpson `((b − a)⁵ N)/(180n⁴)`. || **כמה גדולה השגיאה יכולה להיות:** טרפזים `((b − a)³ M)/(12n²)`, סימפסון `((b − a)⁵ N)/(180n⁴)`.
+* `a`, `b` — the start and the end || `a`, `b` — ההתחלה והסוף
+* `M`, `N` — the largest size of the second derivative, and of the fourth derivative || `M`, `N` — הגודל הכי גדול של הנגזרת השנייה, ושל הנגזרת הרביעית
+
+@in15:volumes-by-slicing-disks-and-washers
+= **Disks:** `V = ∫_(a)^(b) π f(x)² dx` || **דיסקות:** `V = ∫_(a)^(b) π f(x)² dx`
+* `V` — the volume of the body || `V` — הנפח של הגוף
+* `f(x)` — the radius: how far the graph is from the axis || `f(x)` — הרדיוס: כמה הגרף רחוק מהציר
+* `dx` — the thickness of one disk || `dx` — העובי של דיסקה אחת
+* $iab
+* $pi
+p **In words:** turn the graph around the x-axis, and cut the body into thin disks. Each has the volume `π` times radius squared times thickness. || **במילים:** מסובבים את הגרף סביב ציר x, וחותכים את הגוף לדיסקות דקות. לכל אחת יש נפח של `π` כפול רדיוס בריבוע כפול עובי.
+svg 0
+p **Example (the picture):** `y = √x` from 0 to 4: `V = ∫_(0)^(4) π x dx = 8π`. || **דוגמה (הציור):** `y = √x` מ־0 עד 4: `V = ∫_(0)^(4) π x dx = 8π`.
+* `y` — the height on the graph || `y` — הגובה בגרף
+p **With a hole in the middle:** `V = ∫_(a)^(b) π (f(x)² − g(x)²) dx`. Subtract the squares, not the radii. || **עם חור באמצע:** `V = ∫_(a)^(b) π (f(x)² − g(x)²) dx`. מחסרים את הריבועים, לא את הרדיוסים.
+* `g(x)` — the radius of the hole || `g(x)` — הרדיוס של החור
+p **Any other shape:** `V = ∫_(a)^(b) A(x) dx`. || **כל צורה אחרת:** `V = ∫_(a)^(b) A(x) dx`.
+* `A(x)` — the area of the slice at `x` || `A(x)` — השטח של הפרוסה ב־`x`
+@in15:volumes-by-cylindrical-shells
+= **Shells:** `V = ∫_(a)^(b) 2π x f(x) dx` || **קליפות:** `V = ∫_(a)^(b) 2π x f(x) dx`
+* `V` — the volume of the body || `V` — הנפח של הגוף
+* `x` — how far the strip is from the y-axis: the radius of the tube || `x` — כמה הרצועה רחוקה מציר y: הרדיוס של הצינור
+* `f(x)` — the height of the tube || `f(x)` — הגובה של הצינור
+* `dx` — how thick its wall is || `dx` — העובי של הדופן שלו
+* $iab
+* $pi
+p **In words:** turn the region around the **y-axis**. Each thin strip makes a tube. Cut the tube open and it is a flat sheet: `2π x` long, `f(x)` high. || **במילים:** מסובבים את השטח סביב **ציר y**. כל רצועה דקה יוצרת צינור. פותחים את הצינור ומקבלים יריעה שטוחה: אורך `2π x`, גובה `f(x)`.
+p **Example:** `x − x³` from 0 to 1: `V = ∫_(0)^(1) 2π (x² − x⁴) dx = 2π (1/3 − 1/5) = (4π)/15`. || **דוגמה:** `x − x³` מ־0 עד 1: `V = ∫_(0)^(1) 2π (x² − x⁴) dx = 2π (1/3 − 1/5) = (4π)/15`.
+p **Disks or shells?** Strips that stand across the axis make disks. Strips that run along it make shells. || **דיסקות או קליפות?** רצועות שניצבות לציר יוצרות דיסקות. רצועות שמקבילות לו יוצרות קליפות.
+
+@in16:arc-length
+= **Length of a curve:** `L = ∫_(a)^(b) √(1 + f'(x)²) dx` || **אורך של עקומה:** `L = ∫_(a)^(b) √(1 + f'(x)²) dx`
+* `L` — the length || `L` — האורך
+* `f'(x)` — the slope of the graph || `f'(x)` — השיפוע של הגרף
+* $iab
+svg 0
+* `dx`, `dy`, `ds` in the picture — a tiny step sideways, a tiny step up, and the tiny piece of the curve || `dx`, `dy`, `ds` בציור — צעד קטנטן הצידה, צעד קטנטן למעלה, והחתיכה הקטנטנה של העקומה
+p **Where it comes from:** a tiny piece of the curve is almost straight. By Pythagoras its length is `√((dx)² + (dy)²)`. Add up all the pieces. || **מאיפה זה מגיע:** חתיכה קטנטנה של העקומה היא כמעט ישרה. לפי פיתגורס האורך שלה הוא `√((dx)² + (dy)²)`. מחברים את כל החתיכות.
+p **Example:** `f(x) = (2/3) x^(3/2)` from 0 to 3. The slope is `√x`, so `L = ∫_(0)^(3) √(1 + x) dx = (2/3)(8 − 1) = 14/3`. || **דוגמה:** `f(x) = (2/3) x^(3/2)` מ־0 עד 3. השיפוע הוא `√x`, ולכן `L = ∫_(0)^(3) √(1 + x) dx = (2/3)(8 − 1) = 14/3`.
+p **Good to know:** because of the root, most curves can only be calculated approximately. || **כדאי לדעת:** בגלל השורש, את רוב העקומות אפשר לחשב רק בקירוב.
+@in16:surface-area-of-revolution
+= **Outer area of a turned body:** `S = ∫_(a)^(b) 2π f(x) √(1 + f'(x)²) dx` || **שטח הפנים של גוף סיבוב:** `S = ∫_(a)^(b) 2π f(x) √(1 + f'(x)²) dx`
+* `S` — the area of the outside || `S` — השטח של המעטפת
+* `f(x)` — the height of the graph: the radius. It is not negative || `f(x)` — הגובה של הגרף: הרדיוס. הוא לא שלילי
+* `f'(x)` — its slope || `f'(x)` — השיפוע שלו
+* $iab
+* $pi
+p **In words:** each tiny piece of the curve makes a thin band around the x-axis. Its area is the way around, `2π f(x)`, times the length of the piece. || **במילים:** כל חתיכה קטנטנה של העקומה יוצרת רצועה דקה סביב ציר x. השטח שלה הוא ההיקף, `2π f(x)`, כפול האורך של החתיכה.
+p **Example, a ball:** `f(x) = √(r² − x²)`. Then `f(x) √(1 + f'(x)²) = r`, so `S = ∫_(−r)^(r) 2π r dx = 4π r²`. || **דוגמה, כדור:** `f(x) = √(r² − x²)`. אז `f(x) √(1 + f'(x)²) = r`, ולכן `S = ∫_(−r)^(r) 2π r dx = 4π r²`.
+* `r` — the radius of the ball || `r` — הרדיוס של הכדור
+
+@in17:motion-from-velocity-to-position
+= **Change of position:** `Δx = ∫_(t₁)^(t₂) v(t) dt` || **שינוי המקום:** `Δx = ∫_(t₁)^(t₂) v(t) dt`
+= **Change of velocity:** `Δv = ∫_(t₁)^(t₂) a(t) dt` || **שינוי המהירות:** `Δv = ∫_(t₁)^(t₂) a(t) dt`
+* `t` — the time. `t₁`, `t₂` — the start and the end || `t` — הזמן. `t₁`, `t₂` — ההתחלה והסוף
+* `v(t)` — the velocity at each moment || `v(t)` — המהירות בכל רגע
+* `a(t)` — the acceleration at each moment || `a(t)` — התאוצה בכל רגע
+* `Δx`, `Δv` — how much the position and the velocity changed || `Δx`, `Δv` — בכמה השתנו המקום והמהירות
+p **In words:** the position is the area under the graph of the velocity. || **במילים:** המקום הוא השטח מתחת לגרף של המהירות.
+p **The whole way travelled:** `∫_(t₁)^(t₂) |v(t)| dt`. Going back also counts as plus. || **כל הדרך שעברו:** `∫_(t₁)^(t₂) |v(t)| dt`. גם חזרה אחורה נספרת בפלוס.
+p **Example:** `v(t) = t² − 4t + 3` from 0 to 3. The change of position is `9 − 18 + 9 = 0`: back at the start. The way travelled is `4/3 + 4/3 = 8/3`. || **דוגמה:** `v(t) = t² − 4t + 3` מ־0 עד 3. שינוי המקום הוא `9 − 18 + 9 = 0`: חזרה להתחלה. הדרך שעברו היא `4/3 + 4/3 = 8/3`.
+@in17:work
+= **Work of a changing force:** `W = ∫_(a)^(b) F(x) dx` || **עבודה של כוח משתנה:** `W = ∫_(a)^(b) F(x) dx`
+* `W` — the work, in joules || `W` — העבודה, בג'אול
+* `F(x)` — the force at the place `x`, in newtons || `F(x)` — הכוח במקום `x`, בניוטון
+* `a`, `b` — where it starts and where it ends, in meters || `a`, `b` — איפה מתחילים ואיפה גומרים, במטרים
+p **In words:** over a tiny step the force hardly changes. The work there is force times step. Add up the steps. || **במילים:** בצעד קטנטן הכוח כמעט לא משתנה. העבודה שם היא כוח כפול צעד. מחברים את הצעדים.
+p **Example, a spring:** the force is `F(x) = k x`, with `k = 200 N/m`. From 0.1 m to 0.3 m: `W = ∫_(0.1)^(0.3) 200x dx = 100(0.09 − 0.01) = 8 J`. || **דוגמה, קפיץ:** הכוח הוא `F(x) = k x`, עם `k = 200 N/m`. מ־0.1 מטר עד 0.3 מטר: `W = ∫_(0.1)^(0.3) 200x dx = 100(0.09 − 0.01) = 8 J`.
+* `k` — how stiff the spring is || `k` — כמה הקפיץ קשיח
+p **Pumping water:** cut the water into thin layers. Each layer: its weight times how far it must go up. || **שאיבת מים:** חותכים את המים לשכבות דקות. כל שכבה: המשקל שלה כפול כמה היא צריכה לעלות.
+@in17:fluid-pressure-and-force
+= **Pressure at a depth:** `P = ρ g h` || **לחץ בעומק:** `P = ρ g h`
+= **Force on a wall:** `F = ∫_(a)^(b) ρ g h w(h) dh` || **כוח על קיר:** `F = ∫_(a)^(b) ρ g h w(h) dh`
+* `P` — the pressure of the liquid || `P` — הלחץ של הנוזל
+* `ρ` (rho) — the density of the liquid. For water it is 1000 kg for each cubic meter || `ρ` (רו) — הצפיפות של הנוזל. במים היא 1000 ק"ג לכל מטר מעוקב
+* `g` — the acceleration of gravity, 9.8 || `g` — תאוצת הכובד, 9.8
+* `h` — the depth under the surface || `h` — העומק מתחת לפני המים
+* `F` — the force on the wall || `F` — הכוח על הקיר
+* `w(h)` — how wide the wall is at that depth || `w(h)` — הרוחב של הקיר בעומק הזה
+* `a`, `b` — the depth of the top and of the bottom || `a`, `b` — העומק של הקצה העליון ושל הקצה התחתון
+p **In words:** deeper means more pressure. So cut the wall into thin strips, and add up the forces. || **במילים:** עמוק יותר פירושו יותר לחץ. לכן חותכים את הקיר לרצועות דקות, ומחברים את הכוחות.
+p **Example:** a gate 2 m wide, from a depth of 1 m to 3 m, in water: `F = ∫_(1)^(3) 9800 h · 2 dh = 9800 · 8 = 78,400 N`. || **דוגמה:** שער ברוחב 2 מטר, מעומק 1 מטר עד 3 מטר, במים: `F = ∫_(1)^(3) 9800 h · 2 dh = 9800 · 8 = 78,400 N`.
+
+@in18:what-a-differential-equation-is
+= **An equation with a derivative in it:** `y' = 2y` || **משוואה שיש בה נגזרת:** `y' = 2y`
+* `y` — an unknown function: that is what you look for || `y` — פונקציה לא ידועה: אותה מחפשים
+* `y'` — its derivative || `y'` — הנגזרת שלה
+p **In words:** you know how fast something changes, and you want to know what it is. || **במילים:** יודעים כמה מהר משהו משתנה, ורוצים לדעת מה הוא.
+p **Example:** which function grows twice as fast as its own size? `y = C e^(2x)`. Check: `y' = 2 C e^(2x) = 2y`. || **דוגמה:** איזו פונקציה גדלה בקצב כפול מהגודל שלה? `y = C e^(2x)`. בדיקה: `y' = 2 C e^(2x) = 2y`.
+* $dx
+* $iC
+* $ce
+p **A starting value** fixes the constant: if `y(0) = 5`, then `C = 5`. || **ערך התחלתי** קובע את הקבוע: אם `y(0) = 5`, אז `C = 5`.
+p **The order** of the equation is its highest derivative. With `y''` it is of order 2. || **הסדר** של המשוואה הוא הנגזרת הגבוהה ביותר שלה. עם `y''` היא מסדר 2.
+* `y''` — the second derivative || `y''` — הנגזרת השנייה
+p **The simplest kind:** `y' = f(x)` is just an integral: `y = ∫ f(x) dx`. || **הסוג הפשוט ביותר:** `y' = f(x)` היא פשוט אינטגרל: `y = ∫ f(x) dx`.
+* `f(x)` — a known function || `f(x)` — פונקציה ידועה
+@in18:separable-equations
+= **Separate and integrate:** `(dy)/(dx) = g(x) h(y)` → `∫ (dy)/(h(y)) = ∫ g(x) dx` || **מפרידים ועושים אינטגרל:** `(dy)/(dx) = g(x) h(y)` ← `∫ (dy)/(h(y)) = ∫ g(x) dx`
+* `y` — the unknown function. `(dy)/(dx)` — its derivative || `y` — הפונקציה הלא ידועה. `(dy)/(dx)` — הנגזרת שלה
+* `g(x)` — the part with only `x` || `g(x)` — החלק שיש בו רק `x`
+* `h(y)` — the part with only `y` || `h(y)` — החלק שיש בו רק `y`
+p **In words:** all the `y` to one side, all the `x` to the other. Then integrate both sides. || **במילים:** כל ה־`y` לצד אחד, כל ה־`x` לצד השני. ואז עושים אינטגרל לשני הצדדים.
+p **Example:** `y' = x y²`. Separate: `(dy)/(y²) = x dx`. Integrate: `−1/y = x²/2 + C`. So `y = −2/(x² + 2C)`. || **דוגמה:** `y' = x y²`. מפרידים: `(dy)/(y²) = x dx`. עושים אינטגרל: `−1/y = x²/2 + C`. לכן `y = −2/(x² + 2C)`.
+* $iC
+p **Don't lose an answer:** we divided by `y²`, so check `y = 0` alone. It also solves the equation. || **לא לאבד תשובה:** חילקנו ב־`y²`, ולכן בודקים את `y = 0` לבד. גם היא פותרת את המשוואה.
+@in18:first-order-linear-equations
+= **The equation:** `y' + p(x) y = q(x)` || **המשוואה:** `y' + p(x) y = q(x)`
+= **Multiply by:** `μ(x) = e^(P)` || **כופלים ב־:** `μ(x) = e^(P)`
+= **The answer:** `y = (1/(μ(x))) ∫ μ(x) q(x) dx` || **התשובה:** `y = (1/(μ(x))) ∫ μ(x) q(x) dx`
+* `y` — the unknown function. `y'` — its derivative || `y` — הפונקציה הלא ידועה. `y'` — הנגזרת שלה
+* `p(x)`, `q(x)` — two known functions || `p(x)`, `q(x)` — שתי פונקציות ידועות
+* `μ(x)` (mu) — the integrating factor: a helper to multiply by || `μ(x)` (מיו) — גורם האינטגרציה: עזר שכופלים בו
+* `P` — the integral `∫ p(x) dx`, without a constant || `P` — האינטגרל `∫ p(x) dx`, בלי קבוע
+* $ce
+p **Example:** `y' + 2y = 4`. Here `μ(x) = e^(2x)`. After multiplying, the left side is `(e^(2x) y)'`. || **דוגמה:** `y' + 2y = 4`. כאן `μ(x) = e^(2x)`. אחרי הכפל, הצד השמאלי הוא `(e^(2x) y)'`.
+p Integrate: `e^(2x) y = 2e^(2x) + C`. So `y = 2 + C e^(−2x)`. || עושים אינטגרל: `e^(2x) y = 2e^(2x) + C`. לכן `y = 2 + C e^(−2x)`.
+* $iC
+p **Why it works:** the helper is chosen so that the left side becomes the derivative of one product. || **למה זה עובד:** בוחרים את העזר כך שהצד השמאלי הופך לנגזרת של מכפלה אחת.
+@in18:growth-decay-and-cooling
+= **Growth or decay:** `y = y₀ e^(k t)` || **גדילה או דעיכה:** `y = y₀ e^(k t)`
+* `y` — how much there is after the time `t` || `y` — כמה יש אחרי הזמן `t`
+* `y₀` — how much there was at the start || `y₀` — כמה היה בהתחלה
+* `k` — how fast. Plus means growth, minus means decay || `k` — כמה מהר. פלוס פירושו גדילה, מינוס פירושו דעיכה
+* `t` — the time || `t` — הזמן
+* $ce
+p **It solves** the equation `y' = k y`: the more there is, the faster it changes. || **היא פותרת** את המשוואה `y' = k y`: ככל שיש יותר, זה משתנה מהר יותר.
+* `y'` — how fast `y` changes || `y'` — כמה מהר `y` משתנה
+p **Time to double or to halve:** `(ln 2)/(|k|)`. || **הזמן להכפלה או לחצייה:** `(ln 2)/(|k|)`.
+p **Example:** a substance loses half every 5 years. After 15 years, `(1/2)³ = 1/8` of it is left. || **דוגמה:** חומר מאבד חצי כל 5 שנים. אחרי 15 שנים נשאר ממנו `(1/2)³ = 1/8`.
+p **Cooling:** `T = Tₛ + (T₀ − Tₛ) e^(−k t)`. The gap to the room decays. || **התקררות:** `T = Tₛ + (T₀ − Tₛ) e^(−k t)`. הפער מהחדר דועך.
+* `T` — the temperature now. `T₀` — at the start. `Tₛ` — of the room || `T` — הטמפרטורה עכשיו. `T₀` — בהתחלה. `Tₛ` — של החדר
+svg 0
+p **Example:** coffee of 90° in a room of 20° is 60° after 10 minutes. The gap fell from 70 to 40. After 10 more minutes it is `40 · 4/7 ≈ 23`, so the coffee is at 43°. || **דוגמה:** קפה של 90° בחדר של 20° מגיע ל־60° אחרי 10 דקות. הפער ירד מ־70 ל־40. אחרי עוד 10 דקות הוא `40 · 4/7 ≈ 23`, ולכן הקפה ב־43°.
