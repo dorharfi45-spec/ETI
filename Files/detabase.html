@@ -1933,6 +1933,10 @@ if (window.PANEL) (function () {
   .idlist li:last-child { border-bottom: none; }
   .idlist b { color: var(--text-primary); font-weight: 700; }
 
+  /* the "What each letter means" list under a card's formulas (docs/CONTENT-RULES.md) */
+  .letters { list-style: none; margin: 14px 0; padding: 10px 16px; border-inline-start: 3px solid var(--accent); background: var(--surface-2); border-radius: 8px; }
+  .letters::before { content: attr(data-label); display: block; font-weight: 700; font-size: .88rem; margin-bottom: 4px; }
+  .letters li { padding: 3px 0; line-height: 1.6; text-align: start; }
   .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
 
   table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: .92rem; }
@@ -17823,7 +17827,9 @@ function __detabaseMain() {
       });
       else if (!n.matches("h3")) out.push(n);
     });
-    return c.blocks = out;
+    // a card's letters list is counted last, so the block numbers kept by cards edited before it was added still fit
+    var let_ = out.filter(function (x) { return x.matches(".letters"); });
+    return c.blocks = out.filter(function (x) { return !x.matches(".letters"); }).concat(let_);
   }
   function biPrint(cardId) {
     var s = biBlocks(cardId).map(function (n) { return n.textContent; }).join("|"), h = 0;
@@ -20524,6 +20530,7 @@ function __detabaseMain() {
     Array.prototype.forEach.call(list, texDraw);
   }
   function texDraw(c) {
+    if (c.hasAttribute("data-fx")) return;     // listed twice (a node and its parent both new): drawing it again loses its indices
     c.setAttribute("data-fx", "1");
     c.__src = codeSource(c);
     c.innerHTML = texHtml(plainToTex(c.__src));
