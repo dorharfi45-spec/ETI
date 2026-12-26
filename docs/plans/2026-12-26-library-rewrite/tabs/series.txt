@@ -1,0 +1,358 @@
+@se1:what-a-sequence-is
+= **A sequence:** `a_(1), a_(2), a_(3), …` || **סדרה:** `a_(1), a_(2), a_(3), …`
+* `a_(1)` — the first number, `a_(2)` — the second, and so on || `a_(1)` — המספר הראשון, `a_(2)` — השני, וכן הלאה
+* $san
+* $sn
+p **In words:** an endless list of numbers, in order. || **במילים:** רשימה אינסופית של מספרים, לפי סדר.
+p **Example:** `a_(n) = 1/n` is the list `1, 1/2, 1/3, 1/4, …`. In place 5 stands `1/5`. || **דוגמה:** `a_(n) = 1/n` היא הרשימה `1, 1/2, 1/3, 1/4, …`. במקום 5 עומד `1/5`.
+p **Another way: from one to the next.** `a_(1) = 2` and `a_(n+1) = 3a_(n) − 1` give `2, 5, 14, 41, …`. || **דרך אחרת: מאחד לבא אחריו.** `a_(1) = 2` ו־`a_(n+1) = 3a_(n) − 1` נותנים `2, 5, 14, 41, …`.
+* `a_(n+1)` — the next number || `a_(n+1)` — המספר הבא
+p **Finding the formula:** compare each number with its place. In `1/3, 2/4, 3/5, …` the top is the place and the bottom is 2 more: `n/(n + 2)`. || **איך מוצאים את הנוסחה:** משווים כל מספר למקום שלו. ב־`1/3, 2/4, 3/5, …` המונה הוא המקום והמכנה גדול ב־2: `n/(n + 2)`.
+@se1:limit-of-a-sequence
+= **Limit:** `lim_(n→∞) a_(n) = L` || **גבול:** `lim_(n→∞) a_(n) = L`
+* $san
+* $sn
+* $sL
+p **In words:** far down the list, all the numbers are almost `L`. || **במילים:** רחוק ברשימה, כל המספרים הם כמעט `L`.
+p **Example:** `1/2, 2/3, 3/4, 4/5, …` gets close to 1. || **דוגמה:** `1/2, 2/3, 3/4, 4/5, …` מתקרבת ל־1.
+p **How to calculate it:** divide top and bottom by `n`: `n/(n + 1) = 1/(1 + 1/n)`. And `1/n` goes to 0. || **איך מחשבים:** מחלקים מונה ומכנה ב־`n`: `n/(n + 1) = 1/(1 + 1/n)`. ו־`1/n` שואף ל־0.
+p **Converges** means that there is such a number. **Diverges** means that there isn't: the list grows without end, or keeps jumping like `−1, 1, −1, 1, …`. || **מתכנסת** פירושו שיש מספר כזה. **מתבדרת** פירושו שאין: הרשימה גדלה בלי סוף, או ממשיכה לקפוץ כמו `−1, 1, −1, 1, …`.
+svg 0
+p **The exact definition:** for every `ε > 0` there is a place `N`, so that `|a_(n) − L| < ε` for every `n ≥ N`. || **ההגדרה המדויקת:** לכל `ε > 0` יש מקום `N`, כך ש־`|a_(n) − L| < ε` לכל `n ≥ N`.
+* `ε` (epsilon) — how thin the band around `L` is || `ε` (אפסילון) — כמה דקה הרצועה סביב `L`
+* `N` — from this place on, all the numbers are inside the band || `N` — מהמקום הזה והלאה, כל המספרים בתוך הרצועה
+@se1:standard-limits
+= **Powers on the bottom:** `1/(n^(p)) → 0`, when `p > 0` || **חזקה במכנה:** `1/(n^(p)) → 0`, כש־`p > 0`
+= **A small number to a power:** `rⁿ → 0`, when `|r| < 1` || **מספר קטן בחזקה:** `rⁿ → 0`, כש־`|r| < 1`
+= **Roots:** `ⁿ√n → 1` || **שורשים:** `ⁿ√n → 1`
+= **The number `e`:** `(1 + 1/n)ⁿ → e` || **המספר `e`:** `(1 + 1/n)ⁿ → e`
+* $sn
+* `p` — a positive power || `p` — חזקה חיובית
+* `r` — a number between −1 and 1 || `r` — מספר בין −1 ל־1
+* `→` — "goes to", when `n` grows without end || `→` — "שואף ל־", כש־`n` גדל בלי סוף
+* $ce
+p **Example:** `(1/2)ⁿ` is `1/2, 1/4, 1/8, …`. It goes to 0. || **דוגמה:** `(1/2)ⁿ` היא `1/2, 1/4, 1/8, …`. היא שואפת ל־0.
+p **Who grows faster,** from slow to fast: `ln n`, `n^(p)`, `2ⁿ`, `n!`. A slow one divided by a fast one goes to 0: `n¹⁰/2ⁿ → 0`. || **מי גדל מהר יותר,** מהאיטי למהיר: `ln n`, `n^(p)`, `2ⁿ`, `n!`. איטי חלקי מהיר שואף ל־0: `n¹⁰/2ⁿ → 0`.
+* `n!` — factorial: `1 · 2 · 3 · … · n` || `n!` — עצרת: `1 · 2 · 3 · … · n`
+@se1:limit-laws-and-the-squeeze-theorem
+= **Sum:** `a_(n) + b_(n) → L + M` || **סכום:** `a_(n) + b_(n) → L + M`
+= **Product:** `a_(n) · b_(n) → L · M` || **מכפלה:** `a_(n) · b_(n) → L · M`
+= **Quotient:** `(a_(n))/(b_(n)) → L/M`, when `M ≠ 0` || **מנה:** `(a_(n))/(b_(n)) → L/M`, כש־`M ≠ 0`
+* `a_(n)`, `b_(n)` — two sequences || `a_(n)`, `b_(n)` — שתי סדרות
+* `L`, `M` — their limits. Both are ordinary numbers || `L`, `M` — הגבולות שלהן. שניהם מספרים רגילים
+* $sn
+p **Example:** `(2 + 1/n)(3 − 1/n) → 2 · 3 = 6`. || **דוגמה:** `(2 + 1/n)(3 − 1/n) → 2 · 3 = 6`.
+p **Squeeze:** if a sequence is always between two others that go to the same number, it goes there too. || **סנדוויץ':** אם סדרה נמצאת תמיד בין שתיים אחרות ששואפות לאותו מספר, גם היא שואפת אליו.
+p **Example:** `(sin n)/n` is between `−1/n` and `1/n`. Both go to 0, so it goes to 0. || **דוגמה:** `(sin n)/n` נמצאת בין `−1/n` ל־`1/n`. שתיהן שואפות ל־0, ולכן גם היא.
+p **With a function:** write `x` instead of `n`, and use the limits of functions, also L'Hôpital. Example: `(ln x)/x → 0`, so `(ln n)/n → 0`. || **עם פונקציה:** כותבים `x` במקום `n`, ומשתמשים בגבולות של פונקציות, גם בלופיטל. דוגמה: `(ln x)/x → 0`, ולכן `(ln n)/n → 0`.
+* `x` — like `n`, but any number, not only a whole one || `x` — כמו `n`, אבל כל מספר, לא רק שלם
+p **Changing signs:** look at the even places and at the odd places alone. If they go to different numbers, there is no limit. || **סימנים מתחלפים:** מסתכלים על המקומות הזוגיים ועל האי־זוגיים לבד. אם הם שואפים למספרים שונים, אין גבול.
+
+@se2:increasing-decreasing-and-bounded
+= **Increasing:** `a_(n+1) ≥ a_(n)` || **עולה:** `a_(n+1) ≥ a_(n)`
+= **Decreasing:** `a_(n+1) ≤ a_(n)` || **יורדת:** `a_(n+1) ≤ a_(n)`
+= **Bounded:** `m ≤ a_(n) ≤ M` || **חסומה:** `m ≤ a_(n) ≤ M`
+* `a_(n)` — the number in place `n`. `a_(n+1)` — the next one || `a_(n)` — המספר במקום `n`. `a_(n+1)` — הבא אחריו
+* `m` — a floor: no number is below it || `m` — רצפה: אף מספר לא מתחתיה
+* `M` — a ceiling: no number is above it || `M` — תקרה: אף מספר לא מעליה
+p **Monotone** means increasing all the time, or decreasing all the time. **Strictly** means that two neighbors are never equal. || **מונוטונית** פירושו עולה כל הזמן, או יורדת כל הזמן. **ממש** פירושו ששני שכנים אף פעם לא שווים.
+p **Example:** `1, 1/2, 1/3, …` is decreasing. Its floor is 0 and its ceiling is 1. || **דוגמה:** `1, 1/2, 1/3, …` יורדת. הרצפה שלה 0 והתקרה 1.
+p **Example:** `1, −1/2, 1/3, −1/4, …` is not monotone, but it is bounded. || **דוגמה:** `1, −1/2, 1/3, −1/4, …` לא מונוטונית, אבל היא חסומה.
+p **From some place on is enough.** The first few numbers never change a limit. || **מספיק ממקום מסוים והלאה.** המספרים הראשונים אף פעם לא משנים גבול.
+@se2:three-ways-to-test-monotonicity
+table 0
+* `a_(n)` — the number in place `n`. `a_(n+1)` — the next one || `a_(n)` — המספר במקום `n`. `a_(n+1)` — הבא אחריו
+* `f(x)` — the same formula with `x` instead of `n`. `f'(x)` — its derivative || `f(x)` — אותה נוסחה עם `x` במקום `n`. `f'(x)` — הנגזרת שלה
+p **Which one to choose:** the difference for fractions, the ratio for powers and factorials, the derivative for an easy formula. || **במה לבחור:** ההפרש לשברים, היחס לחזקות ולעצרות, הנגזרת לנוסחה קלה.
+p **Example:** `n/(n + 1)`. The difference is `(n + 1)/(n + 2) − n/(n + 1) = 1/((n + 1)(n + 2))`. It is positive, so the sequence is increasing. || **דוגמה:** `n/(n + 1)`. ההפרש הוא `(n + 1)/(n + 2) − n/(n + 1) = 1/((n + 1)(n + 2))`. הוא חיובי, ולכן הסדרה עולה.
+@se2:monotone-convergence-theorem
+= **Increasing and bounded from above** ⇒ **it converges** || **עולה וחסומה מלמעלה** ⇐ **היא מתכנסת**
+= **Decreasing and bounded from below** ⇒ **it converges** || **יורדת וחסומה מלמטה** ⇐ **היא מתכנסת**
+svg 0
+* `M` in the picture — the ceiling || `M` בציור — התקרה
+* `L` — the limit || `L` — הגבול
+p **In words:** a list that only goes up, but can't pass a ceiling, must settle somewhere. || **במילים:** רשימה שרק עולה, אבל לא יכולה לעבור תקרה, חייבת להתייצב איפשהו.
+p **What it doesn't tell you:** what the limit is. For that you need another step. || **מה זה לא אומר:** מה הגבול. בשביל זה צריך עוד צעד.
+p **Example:** `a_(n) = 5ⁿ/n!` goes down from place 5 on, and is never below 0. So it has a limit. || **דוגמה:** `a_(n) = 5ⁿ/n!` יורדת ממקום 5 והלאה, ואף פעם לא מתחת ל־0. לכן יש לה גבול.
+p Each number is the one before times `5/(n + 1)`, which goes to 0. So `L = 0 · L`, and the limit is 0. || כל מספר הוא הקודם כפול `5/(n + 1)`, ששואף ל־0. לכן `L = 0 · L`, והגבול הוא 0.
+* $san
+* $sn
+
+@se3:partial-sums-and-convergence
+= **Series:** `∑_(k=1)^(∞) u_(k) = u_(1) + u_(2) + u_(3) + …` || **טור:** `∑_(k=1)^(∞) u_(k) = u_(1) + u_(2) + u_(3) + …`
+= **Its sum:** `S = lim_(n→∞) s_(n)`, where `s_(n) = u_(1) + … + u_(n)` || **הסכום שלו:** `S = lim_(n→∞) s_(n)`, כש־`s_(n) = u_(1) + … + u_(n)`
+* $sum
+* $suk
+* $sk
+* `s_(n)` — a partial sum: only the first `n` numbers || `s_(n)` — סכום חלקי: רק `n` המספרים הראשונים
+* `S` — the sum of the whole series || `S` — הסכום של כל הטור
+p **In words:** nobody can add endless numbers. So add the first ones, a few more, a few more, and see where the total is going. || **במילים:** אף אחד לא יכול לחבר אינסוף מספרים. לכן מחברים את הראשונים, עוד כמה, ועוד כמה, ורואים לאן הסכום הולך.
+p **Example (the picture):** `1/2 + 1/4 + 1/8 + …`. The totals are 0.5, 0.75, 0.875 and so on. They go to 1, so the sum is 1. || **דוגמה (הציור):** `1/2 + 1/4 + 1/8 + …`. הסכומים הם 0.5, 0.75, 0.875 וכן הלאה. הם שואפים ל־1, ולכן הסכום הוא 1.
+svg 0
+p **Converges:** there is such a number. **Diverges:** there isn't. Example: `1 − 1 + 1 − 1 + …` has the totals 1, 0, 1, 0 and never settles. || **מתכנס:** יש מספר כזה. **מתבדר:** אין. דוגמה: ל־`1 − 1 + 1 − 1 + …` יש הסכומים 1, 0, 1, 0 והוא אף פעם לא מתייצב.
+p **Don't mix them up:** a sequence is a list. A series is the sum of a list. || **לא להתבלבל:** סדרה היא רשימה. טור הוא הסכום של רשימה.
+@se3:geometric-series
+= **Geometric series:** `a + a r + a r² + a r³ + … = a/(1 − r)` || **טור הנדסי:** `a + a r + a r² + a r³ + … = a/(1 − r)`
+* `a` — the first number || `a` — המספר הראשון
+* `r` — the ratio: each number is the one before times `r`. Here `|r| < 1` || `r` — המנה: כל מספר הוא הקודם כפול `r`. כאן `|r| < 1`
+p **Example:** `4 + 4/3 + 4/9 + …`. The first is 4 and the ratio is `1/3`. The sum is `4/(1 − 1/3) = 6`. || **דוגמה:** `4 + 4/3 + 4/9 + …`. הראשון 4 והמנה `1/3`. הסכום הוא `4/(1 − 1/3) = 6`.
+svg 0
+p **If `|r| ≥ 1`:** the numbers don't get small, and the series diverges. || **אם `|r| ≥ 1`:** המספרים לא קטנים, והטור מתבדר.
+p **Repeating decimals:** 0.4545… is `0.45 + 0.0045 + …`. So it is `0.45/0.99 = 5/11`. || **שברים מחזוריים:** 0.4545… הוא `0.45 + 0.0045 + …`. לכן הוא `0.45/0.99 = 5/11`.
+p **Where it comes from:** write the sum `S`, and under it `r S`. Subtract. Everything cancels except the first number: `S − r S = a`. || **מאיפה זה מגיע:** כותבים את הסכום `S`, ומתחתיו `r S`. מחסרים. הכול מצטמצם חוץ מהמספר הראשון: `S − r S = a`.
+* `S` — the sum || `S` — הסכום
+p **Only the first `n` numbers:** the sum is `(a(1 − rⁿ))/(1 − r)`. || **רק `n` המספרים הראשונים:** הסכום הוא `(a(1 − rⁿ))/(1 − r)`.
+* `n` — how many numbers || `n` — כמה מספרים
+@se3:telescoping-series
+= **Each number is a difference:** `u_(k) = b_(k) − b_(k+1)` || **כל מספר הוא הפרש:** `u_(k) = b_(k) − b_(k+1)`
+= **The sum:** `S = b_(1) − lim_(n→∞) b_(n)` || **הסכום:** `S = b_(1) − lim_(n→∞) b_(n)`
+* $suk
+* $sk
+* `b_(k)` — another sequence. `b_(k+1)` — its next number || `b_(k)` — סדרה אחרת. `b_(k+1)` — המספר הבא שלה
+* `S` — the sum || `S` — הסכום
+* `n` — the place, growing without end || `n` — המקום, גדל בלי סוף
+p **In words:** like a folding telescope. Each middle piece cancels the next one. Only the beginning and the end stay. || **במילים:** כמו טלסקופ מתקפל. כל חלק באמצע מבטל את הבא אחריו. רק ההתחלה והסוף נשארים.
+p **Example:** `∑_(k=1)^(∞) 1/(k(k + 1))`. Each number is `1/k − 1/(k + 1)`. || **דוגמה:** `∑_(k=1)^(∞) 1/(k(k + 1))`. כל מספר הוא `1/k − 1/(k + 1)`.
+p So the sum of the first `n` is `(1 − 1/2) + (1/2 − 1/3) + … = 1 − 1/(n + 1)`. It goes to 1. || לכן הסכום של `n` הראשונים הוא `(1 − 1/2) + (1/2 − 1/3) + … = 1 − 1/(n + 1)`. הוא שואף ל־1.
+@se3:harmonic-series
+= **Harmonic series:** `∑_(k=1)^(∞) 1/k = 1 + 1/2 + 1/3 + 1/4 + … = ∞` || **הטור ההרמוני:** `∑_(k=1)^(∞) 1/k = 1 + 1/2 + 1/3 + 1/4 + … = ∞`
+* $sum
+* $sk
+* `∞` — infinity: the sum grows without end || `∞` — אינסוף: הסכום גדל בלי סוף
+p **The lesson:** the numbers go to 0, and still the sum is infinite. They get small too slowly. || **המסקנה:** המספרים שואפים ל־0, ובכל זאת הסכום אינסופי. הם קטנים לאט מדי.
+p **Why:** collect groups. `1/3 + 1/4` is more than `1/2`. The next four together are more than `1/2`. The next eight too. And so on without end. || **למה:** אוספים קבוצות. `1/3 + 1/4` הוא יותר מ־`1/2`. ארבעת הבאים יחד הם יותר מ־`1/2`. גם שמונת הבאים. וכך הלאה בלי סוף.
+p **How slow:** to pass 10 you need about 12,000 numbers. || **כמה לאט:** כדי לעבור את 10 צריך בערך 12,000 מספרים.
+@se3:sums-constant-multiples-and-the-first-te
+= **Sum:** `∑ (u_(k) + v_(k)) = ∑ u_(k) + ∑ v_(k)` || **סכום:** `∑ (u_(k) + v_(k)) = ∑ u_(k) + ∑ v_(k)`
+= **A number comes out:** `∑ c u_(k) = c ∑ u_(k)` || **מספר יוצא החוצה:** `∑ c u_(k) = c ∑ u_(k)`
+* $sum
+* `u_(k)`, `v_(k)` — the numbers of two series that converge || `u_(k)`, `v_(k)` — המספרים של שני טורים מתכנסים
+* `c` — a constant number || `c` — מספר קבוע
+* $sk
+p **Example:** `∑_(k=1)^(∞) (5/2ᵏ − 2/3ᵏ) = 5 · 1 − 2 · 1/2 = 4`. || **דוגמה:** `∑_(k=1)^(∞) (5/2ᵏ − 2/3ᵏ) = 5 · 1 − 2 · 1/2 = 4`.
+p **The first numbers** don't decide whether a series converges. They only change the sum. || **המספרים הראשונים** לא קובעים אם טור מתכנס. הם רק משנים את הסכום.
+p **Careful:** split a series only when both pieces converge. || **זהירות:** מפצלים טור רק כששני החלקים מתכנסים.
+
+@se4:divergence-test-the-k-th-term
+= **If the numbers don't go to 0:** `lim_(k→∞) u_(k) ≠ 0` ⇒ the series **diverges** || **אם המספרים לא שואפים ל־0:** `lim_(k→∞) u_(k) ≠ 0` ⇐ הטור **מתבדר**
+* $suk
+* $sk
+p **In words:** if you keep adding numbers that are not small, the sum can't settle. || **במילים:** אם ממשיכים להוסיף מספרים שאינם קטנים, הסכום לא יכול להתייצב.
+p **Example:** `∑ (2k)/(3k + 1)`. The numbers go to `2/3`, so it diverges. || **דוגמה:** `∑ (2k)/(3k + 1)`. המספרים שואפים ל־`2/3`, ולכן הוא מתבדר.
+* $sum
+p **The trap:** if the numbers do go to 0, you know **nothing** yet. `∑ 1/k` diverges, `∑ 1/k²` converges. || **המלכודת:** אם המספרים כן שואפים ל־0, עדיין לא יודעים **כלום**. `∑ 1/k` מתבדר, `∑ 1/k²` מתכנס.
+p **Always start here.** It is the quickest test. || **תמיד מתחילים כאן.** זה המבחן המהיר ביותר.
+@se4:p-series-generalized-harmonic-series
+= **p-series:** `∑_(k=1)^(∞) 1/(k^(p))` converges when `p > 1` || **טור p:** `∑_(k=1)^(∞) 1/(k^(p))` מתכנס כש־`p > 1`
+* $sum
+* $sk
+* `p` — the power on the bottom || `p` — החזקה שבמכנה
+p **Otherwise,** when `p ≤ 1`, it diverges. || **אחרת,** כש־`p ≤ 1`, הוא מתבדר.
+p **Example:** `∑ 1/k³` converges: the power is 3. `∑ 1/(√k)` diverges: the power is `1/2`. || **דוגמה:** `∑ 1/k³` מתכנס: החזקה היא 3. `∑ 1/(√k)` מתבדר: החזקה היא `1/2`.
+p **What it is good for:** you compare other series with these. || **למה זה טוב:** משווים טורים אחרים לאלה.
+p **Why:** the integral of `1/(x^(p))` behaves in the same way (the next card). || **למה:** האינטגרל של `1/(x^(p))` מתנהג באותה צורה (הכרטיס הבא).
+* `x` — like `k`, but any number || `x` — כמו `k`, אבל כל מספר
+@se4:integral-test
+= **They do the same:** `∑_(k=1)^(∞) u_(k)` and `∫_(1)^(∞) f(x) dx` || **הם מתנהגים אותו דבר:** `∑_(k=1)^(∞) u_(k)` ו־`∫_(1)^(∞) f(x) dx`
+* $sum
+* $suk
+* $sk
+* `f(x)` — the same formula, with `x` instead of `k`. It must be positive, continuous and decreasing || `f(x)` — אותה נוסחה, עם `x` במקום `k`. היא חייבת להיות חיובית, רציפה ויורדת
+p **In words:** both converge, or both diverge. || **במילים:** שניהם מתכנסים, או ששניהם מתבדרים.
+svg 0
+p **Why (the picture):** each number is a rectangle one unit wide. The rectangles fit under the graph. So if the area is finite, the sum is finite too. || **למה (הציור):** כל מספר הוא מלבן ברוחב יחידה אחת. המלבנים נכנסים מתחת לגרף. לכן אם השטח סופי, גם הסכום סופי.
+* `y` in the picture — the height of the graph || `y` בציור — הגובה של הגרף
+p **Example:** `∑ 1/k²`. The integral `∫_(1)^(∞) 1/x² dx` is 1, so the series converges. || **דוגמה:** `∑ 1/k²`. האינטגרל `∫_(1)^(∞) 1/x² dx` הוא 1, ולכן הטור מתכנס.
+p **Careful:** the sum is not equal to the integral. Here the sum is about 1.645. || **זהירות:** הסכום לא שווה לאינטגרל. כאן הסכום הוא בערך 1.645.
+@se4:bounded-partial-sums
+= **It converges when there is a ceiling:** `s_(n) ≤ M` || **הוא מתכנס כשיש תקרה:** `s_(n) ≤ M`
+* `s_(n)` — the sum of the first `n` numbers. None of them is negative || `s_(n)` — הסכום של `n` המספרים הראשונים. אף אחד מהם לא שלילי
+* `M` — a number that the sums never pass || `M` — מספר שהסכומים אף פעם לא עוברים
+p **In words:** without negative numbers the total only goes up. If it can't pass a ceiling, it must settle. || **במילים:** בלי מספרים שליליים הסכום רק עולה. אם הוא לא יכול לעבור תקרה, הוא חייב להתייצב.
+p **Example:** the totals of `1/2 + 1/4 + 1/8 + …` never pass 1. So it converges. || **דוגמה:** הסכומים של `1/2 + 1/4 + 1/8 + …` אף פעם לא עוברים את 1. לכן הוא מתכנס.
+p **Good to know:** this is the reason behind the integral test and the comparison test. || **כדאי לדעת:** זו הסיבה שמאחורי מבחן האינטגרל ומבחן ההשוואה.
+
+@se5:comparison-test
+d Two series with `0 ≤ a_(k) ≤ b_(k)`: || שני טורים עם `0 ≤ a_(k) ≤ b_(k)`:
+= **The big one converges** ⇒ **the small one converges** || **הגדול מתכנס** ⇐ **הקטן מתכנס**
+= **The small one diverges** ⇒ **the big one diverges** || **הקטן מתבדר** ⇐ **הגדול מתבדר**
+* `a_(k)` — the numbers of the small series || `a_(k)` — המספרים של הטור הקטן
+* `b_(k)` — the numbers of the big series || `b_(k)` — המספרים של הטור הגדול
+* $sk
+p **In words:** less than something finite is finite. More than something infinite is infinite. || **במילים:** פחות ממשהו סופי הוא סופי. יותר ממשהו אינסופי הוא אינסופי.
+p **Example:** `∑ 1/(k² + 5)`. Each number is smaller than `1/k²`, and that series converges. So this one does too. || **דוגמה:** `∑ 1/(k² + 5)`. כל מספר קטן מ־`1/k²`, והטור ההוא מתכנס. לכן גם זה.
+* $sum
+p **What tells you nothing:** the big one diverges, or the small one converges. || **מה לא אומר כלום:** הגדול מתבדר, או הקטן מתכנס.
+@se5:limit-comparison-test
+= **Look at the ratio:** `ρ = lim_(k→∞) (a_(k))/(b_(k))` || **מסתכלים על היחס:** `ρ = lim_(k→∞) (a_(k))/(b_(k))`
+* `a_(k)` — the numbers of your series || `a_(k)` — המספרים של הטור שלכם
+* `b_(k)` — the numbers of a series you know. All are positive || `b_(k)` — המספרים של טור שמכירים. כולם חיוביים
+* $srho
+* $sk
+p **The rule:** if `ρ` is an ordinary positive number, both series do the same. || **הכלל:** אם `ρ` הוא מספר חיובי רגיל, שני הטורים מתנהגים אותו דבר.
+p **How to choose:** keep only the biggest power on the top and on the bottom. || **איך בוחרים:** משאירים רק את החזקה הגבוהה ביותר במונה ובמכנה.
+p **Example:** `∑ (2k² + 3)/(k⁴ + 1)` is like `2/k²`. Compare with `1/k²`: the ratio goes to 2. So it converges. || **דוגמה:** `∑ (2k² + 3)/(k⁴ + 1)` דומה ל־`2/k²`. משווים ל־`1/k²`: היחס שואף ל־2. לכן הוא מתכנס.
+* $sum
+p **If the ratio goes to 0 or to infinity,** try another series. || **אם היחס שואף ל־0 או לאינסוף,** מנסים טור אחר.
+@se5:ratio-test
+= **Ratio test:** `ρ = lim_(k→∞) (u_(k+1))/(u_(k))` || **מבחן המנה:** `ρ = lim_(k→∞) (u_(k+1))/(u_(k))`
+* `u_(k)` — the number in place `k`. All are positive || `u_(k)` — המספר במקום `k`. כולם חיוביים
+* `u_(k+1)` — the next number || `u_(k+1)` — המספר הבא
+* $srho
+- `ρ < 1`: it converges. || `ρ < 1`: הוא מתכנס.
+- `ρ > 1`: it diverges. || `ρ > 1`: הוא מתבדר.
+- `ρ = 1`: you can't tell. Try another test. || `ρ = 1`: אי אפשר לדעת. מנסים מבחן אחר.
+p **When:** factorials, and powers like `3ᵏ`. Most of it cancels. || **מתי:** עצרות, וחזקות כמו `3ᵏ`. רוב הדברים מצטמצמים.
+p **Example:** `∑ 3ᵏ/k!`. The ratio is `3/(k + 1)`, which goes to 0. So it converges. || **דוגמה:** `∑ 3ᵏ/k!`. היחס הוא `3/(k + 1)`, ששואף ל־0. לכן הוא מתכנס.
+* $sum
+* `k!` — factorial: `1 · 2 · 3 · … · k` || `k!` — עצרת: `1 · 2 · 3 · … · k`
+p **Why:** far out it behaves like a geometric series with the ratio `ρ`. || **למה:** רחוק בטור הוא מתנהג כמו טור הנדסי עם המנה `ρ`.
+@se5:root-test
+= **Root test:** `ρ = lim_(k→∞) ᵏ√(u_(k))` || **מבחן השורש:** `ρ = lim_(k→∞) ᵏ√(u_(k))`
+* `u_(k)` — the number in place `k`. All are positive || `u_(k)` — המספר במקום `k`. כולם חיוביים
+* `ρ` (rho) — the limit of the root || `ρ` (רו) — הגבול של השורש
+* $sk
+p **The rule is the same** as in the ratio test: below 1 it converges, above 1 it diverges, and at 1 you can't tell. || **הכלל זהה** למבחן המנה: מתחת ל־1 מתכנס, מעל 1 מתבדר, וב־1 אי אפשר לדעת.
+p **When:** the whole number is something to the power `k`. The root removes the power. || **מתי:** כל המספר הוא משהו בחזקת `k`. השורש מוריד את החזקה.
+p **Example:** `∑ ((3k + 1)/(5k − 2))ᵏ`. The root is `(3k + 1)/(5k − 2)`, which goes to `3/5`. So it converges. || **דוגמה:** `∑ ((3k + 1)/(5k − 2))ᵏ`. השורש הוא `(3k + 1)/(5k − 2)`, ששואף ל־`3/5`. לכן הוא מתכנס.
+* $sum
+
+@se6:alternating-series-test-leibniz
+= **Alternating series:** `a_(1) − a_(2) + a_(3) − a_(4) + …` || **טור מתחלף:** `a_(1) − a_(2) + a_(3) − a_(4) + …`
+* `a_(1)`, `a_(2)`, … — the sizes, without the sign. All are positive || `a_(1)`, `a_(2)`, … — הגדלים, בלי הסימן. כולם חיוביים
+p **It converges if** the sizes only get smaller, and go to 0. || **הוא מתכנס אם** הגדלים רק קטנים, ושואפים ל־0.
+p **Example:** `1 − 1/2 + 1/3 − 1/4 + …` converges. Its sum is `ln 2 ≈ 0.69`. Without the minus signs it would be infinite. || **דוגמה:** `1 − 1/2 + 1/3 − 1/4 + …` מתכנס. הסכום שלו הוא `ln 2 ≈ 0.69`. בלי סימני המינוס הוא היה אינסופי.
+svg 0
+* `S` in the picture — the sum. `s₁`, `s₂` — the first totals || `S` בציור — הסכום. `s₁`, `s₂` — הסכומים הראשונים
+p **Why (the picture):** each step goes the other way and is shorter. The totals jump around one number and close in on it. || **למה (הציור):** כל צעד הולך לכיוון ההפוך והוא קצר יותר. הסכומים קופצים סביב מספר אחד ומתקרבים אליו.
+p **How big the error is:** if you stop, you are wrong by less than the next number. After 9 numbers here, the error is below `1/10`. || **כמה גדולה השגיאה:** אם עוצרים, הטעות קטנה מהמספר הבא. כאן אחרי 9 מספרים, השגיאה קטנה מ־`1/10`.
+@se6:absolute-and-conditional-convergence
+= **If** `∑ |u_(k)|` **converges, then** `∑ u_(k)` **converges** || **אם** `∑ |u_(k)|` **מתכנס, אז** `∑ u_(k)` **מתכנס**
+* $sum
+* `u_(k)` — the number in place `k`, plus or minus || `u_(k)` — המספר במקום `k`, פלוס או מינוס
+* `|u_(k)|` — its size, without the sign || `|u_(k)|` — הגודל שלו, בלי הסימן
+* $sk
+- **Converges absolutely:** also without the signs. Example: `1 − 1/4 + 1/9 − …`. || **מתכנס בהחלט:** גם בלי הסימנים. דוגמה: `1 − 1/4 + 1/9 − …`.
+- **Converges conditionally:** only thanks to the signs. Example: `1 − 1/2 + 1/3 − …`. || **מתכנס בתנאי:** רק בזכות הסימנים. דוגמה: `1 − 1/2 + 1/3 − …`.
+- **Diverges:** not even with the signs. || **מתבדר:** אפילו לא עם הסימנים.
+p **Why:** without signs nothing cancels. If even that sum is finite, minus signs can only make it smaller. || **למה:** בלי סימנים שום דבר לא מתקזז. אם אפילו הסכום הזה סופי, סימני מינוס יכולים רק להקטין אותו.
+p **Example:** `∑ (cos k)/k²`. The size is at most `1/k²`, so it converges absolutely. || **דוגמה:** `∑ (cos k)/k²`. הגודל הוא לכל היותר `1/k²`, ולכן הוא מתכנס בהחלט.
+@se6:ratio-test-for-absolute-convergence
+= **Ratio of the sizes:** `ρ = lim_(k→∞) (|u_(k+1)|)/(|u_(k)|)` || **היחס של הגדלים:** `ρ = lim_(k→∞) (|u_(k+1)|)/(|u_(k)|)`
+* `|u_(k)|` — the size of the number in place `k`. `|u_(k+1)|` — of the next one || `|u_(k)|` — הגודל של המספר במקום `k`. `|u_(k+1)|` — של הבא אחריו
+* $srho
+- `ρ < 1`: it converges absolutely. || `ρ < 1`: הוא מתכנס בהחלט.
+- `ρ > 1`: it diverges. || `ρ > 1`: הוא מתבדר.
+- `ρ = 1`: you can't tell. || `ρ = 1`: אי אפשר לדעת.
+p **Example:** `∑ (−1)ᵏ 5ᵏ/k!`. The ratio of the sizes is `5/(k + 1)`, which goes to 0. So it converges absolutely. || **דוגמה:** `∑ (−1)ᵏ 5ᵏ/k!`. היחס של הגדלים הוא `5/(k + 1)`, ששואף ל־0. לכן הוא מתכנס בהחלט.
+* $sum
+* `k!` — factorial: `1 · 2 · 3 · … · k` || `k!` — עצרת: `1 · 2 · 3 · … · k`
+p **It is the usual ratio test,** only without the signs. So it works for every series. || **זה מבחן המנה הרגיל,** רק בלי הסימנים. לכן הוא מתאים לכל טור.
+
+@se7:what-a-power-series-is
+= **Power series:** `∑_(k=0)^(∞) c_(k) xᵏ = c_(0) + c_(1) x + c_(2) x² + …` || **טור חזקות:** `∑_(k=0)^(∞) c_(k) xᵏ = c_(0) + c_(1) x + c_(2) x² + …`
+* $sum
+* `c_(k)` — the coefficients: fixed numbers || `c_(k)` — המקדמים: מספרים קבועים
+* $dx
+* `k` — the power: 0, 1, 2, … || `k` — החזקה: 0, 1, 2, …
+p **In words:** a polynomial that never ends. || **במילים:** פולינום שלא נגמר.
+p **Example:** `1 + x + x² + x³ + … = 1/(1 − x)`. It is a geometric series, so it works only for `−1 < x < 1`. || **דוגמה:** `1 + x + x² + x³ + … = 1/(1 − x)`. זה טור הנדסי, ולכן זה נכון רק עבור `−1 < x < 1`.
+p **Check:** at `x = 1/2` the left side is `1 + 1/2 + 1/4 + …`, which is 2. The right side is 2 too. || **בדיקה:** ב־`x = 1/2` הצד השמאלי הוא `1 + 1/2 + 1/4 + …`, שזה 2. גם הצד הימני הוא 2.
+p **Around another point:** `∑_(k=0)^(∞) c_(k) (x − a)ᵏ`. || **סביב נקודה אחרת:** `∑_(k=0)^(∞) c_(k) (x − a)ᵏ`.
+* $sca
+@se7:radius-and-interval-of-convergence
+= **It converges when:** `|x − a| < R` || **הוא מתכנס כש־:** `|x − a| < R`
+* $dx
+* $sca
+* `R` — the radius of convergence: how far from the center it still works || `R` — רדיוס ההתכנסות: כמה רחוק מהמרכז זה עדיין עובד
+svg 0
+p **In words:** close to the center the series converges. Farther than `R` it diverges. Exactly at the two ends you must check. || **במילים:** קרוב למרכז הטור מתכנס. רחוק יותר מ־`R` הוא מתבדר. בדיוק בשני הקצוות חייבים לבדוק.
+p **How to find it:** use the ratio test and keep `x` as a letter. || **איך מוצאים:** משתמשים במבחן המנה ומשאירים את `x` כאות.
+p **Example:** `∑_(k=1)^(∞) ((x − 2)ᵏ)/(k · 3ᵏ)`. The ratio goes to `|x − 2|/3`. It is below 1 when `−1 < x < 5`. || **דוגמה:** `∑_(k=1)^(∞) ((x − 2)ᵏ)/(k · 3ᵏ)`. היחס שואף ל־`|x − 2|/3`. הוא קטן מ־1 כש־`−1 < x < 5`.
+p At 5 it is `∑ 1/k`, which diverges. At −1 it is `∑ (−1)ᵏ/k`, which converges. So the interval is `−1 ≤ x < 5`. || ב־5 זה `∑ 1/k`, שמתבדר. ב־−1 זה `∑ (−1)ᵏ/k`, שמתכנס. לכן הקטע הוא `−1 ≤ x < 5`.
+* $sum
+* $sk
+p **The two extremes:** `R = 0` means only at the center. `R = ∞` means everywhere. || **שני הקצוות האפשריים:** `R = 0` פירושו רק במרכז. `R = ∞` פירושו בכל מקום.
+
+@se8:taylor-polynomials
+= **Taylor polynomial:** `p_(n)(x) = f(a) + f'(a)(x − a) + (f''(a))/(2!) (x − a)² + …` || **פולינום טיילור:** `p_(n)(x) = f(a) + f'(a)(x − a) + (f''(a))/(2!) (x − a)² + …`
+* `p_(n)(x)` — the polynomial. It stops at the power `n` || `p_(n)(x)` — הפולינום. הוא נעצר בחזקה `n`
+* `f(a)`, `f'(a)`, `f''(a)` — the function and its derivatives at the point `a` || `f(a)`, `f'(a)`, `f''(a)` — הפונקציה והנגזרות שלה בנקודה `a`
+* `a` — the point where the copy is best || `a` — הנקודה שבה החיקוי הכי טוב
+* $dx
+* `2!` — factorial: `1 · 2`. In the next term it is `3! = 1 · 2 · 3` || `2!` — עצרת: `1 · 2`. באיבר הבא זה `3! = 1 · 2 · 3`
+p **In words:** a polynomial that copies a function near one point. First the height, then the slope, then the bend. || **במילים:** פולינום שמחקה פונקציה ליד נקודה אחת. קודם הגובה, אחר כך השיפוע, אחר כך העיקול.
+p **Example:** `eˣ` around 0. All its derivatives are 1 there. So `p_(3)(x) = 1 + x + x²/2 + x³/6`. || **דוגמה:** `eˣ` סביב 0. כל הנגזרות שלה שם הן 1. לכן `p_(3)(x) = 1 + x + x²/2 + x³/6`.
+* $ce
+p At 0.5 it gives 1.6458. The true value is 1.6487. || ב־0.5 זה נותן 1.6458. הערך האמיתי הוא 1.6487.
+svg 0
+* `y` in the picture — the height of the graph || `y` בציור — הגובה של הגרף
+p **Why the factorials:** when you differentiate `x³` three times you get `3!`. Dividing by it puts things right. || **למה עצרות:** כשגוזרים את `x³` שלוש פעמים מקבלים `3!`. החילוק בו מתקן את זה.
+p **Around 0** it is also called a Maclaurin polynomial. || **סביב 0** קוראים לו גם פולינום מקלורן.
+@se8:taylor-and-maclaurin-series
+= **Taylor series:** `∑_(k=0)^(∞) (f⁽ᵏ⁾(a))/(k!) (x − a)ᵏ` || **טור טיילור:** `∑_(k=0)^(∞) (f⁽ᵏ⁾(a))/(k!) (x − a)ᵏ`
+= **Maclaurin series (around 0):** `∑_(k=0)^(∞) (f⁽ᵏ⁾(0))/(k!) xᵏ` || **טור מקלורן (סביב 0):** `∑_(k=0)^(∞) (f⁽ᵏ⁾(0))/(k!) xᵏ`
+* $sum
+* `f⁽ᵏ⁾(a)` — derivative number `k` of the function `f`, at the point `a` || `f⁽ᵏ⁾(a)` — נגזרת מספר `k` של הפונקציה `f`, בנקודה `a`
+* $sca
+* $dx
+* `k!` — factorial: `1 · 2 · 3 · … · k`. And `0! = 1` || `k!` — עצרת: `1 · 2 · 3 · … · k`. ו־`0! = 1`
+p **In words:** the Taylor polynomial, continued forever. || **במילים:** פולינום טיילור, שממשיך לנצח.
+p **Example:** `sin x`. Its derivatives at 0 are 0, 1, 0, −1, and again. So `sin x = x − x³/(3!) + x⁵/(5!) − …`. || **דוגמה:** `sin x`. הנגזרות שלה ב־0 הן 0, 1, 0, −1, וחוזר חלילה. לכן `sin x = x − x³/(3!) + x⁵/(5!) − …`.
+p **Good to know:** a function has only one power series around a point. So every way to find it is allowed. || **כדאי לדעת:** לפונקציה יש רק טור חזקות אחד סביב נקודה. לכן כל דרך למצוא אותו מותרת.
+p **Careful:** that the series equals the function must be proved. For the usual functions it is true. || **זהירות:** את זה שהטור שווה לפונקציה צריך להוכיח. לפונקציות הרגילות זה נכון.
+@se8:the-standard-maclaurin-series
+table 0
+* $dx
+* $ce
+* `2!`, `3!` — factorials: `1 · 2`, `1 · 2 · 3` || `2!`, `3!` — עצרות: `1 · 2`, `1 · 2 · 3`
+* `m` — any power, also negative or a fraction || `m` — חזקה כלשהי, גם שלילית או שבר
+p **How to remember:** sin has the odd powers, cos the even ones, and the signs change. `eˣ` has all of them. || **איך זוכרים:** ל־sin יש החזקות האי־זוגיות, ל־cos הזוגיות, והסימנים מתחלפים. ל־`eˣ` יש את כולן.
+p **Example, a new series:** put `−x²` in place of `x` in the second line: `e^(−x²) = 1 − x² + x⁴/(2!) − …`. || **דוגמה, טור חדש:** מציבים `−x²` במקום `x` בשורה השנייה: `e^(−x²) = 1 − x² + x⁴/(2!) − …`.
+p **sinh and cosh:** `sinh x = (eˣ − e⁻ˣ)/2` and `cosh x = (eˣ + e⁻ˣ)/2`. Their series are like sin and cos, without the minus signs. || **sinh ו־cosh:** `sinh x = (eˣ − e⁻ˣ)/2` ו־`cosh x = (eˣ + e⁻ˣ)/2`. הטורים שלהן כמו של sin ו־cos, בלי סימני המינוס.
+@se8:taylor-s-formula-with-remainder
+= **The function is the polynomial plus an error:** `f(x) = p_(n)(x) + R_(n)(x)` || **הפונקציה היא הפולינום ועוד שגיאה:** `f(x) = p_(n)(x) + R_(n)(x)`
+= **How big the error is:** `|R_(n)(x)| ≤ M/((n + 1)!) |x − a|ⁿ⁺¹` || **כמה גדולה השגיאה:** `|R_(n)(x)| ≤ M/((n + 1)!) |x − a|ⁿ⁺¹`
+* `f(x)` — the function || `f(x)` — הפונקציה
+* `p_(n)(x)` — its Taylor polynomial up to the power `n` || `p_(n)(x)` — פולינום טיילור שלה עד החזקה `n`
+* `R_(n)(x)` — the remainder: the error || `R_(n)(x)` — השארית: השגיאה
+* $sca
+* `M` — the largest size of derivative number `n + 1`, between `a` and `x` || `M` — הגודל הגדול ביותר של נגזרת מספר `n + 1`, בין `a` ל־`x`
+p **In words:** the error is at most about as big as the next term. || **במילים:** השגיאה היא לכל היותר בערך בגודל של האיבר הבא.
+p **Example:** `sin 0.5` with the polynomial `x`. The derivatives of sin are at most 1. The next term has `x³`, so the error is at most `0.5³/6 ≈ 0.02`. || **דוגמה:** `sin 0.5` עם הפולינום `x`. הנגזרות של sin הן לכל היותר 1. באיבר הבא יש `x³`, ולכן השגיאה היא לכל היותר `0.5³/6 ≈ 0.02`.
+p **The exact error (Lagrange):** `R_(n)(x) = (f⁽ⁿ⁺¹⁾(c))/((n + 1)!) (x − a)ⁿ⁺¹`. || **השגיאה המדויקת (לגרנז'):** `R_(n)(x) = (f⁽ⁿ⁺¹⁾(c))/((n + 1)!) (x − a)ⁿ⁺¹`.
+* `c` — some point between `a` and `x`. Nobody tells you which || `c` — נקודה כלשהי בין `a` ל־`x`. לא אומרים לכם איזו
+* `f⁽ⁿ⁺¹⁾` — derivative number `n + 1` || `f⁽ⁿ⁺¹⁾` — נגזרת מספר `n + 1`
+p **The series equals the function** when the error goes to 0 as `n` grows. || **הטור שווה לפונקציה** כשהשגיאה שואפת ל־0 כש־`n` גדל.
+@se8:calculating-with-taylor-series
+= **Add terms until the error is small enough:** `e = 1 + 1 + 1/(2!) + 1/(3!) + …` || **מוסיפים איברים עד שהשגיאה מספיק קטנה:** `e = 1 + 1 + 1/(2!) + 1/(3!) + …`
+* $ce
+* `2!`, `3!` — factorials: `1 · 2`, `1 · 2 · 3` || `2!`, `3!` — עצרות: `1 · 2`, `1 · 2 · 3`
+p **How small:** for 3 correct decimals the error must be below 0.0005. || **כמה קטנה:** כדי לקבל 3 ספרות נכונות אחרי הנקודה, השגיאה חייבת להיות קטנה מ־0.0005.
+p **Example:** `cos 0.2 = 1 − 0.2²/2 + 0.2⁴/24 − …`. The signs change, so the error is smaller than the next term. || **דוגמה:** `cos 0.2 = 1 − 0.2²/2 + 0.2⁴/24 − …`. הסימנים מתחלפים, ולכן השגיאה קטנה מהאיבר הבא.
+p Stop after `1 − 0.02 = 0.98`. The next term is only 0.00007. || עוצרים אחרי `1 − 0.02 = 0.98`. האיבר הבא הוא רק 0.00007.
+p **Example:** for `e` with 3 decimals, stop after `1/(7!)`. The result is 2.718. || **דוגמה:** בשביל `e` עם 3 ספרות, עוצרים אחרי `1/(7!)`. התוצאה היא 2.718.
+p **Choose a center** close to your number. Angles must be in radians: 2° is 0.0349. || **בוחרים מרכז** קרוב למספר שלכם. זוויות חייבות להיות ברדיאנים: 2° הן 0.0349.
+
+@se9:term-by-term-differentiation-and-integra
+d If `f(x) = ∑_(k=0)^(∞) c_(k) (x − a)ᵏ`, then: || אם `f(x) = ∑_(k=0)^(∞) c_(k) (x − a)ᵏ`, אז:
+= **Derivative:** `f'(x) = ∑_(k=1)^(∞) k c_(k) (x − a)ᵏ⁻¹` || **נגזרת:** `f'(x) = ∑_(k=1)^(∞) k c_(k) (x − a)ᵏ⁻¹`
+= **Integral:** `∫ f(x) dx = ∑_(k=0)^(∞) (c_(k))/(k + 1) (x − a)ᵏ⁺¹ + C` || **אינטגרל:** `∫ f(x) dx = ∑_(k=0)^(∞) (c_(k))/(k + 1) (x − a)ᵏ⁺¹ + C`
+* `f(x)` — the function that the series gives. `f'(x)` — its derivative || `f(x)` — הפונקציה שהטור נותן. `f'(x)` — הנגזרת שלה
+* $sum
+* `c_(k)` — the coefficients: fixed numbers || `c_(k)` — המקדמים: מספרים קבועים
+* `k` — the power: 0, 1, 2, … || `k` — החזקה: 0, 1, 2, …
+* $sca
+* $iC
+p **In words:** treat it like a long polynomial. One term at a time. || **במילים:** מתייחסים אליו כמו לפולינום ארוך. איבר אחרי איבר.
+p **Example:** the derivative of `x − x³/(3!) + x⁵/(5!) − …` is `1 − x²/(2!) + x⁴/(4!) − …`. Indeed `(sin x)' = cos x`. || **דוגמה:** הנגזרת של `x − x³/(3!) + x⁵/(5!) − …` היא `1 − x²/(2!) + x⁴/(4!) − …`. ואכן `(sin x)' = cos x`.
+p **Example:** `1/(1 + x) = 1 − x + x² − …`. Integrate: `ln(1 + x) = x − x²/2 + x³/3 − …`. || **דוגמה:** `1/(1 + x) = 1 − x + x² − …`. עושים אינטגרל: `ln(1 + x) = x − x²/2 + x³/3 − …`.
+p **The radius stays the same.** Only the two ends may change. || **הרדיוס נשאר אותו דבר.** רק שני הקצוות יכולים להשתנות.
+@se9:integrals-you-can-t-do-otherwise
+= **Replace the function by its series:** `∫ e^(−x²) dx = x − x³/3 + x⁵/10 − … + C` || **מחליפים את הפונקציה בטור שלה:** `∫ e^(−x²) dx = x − x³/3 + x⁵/10 − … + C`
+* $ce
+* $dx
+* $iC
+p **When:** for some functions, like `e^(−x²)` and `(sin x)/x`, nobody can write the integral with ordinary functions. || **מתי:** לכמה פונקציות, כמו `e^(−x²)` ו־`(sin x)/x`, אי אפשר לכתוב את האינטגרל בעזרת פונקציות רגילות.
+p **Example:** from 0 to `1/2`. Put it in: `1/2 − 1/24 + 1/320 − … ≈ 0.4615`. || **דוגמה:** מ־0 עד `1/2`. מציבים: `1/2 − 1/24 + 1/320 − … ≈ 0.4615`.
+p **How exact:** the signs change, so the error is smaller than the next term, about 0.0002. || **כמה מדויק:** הסימנים מתחלפים, ולכן השגיאה קטנה מהאיבר הבא, בערך 0.0002.
