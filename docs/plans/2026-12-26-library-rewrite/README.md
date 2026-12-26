@@ -72,6 +72,8 @@ One difference: distance is `d` in mec11 (approved), the book prints `S`.
 - A method's text is its own key in `he.json` ("text"). Use `edit_method`; it also raises `v`, without which devices keep the old text.
 - Write a half as `1/(2) mv²`: `(1/2)mv²` is drawn with ugly brackets. Write `m g h` with spaces: `mgh` is drawn upright.
 - Tab order and names in the sidebar are in `Files/detabase.html` (`data-target` buttons). Some cards mention others by number ("Derivatives › 7"): update them when tabs move.
+- `tools` keeps a card's sliders and solvers exactly as they are; `whole` keeps a card that is one big tool. Before `geometry.txt` and `algebra.txt` are built, `geo_fix.py` and `base_table.py` must run once.
+- In Hebrew, an arrow between two formulas in text is written `←`. Always give the Hebrew version of such a line.
 - Known bug, older than this work: on a card's own page, "In this concept" shows that card as "(deleted card)".
 
 ## Log
