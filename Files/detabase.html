@@ -2437,7 +2437,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B331</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B332</span>
     </div>
   </div>
 </div>
@@ -4309,7 +4309,7 @@ function __detabaseMain() {
       label: "Equilateral",
       rules: ["<b>3 equal sides</b>, <b>3 angles = 60°</b>", "Also isosceles (in fact, every axis of symmetry)",
         "From any vertex the <b>median = altitude = angle bisector = perpendicular bisector</b> coincide",
-        "Height <code>h = (√3/2)·s</code>", "<b>Area = (√3/4)·s²</b>", "Circumradius <code>R = s/√3</code>, inradius <code>r = s/(2√3)</code>"],
+        "Height <code>h = (√3/2)·s</code>", "Area <code>S = (√3)/4 · s²</code>, where <code>s</code> is the side", "Circumradius <code>R = s/√3</code>, inradius <code>r = s/(2√3)</code>"],
       spec: function () { return { poly: triByAngles(60, 60, 60), names: ["A", "B", "C"], equalSides: [[0, 1, 1], [1, 2, 1], [2, 0, 1]], equalAngles: [[0, 1], [1, 1], [2, 1]] }; }
     },
     isosceles: {
@@ -20509,13 +20509,18 @@ function __detabaseMain() {
       s = s.slice(0, at) + "\\sqrt{" + s.slice(at + 2, i) + "}" + s.slice(i + 1);
     }
     s = s.replace(/√([0-9A-Za-zπθ]+)/g, "\\sqrt{$1}");
-    for (var was; was !== s;) { was = s; s = s.replace(/\^\(([^()]*)\)/g, "^{$1}").replace(/_\(([^()]*)\)/g, "_{$1}"); }   // inside out: z_(x_(i))
+    for (var from = 0, hit; (hit = s.slice(from).search(/[\^_]\(/)) >= 0;) {   // ^(…) and _(…), whatever brackets they hold: z_(x_(i)), a^(f(x))
+      var j = from += hit + 1, dep = 0;
+      for (; j < s.length; j++) { dep += s[j] === "(" ? 1 : s[j] === ")" ? -1 : 0; if (!dep) break; }
+      if (j < s.length) s = s.slice(0, from) + "{" + s.slice(from + 1, j) + "}" + s.slice(j + 1);
+    }
     var SUP = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "ⁿ": "n", "ᵏ": "k", "ᵐ": "m", "ˣ": "x", "ʸ": "y", "ᶜ": "c", "ᵃ": "a", "ᵇ": "b", "⁺": "+", "⁻": "-", "ᵖ": "p", "⁽": "(", "⁾": ")" };
     var SUB = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9", "ₙ": "n", "ₖ": "k", "ᵢ": "i", "ⱼ": "j", "ₘ": "m", "ₜ": "t" };
     function runs(map, mark) {
       s = s.replace(new RegExp("[" + Object.keys(map).join("") + "]+", "g"), function (m) { return mark + "{" + m.split("").map(function (c) { return map[c]; }).join("") + "}"; });
     }
     runs(SUP, "^"); runs(SUB, "_");
+    s = s.replace(/(^|[\s(={+·,\u2212-])\^\{([^{}]*)\}\\sqrt\{/g, "$1\\sqrt[$2]{");   // ⁿ√a: a small number with nothing before it belongs to the root
     var FN = { sin: 1, cos: 1, tan: 1, cot: 1, sec: 1, csc: 1, arcsin: 1, arccos: 1, arctan: 1, sinh: 1, cosh: 1, ln: 1, log: 1, exp: 1, max: 1, min: 1, lim: 1 };
     s = s.replace(/([A-Za-z])\u0304/g, "\\bar{$1}").replace(/([A-Z]{2})\u20d7/g, "\\overrightarrow{$1}").replace(/([A-Za-z])\u20d7/g, "\\vec{$1}")   /* AB⃗: the arrow over both points (B158) */.replace(/([A-Za-z])\u0302/g, "\\hat{$1}").replace(/([A-Za-z])\u0303/g, "\\tilde{$1}").replace(/binom\(([^(),]*),([^(),]*)\)/g, "\\binom{$1}{$2}");   // x̄, x̃ (combining marks), binom(n,k) (B136); A⃗, x̂ (B146)
     s = s.replace(/[A-Za-z]{2,}/g, function (w, at, all) {
