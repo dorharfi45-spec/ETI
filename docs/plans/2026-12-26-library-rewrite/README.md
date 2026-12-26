@@ -15,6 +15,7 @@ special, and stay short. He has asked for the letters several times. He does not
 | Mechanics methods (`pp_bi_mec…`): 30 | done, letters in the first step, `--methods mec` passes |
 | Thermodynamics (mec13, mod2: 8 cards) and Waves (wav1–6: 21 cards), with their methods | done, letter check passes |
 | Optics (opt1–5: 17 cards), with its methods | done, letter check passes |
+| Electricity and magnetism (elm1–15: 49 cards), with its methods | done, letter check passes |
 | Everything else | **not done** |
 
 `tools/check_letters.py` checks cards, `--methods mec` checks methods. Before the rewrite it flagged 489 of 555 cards. Some of those do explain
@@ -77,3 +78,4 @@ One difference: distance is `d` in mec11 (approved), the book prints `S`.
   Added impulse, `M = Iα`, range and flight time. "Torque as a vector" is now "Torque and turning". Checked on screen in English and Hebrew, 820 and 375 px, light and dark.
 - **2026-12-26 (B324)** Rewrote Thermodynamics and Waves. New: heat flow `H = kA(T₂ − T₁)/L` and thermal expansion (both from the book), `sin(kx − ωt)`. Fixed `v̄²` (it is the mean of the squares: now `v_(rms)²`).
 - **2026-12-26 (B325)** Rewrote Optics (opt1–5) with the book's `s`, `p`, `m`. Added Malus and the resolution angle; the thin-film card now says when bright and dark change places; flat mirror: it swaps front and back, not left and right.
+- **2026-12-26 (B326)** Rewrote Electricity and magnetism (elm1–15) and its 14 methods. Coil torque is now `M = NIAB sin α` as in the course book (it used `N` for two things). Voltage card starts from `ΔU = qΔV`. Added reactances. AC power: said that `P = IV` with rms values is only for a resistor. The builder accepts method steps that are only a formula.

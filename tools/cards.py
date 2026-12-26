@@ -103,6 +103,12 @@ def _was(t, pane, ids):
     return t[:i] + json.dumps(d, ensure_ascii=False, separators=(",", ":")) + t[e:]
 
 KIND = {"=": "eq", "*": "sym", "p": "p", "-": "li", "d": "desc"}
+def _same(t):
+    """A method step that is only a formula has no Hebrew entry: it is the same in both languages."""
+    if re.search(r"[A-Za-z]{2,}", re.sub(r"`[^`]*`", "", t)): raise SystemExit("no Hebrew for: " + t)
+    return t
+
+
 def build(path, letters=None):
     """writes the tabs and methods of a text file; each tab must list all its cards"""
     t = open(ETI, encoding="utf8").read(); j = json.load(open(HE, encoding="utf8"))
@@ -159,7 +165,7 @@ def build(path, letters=None):
         src = json.loads(t[t.index('id="biMethods">') + 15:t.index("</script>", t.index('id="biMethods">'))])
         parts = {p["id"]: p["text"] for x in src if x["id"] == m["m"] for p in x["parts"]}
         tx = {k: (parts[k], v[0], v[1]) for k, v in m["texts"].items()}
-        o, en, he = tx.get(m["part"]) or (parts[m["part"]], parts[m["part"]], j["text"][parts[m["part"]]])
+        o, en, he = tx.get(m["part"]) or (parts[m["part"]], parts[m["part"]], j["text"].get(parts[m["part"]]) or _same(parts[m["part"]]))
         if "### " + LETTERS in o and m["part"] not in tx: raise SystemExit("already has letters: " + m["part"])
         for k, e, h in m["b"]: _he(e, h)
         if m["b"]:
