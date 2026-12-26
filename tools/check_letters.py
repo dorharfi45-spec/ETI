@@ -3,7 +3,7 @@ usage: check_letters.py [tab …]              e.g. check_letters.py mec11 mec12
        check_letters.py --methods [start …]  the same for methods, by the start of their id: --methods mec wav"""
 import json, re, sys, unicodedata
 from lxml import html
-UNIT = r"g/cm³|μF|pF|μJ|kΩ|kV|Wb|MeV|eV|nF|μC|nC/m|nC|MHz|atm|nm|kWh|hp|°C|kJ|kg|km|cm|mm|kW|Hz|Pa|rad|mol|min|J|N|W|V|A|C|K|T|Ω|F|m|s|h"
+UNIT = r"g/cm³|g/mol|C/mol|μs|μF|pF|μJ|kΩ|kV|Wb|MeV|eV|nF|μC|nC/m|nC|MHz|atm|nm|kWh|hp|°C|kJ|kg|km|cm|mm|kW|Hz|Pa|rad|mol|min|J|N|W|V|A|C|K|T|Ω|F|m|s|h"
 FUNC = r"arcsin|arccos|arctan|sinh|cosh|tanh|sin|cos|tan|cot|sec|csc|log|ln|lim|max|min|det"
 SAYS = re.compile(r"^\s*(?:\([^)]*\)\s*)?(?:is|are|means|—|=\s*the)\b|^\s*—")
 
@@ -12,6 +12,8 @@ ALONE = re.compile(r"^[\s\d.()/·²³⁻¹]*(?:m[²³]|°C|(?:kg|km|cm|mm|kWh|kJ
 def letters(code):
     if ALONE.match(code): return set()
     s = unicodedata.normalize("NFD", code)
+    s = re.sub(r"(\d) g$", r"\1", s)                               # ≈ 8.05 g: grams
+    s = re.sub(r"\((?:eV|MeV|nm|u)\)|[A-Z][a-z]?[⁺⁻](?![\w¹²³])", "", s)                 # λ(nm) names its unit; Ag⁺ is an ion
     s = re.sub(r"^\s*(?:%s)\s*=(?=\s*\d)" % UNIT, "", s)  # `μC = 10⁻⁶ C` explains a unit
     s = re.sub(r"([\d⁰-⁹¹²³π])\s*(?:%s)(?:[⁰-⁹²³⁻]*)(?:\s*[/·]\s*\(?(?:%s)[²³]?(?:·(?:%s))?\)?)*(?![A-Za-z])" % (UNIT, UNIT, UNIT), r"\1 ", s)
     s = re.sub(r"(?<![A-Za-z])(?:%s)(?![A-Za-z])" % FUNC, " ", s)
