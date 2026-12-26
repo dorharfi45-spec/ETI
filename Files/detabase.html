@@ -2437,7 +2437,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B332</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B333</span>
     </div>
   </div>
 </div>
@@ -20522,7 +20522,7 @@ function __detabaseMain() {
     runs(SUP, "^"); runs(SUB, "_");
     s = s.replace(/(^|[\s(={+·,\u2212-])\^\{([^{}]*)\}\\sqrt\{/g, "$1\\sqrt[$2]{");   // ⁿ√a: a small number with nothing before it belongs to the root
     var FN = { sin: 1, cos: 1, tan: 1, cot: 1, sec: 1, csc: 1, arcsin: 1, arccos: 1, arctan: 1, sinh: 1, cosh: 1, ln: 1, log: 1, exp: 1, max: 1, min: 1, lim: 1 };
-    s = s.replace(/([A-Za-z])\u0304/g, "\\bar{$1}").replace(/([A-Z]{2})\u20d7/g, "\\overrightarrow{$1}").replace(/([A-Za-z])\u20d7/g, "\\vec{$1}")   /* AB⃗: the arrow over both points (B158) */.replace(/([A-Za-z])\u0302/g, "\\hat{$1}").replace(/([A-Za-z])\u0303/g, "\\tilde{$1}").replace(/binom\(([^(),]*),([^(),]*)\)/g, "\\binom{$1}{$2}");   // x̄, x̃ (combining marks), binom(n,k) (B136); A⃗, x̂ (B146)
+    s = s.replace(/([A-Za-z])\u0304/g, "\\mathord{\\bar{$1}}").replace(/([A-Z]{2})\u20d7/g, "\\mathord{\\overrightarrow{$1}}").replace(/([A-Za-z0])\u20d7/g, "\\mathord{\\vec{$1}}")   /* AB⃗: the arrow over both points (B158) */.replace(/([A-Za-z])\u0302/g, "\\mathord{\\hat{$1}}").replace(/([A-Za-z])\u0303/g, "\\mathord{\\tilde{$1}}").replace(/binom\(([^(),]*),([^(),]*)\)/g, "\\binom{$1}{$2}");   // x̄, x̃ (combining marks), binom(n,k) (B136); A⃗, x̂ (B146); \mathord: without it the + and = next to such a letter lose their spaces (B333)
     s = s.replace(/[A-Za-z]{2,}/g, function (w, at, all) {
       if (all[at - 1] === "\\") return w;
       if (FN[w]) return "\\" + w;

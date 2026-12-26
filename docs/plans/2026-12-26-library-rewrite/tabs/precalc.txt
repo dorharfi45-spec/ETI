@@ -1,0 +1,134 @@
+@c1:risky-forms-their-conditions
+kd 1
+table 0
+* `x` — the number you put into the formula || `x` — המספר שמציבים בנוסחה
+* `f(x)` — any expression with `x` in it || `f(x)` — ביטוי כלשהו שיש בו `x`
+* `b` — the base of the logarithm || `b` — הבסיס של הלוגריתם
+* `n` — a positive whole number || `n` — מספר שלם חיובי
+kd 2
+svg 0
+k 5 3 4
+@c1:domain-builder
+kd 1
+* `x` — the number you may put into the formula || `x` — המספר שמותר להציב בנוסחה
+tools
+@c2:secant-tangent
+= `f'(x) = lim_(h→0) (f(x + h) − f(x))/h` || `f'(x) = lim_(h→0) (f(x + h) − f(x))/h`
+* `f(x)` — the function: the height of the graph at `x` || `f(x)` — הפונקציה: גובה הגרף ב־`x`
+* `f'(x)` — the derivative: the slope of the graph at `x` || `f'(x)` — הנגזרת: השיפוע של הגרף ב־`x`
+* `h` — a small step to the side || `h` — צעד קטן הצידה
+* `lim` — the number it gets close to when `h` gets close to `0` || `lim` — המספר שמתקרבים אליו כאשר `h` מתקרב ל־`0`
+p **In words:** the derivative is the slope of the tangent: how fast `f` changes at that point. || **במילים:** הנגזרת היא השיפוע של המשיק: כמה מהר `f` משתנה בנקודה הזאת.
+p **Example:** `f(x) = x²`. The slope between `x` and `x + h` is `(2xh + h²)/h = 2x + h`. When `h → 0` it becomes `f'(x) = 2x`. || **דוגמה:** `f(x) = x²`. השיפוע בין `x` ל־`x + h` הוא `(2xh + h²)/h = 2x + h`. כאשר `h → 0` מתקבל `f'(x) = 2x`.
+k 3 4
+tools
+@c2:differentiation-rules
+= **Power:** `(xⁿ)' = n · xⁿ⁻¹` || **חזקה:** `(xⁿ)' = n · xⁿ⁻¹`
+= **Constant:** `(c)' = 0`, `(c · f)' = c · f'` || **קבוע:** `(c)' = 0`, `(c · f)' = c · f'`
+= **Sum:** `(f ± g)' = f' ± g'` || **סכום:** `(f ± g)' = f' ± g'`
+= **Product:** `(f · g)' = f'g + fg'` || **מכפלה:** `(f · g)' = f'g + fg'`
+= **Quotient:** `(f/g)' = (f'g − fg')/(g²)` || **מנה:** `(f/g)' = (f'g − fg')/(g²)`
+= **Chain:** `(f(g(x)))' = f'(g(x)) · g'(x)` || **שרשרת:** `(f(g(x)))' = f'(g(x)) · g'(x)`
+* `f`, `g` — two functions of `x` || `f`, `g` — שתי פונקציות של `x`
+* `'` — "the derivative of" what stands before it || `'` — "הנגזרת של" מה שעומד לפניו
+* `n` — the exponent: any number || `n` — המעריך: מספר כלשהו
+* `c` — a constant: a number that doesn't change || `c` — קבוע: מספר שלא משתנה
+k 5 6 8
+@c2:derivative-playground
+kd 1
+* `f(x)` — the function: the height of the graph at `x` || `f(x)` — הפונקציה: גובה הגרף ב־`x`
+* `f′(x)` — the derivative: the slope of the graph at `x` || `f′(x)` — הנגזרת: השיפוע של הגרף ב־`x`
+* `e` — the number `2.718…` || `e` — המספר `2.718…`
+k 2
+tools
+@c2:increasing-decreasing-sign-charts
+= `f'(x) > 0` → `f` is **increasing** || `f'(x) > 0` ← `f` **עולה**
+= `f'(x) < 0` → `f` is **decreasing** || `f'(x) < 0` ← `f` **יורדת**
+* `f(x)` — the function: the height of the graph at `x` || `f(x)` — הפונקציה: גובה הגרף ב־`x`
+* `f'(x)` — the derivative: the slope of the graph at `x` || `f'(x)` — הנגזרת: השיפוע של הגרף ב־`x`
+svg 0
+p **Critical points:** points of the domain where `f' = 0` or `f'` doesn't exist. A maximum or a minimum inside an interval can only be there. || **נקודות קריטיות:** נקודות בתחום ההגדרה שבהן `f' = 0` או ש־`f'` לא קיימת. מקסימום או מינימום בתוך קטע יכולים להיות רק שם.
+k 3 2
+p **Careful:** the direction can also change at a point outside the domain. `1/(x²)` rises up to `0` and falls after it, but `0` is not in the domain, so it isn't a critical point. Put it on the sign chart too. || **שימו לב:** הכיוון יכול להשתנות גם בנקודה שמחוץ לתחום. `1/(x²)` עולה עד `0` ויורדת אחריו, אבל `0` לא בתחום, ולכן היא לא נקודה קריטית. מסמנים גם אותה בטבלת הסימנים.
+k 4
+@c3:definite-integral-signed-area
+= **Antiderivative:** `∫ f(x) dx = F(x) + C` || **פונקציה קדומה:** `∫ f(x) dx = F(x) + C`
+= **Signed area from `a` to `b`:** `∫_(a)^(b) f(x) dx = F(b) − F(a)` || **שטח עם סימן מ־`a` עד `b`:** `∫_(a)^(b) f(x) dx = F(b) − F(a)`
+* `f(x)` — the function you integrate || `f(x)` — הפונקציה שעושים לה אינטגרל
+* `F(x)` — an antiderivative: a function whose derivative is `f` || `F(x)` — פונקציה קדומה: פונקציה שהנגזרת שלה היא `f`
+* `C` — any constant number || `C` — מספר קבוע כלשהו
+* `a`, `b` — where the area starts and where it ends || `a`, `b` — היכן השטח מתחיל והיכן הוא נגמר
+* `dx` — says that the variable is `x` || `dx` — אומר שהמשתנה הוא `x`
+k 4 3
+p **Signed:** area above the axis counts as plus, area below it as minus. || **עם סימן:** שטח מעל הציר נספר כפלוס, ושטח מתחתיו כמינוס.
+k 5
+tools
+@c3:geometric-area-when-part-dips-below
+= **Real area:** `∫_(a)^(b) |f(x)| dx` || **שטח אמיתי:** `∫_(a)^(b) |f(x)| dx`
+* `f(x)` — the function. Below the axis it is negative || `f(x)` — הפונקציה. מתחת לציר היא שלילית
+* `|f(x)|` — its size without the minus sign || `|f(x)|` — הגודל שלה בלי סימן המינוס
+* `a`, `b` — where the area starts and where it ends || `a`, `b` — היכן השטח מתחיל והיכן הוא נגמר
+* `dx` — says that the variable is `x` || `dx` — אומר שהמשתנה הוא `x`
+* `π` (pi) — the number `3.14…` || `π` (פאי) — המספר `3.14…`
+svg 0
+k 2 3
+@c3:u-substitution-reverse-chain-rule
+= `∫ f(g(x)) · g'(x) dx = ∫ f(u) du` || `∫ f(g(x)) · g'(x) dx = ∫ f(u) du`
+= **You set:** `u = g(x)`, `du = g'(x) dx` || **מציבים:** `u = g(x)`, `du = g'(x) dx`
+* `g(x)` — the inside expression || `g(x)` — הביטוי הפנימי
+* `g'(x)` — its derivative. It must also be in the integral || `g'(x)` — הנגזרת שלו. גם היא חייבת להופיע באינטגרל
+* `f` — the outside function || `f` — הפונקציה החיצונית
+* `u` — a new name for the inside || `u` — שם חדש לביטוי הפנימי
+* `dx`, `du` — say which variable we integrate by || `dx`, `du` — אומרים לפי איזה משתנה עושים אינטגרל
+p **Example:** `∫ 2x(x² + 1)⁴ dx`. Set `u = x² + 1`, so `du = 2x dx`. It becomes `∫ u⁴ du = (u⁵)/5 + C`, where `C` is any constant. Put `x` back: `((x² + 1)⁵)/5 + C`. || **דוגמה:** `∫ 2x(x² + 1)⁴ dx`. מציבים `u = x² + 1`, ולכן `du = 2x dx`. מתקבל `∫ u⁴ du = (u⁵)/5 + C`, כאשר `C` הוא קבוע כלשהו. מחזירים את `x`: `((x² + 1)⁵)/5 + C`.
+k 3 5
+@c4:derivatives
+= `(sin x)' = cos x` || `(sin x)' = cos x`
+= `(cos x)' = −sin x` || `(cos x)' = −sin x`
+= `(tan x)' = 1/(cos²x)` || `(tan x)' = 1/(cos²x)`
+* `x` — the angle, in **radians** || `x` — הזווית, ב**רדיאנים**
+* `'` — "the derivative of" what stands before it || `'` — "הנגזרת של" מה שעומד לפניו
+* `g` — an expression with `x` in it (below) || `g` — ביטוי שיש בו `x` (למטה)
+* `π` (pi) — half a turn, `180°` || `π` (פאי) — חצי סיבוב, `180°`
+svg 0
+p **With an inside:** `(sin g)' = cos g · g'`, `(cos g)' = −sin g · g'`, `(tan g)' = (g')/(cos²g)`. || **עם ביטוי פנימי:** `(sin g)' = cos g · g'`, `(cos g)' = −sin g · g'`, `(tan g)' = (g')/(cos²g)`.
+k 4 3
+@c4:integrals
+= `∫ sin x dx = −cos x + C` || `∫ sin x dx = −cos x + C`
+= `∫ cos x dx = sin x + C` || `∫ cos x dx = sin x + C`
+= `∫ 1/(cos²x) dx = tan x + C` || `∫ 1/(cos²x) dx = tan x + C`
+* `x` — the angle, in **radians** || `x` — הזווית, ב**רדיאנים**
+* `C` — any constant number || `C` — מספר קבוע כלשהו
+* `dx` — says that the variable is `x` || `dx` — אומר שהמשתנה הוא `x`
+* `a`, `b` — given numbers, `a ≠ 0` (below) || `a`, `b` — מספרים נתונים, `a ≠ 0` (למטה)
+p **With `ax + b` inside:** `∫ cos(ax + b) dx = 1/(a) sin(ax + b) + C`. || **עם `ax + b` בפנים:** `∫ cos(ax + b) dx = 1/(a) sin(ax + b) + C`.
+p **Example:** `∫ cos 3x dx = 1/(3) sin 3x + C`. || **דוגמה:** `∫ cos 3x dx = 1/(3) sin 3x + C`.
+p **Why `1/a`:** the derivative of `sin(ax + b)` has an extra `a` (chain rule), so the integral must divide by it. || **למה `1/a`:** בנגזרת של `sin(ax + b)` יש `a` נוסף (כלל השרשרת), ולכן האינטגרל חייב לחלק בו.
+k 5 7
+@c5:derivatives-integrals
+= `(eˣ)' = eˣ` || `(eˣ)' = eˣ`
+= `(ln x)' = 1/(x)` || `(ln x)' = 1/(x)`
+= `∫ eˣ dx = eˣ + C` || `∫ eˣ dx = eˣ + C`
+= `∫ 1/(x) dx = ln|x| + C` || `∫ 1/(x) dx = ln|x| + C`
+= **Any base:** `(aˣ)' = aˣ · ln a`, `(log_a(x))' = 1/(x · ln a)` || **בסיס כלשהו:** `(aˣ)' = aˣ · ln a`, `(log_a(x))' = 1/(x · ln a)`
+= **Integral, any base:** `∫ aˣ dx = (aˣ)/(ln a) + C` || **אינטגרל, בסיס כלשהו:** `∫ aˣ dx = (aˣ)/(ln a) + C`
+* `e` — the number `2.718…` || `e` — המספר `2.718…`
+* `x` — the variable || `x` — המשתנה
+* $bbase
+* `C` — any constant number || `C` — מספר קבוע כלשהו
+* `dx` — says that the variable is `x` || `dx` — אומר שהמשתנה הוא `x`
+* `g` — an expression with `x` in it (below) || `g` — ביטוי שיש בו `x` (למטה)
+p **With an inside:** `(e^(g))' = e^(g) · g'`, `(ln g)' = (g')/(g)`. || **עם ביטוי פנימי:** `(e^(g))' = e^(g) · g'`, `(ln g)' = (g')/(g)`.
+k 8 6 7
+@c5:the-number-e
+= `e = lim_(n→∞) (1 + 1/n)ⁿ ≈ 2.71828` || `e = lim_(n→∞) (1 + 1/n)ⁿ ≈ 2.71828`
+* `e` — a fixed number, like `π` || `e` — מספר קבוע, כמו `π`
+* `n` — a whole number that keeps growing || `n` — מספר שלם שהולך וגדל
+* `lim` — the number it gets close to || `lim` — המספר שמתקרבים אליו
+* `x`, `y` — in the graph: what goes in and what comes out || `x`, `y` — בגרף: מה שנכנס ומה שיוצא
+* `a` — any base (below) || `a` — בסיס כלשהו (למטה)
+p **Example:** `n = 1` gives `2`, `n = 10` gives `2.594`, `n = 1000` gives `2.717`. || **דוגמה:** `n = 1` נותן `2`, `n = 10` נותן `2.594`, `n = 1000` נותן `2.717`.
+kp 2
+svg 0
+k 3 4
+tools
