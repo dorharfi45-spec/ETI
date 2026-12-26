@@ -1,0 +1,104 @@
+!pp_bi_prbcond st_bi_prbcond1
+* $qA
+* $qgiv
+* $qand
++st_bi_prbcond4 Two dice. The sum is 8. What is the chance that there is a 6?\n1. Given: the sum is 8. That is 5 pairs: `(2,6), (3,5), (4,4), (5,3), (6,2)`\n2. With a 6: `(2,6)` and `(6,2)`. The answer: `2/5` || שתי קוביות. הסכום הוא 8. מה הסיכוי שיש 6?\n1. נתון: הסכום הוא 8. אלה 5 זוגות: `(2,6), (3,5), (4,4), (5,3), (6,2)`\n2. עם 6: `(2,6)` ו־`(6,2)`. התשובה: `2/5`
+!pp_bi_prbindep st_bi_prbindep1
+* $qA
+* $qP
+* $qand
+* $qor
+* $qgiv
+!pp_bi_prbtree st_bi_prbtree1
+* $qP
++st_bi_prbtree4 The chance of an event is the sum of the paths that end in it. For "given the ending", divide one path by that sum (Bayes). || הסיכוי של מאורע הוא סכום המסלולים שמסתיימים בו. עבור "נתון הסוף", מחלקים מסלול אחד בסכום הזה (בייס).
++st_bi_prbtree5 Box 1: 2 black balls, 2 white. Box 2: 3 black, 1 red. Choose a box at random, then a ball.\n3. The paths: box 1 and black `1/4`, box 1 and white `1/4`, box 2 and black `3/8`, box 2 and red `1/8`\n4. Black: `1/4 + 3/8 = 5/8`. Box 2, when the ball is black: `(3/8)/(5/8) = 3/5` || קופסה 1: 2 כדורים שחורים, 2 לבנים. קופסה 2: 3 שחורים, 1 אדום. בוחרים קופסה באקראי, ואז כדור.\n3. המסלולים: קופסה 1 ושחור `1/4`, קופסה 1 ולבן `1/4`, קופסה 2 ושחור `3/8`, קופסה 2 ואדום `1/8`\n4. שחור: `1/4 + 3/8 = 5/8`. קופסה 2, כשהכדור שחור: `(3/8)/(5/8) = 3/5`
+!pp_bi_prbtable st_bi_prbtable1
+* $qP
+* `|` — "when you already know that" || `|` — "כשכבר יודעים ש"
++st_bi_prbtable2 Every cell is the chance of the row, times the chance of the column inside this row. The totals of the rows must give the chances of the first stage. || כל תא הוא הסיכוי של השורה, כפול הסיכוי של העמודה בתוך השורה הזו. סכומי השורות חייבים לתת את הסיכויים של השלב הראשון.
++st_bi_prbtable3 The total of a column is the chance of that column (total probability). A cell divided by the total of its column is the chance of the row, when you know the column (Bayes). || הסכום של עמודה הוא הסיכוי של העמודה הזו (הסתברות שלמה). תא חלקי הסכום של העמודה שלו הוא הסיכוי של השורה, כשיודעים את העמודה (בייס).
++st_bi_prbtable4 0.5% of the people are sick. The test is positive for 90% of the sick and for 2% of the healthy.\n2. Sick: positive `0.005 · 0.9 = 0.0045`, negative `0.0005`. Healthy: positive `0.995 · 0.02 = 0.0199`, negative `0.9751`\n3. Positive: `0.0045 + 0.0199 = 0.0244`. Sick, when the test is positive: `0.0045/0.0244 ≈ 0.184` || 0.5% מהאנשים חולים. הבדיקה חיובית אצל 90% מהחולים ואצל 2% מהבריאים.\n2. חולים: חיובית `0.005 · 0.9 = 0.0045`, שלילית `0.0005`. בריאים: חיובית `0.995 · 0.02 = 0.0199`, שלילית `0.9751`\n3. חיובית: `0.0045 + 0.0199 = 0.0244`. חולה, כשהבדיקה חיובית: `0.0045/0.0244 ≈ 0.184`
+!pp_bi_prbwords st_bi_prbwords1
+* $qA
+* `∪` — or. `∩` — and. `ᶜ` — not. `∖` — but not || `∪` — או. `∩` — וגם. `ᶜ` — לא. `∖` — אבל לא
+!pp_bi_prbrules st_bi_prbrules1
+* $qA
+* $qP
+* $qand
+* $qor
++st_bi_prbrules4 `P(A) = 0.5`, `P(B) = 0.4`, `P(A ∪ B) = 0.7`. What is the chance of exactly one of them?\n2. Both: `P(A ∩ B) = 0.5 + 0.4 − 0.7 = 0.2`. Only `A`: `0.3`. Only `B`: `0.2`. None: `0.3`\n3. Exactly one: `0.3 + 0.2 = 0.5` || `P(A) = 0.5`, `P(B) = 0.4`, `P(A ∪ B) = 0.7`. מה הסיכוי לבדיוק אחד מהם?\n2. שניהם: `P(A ∩ B) = 0.5 + 0.4 − 0.7 = 0.2`. רק `A`: `0.3`. רק `B`: `0.2`. אף אחד: `0.3`\n3. בדיוק אחד: `0.3 + 0.2 = 0.5`
+!pp_bi_prbunif st_bi_prbunif1
+* $qO
+* `N` — how many results there are in all || `N` — כמה תוצאות יש בסך הכול
+* `A` — the event you want. `N(A)` — how many results are good || `A` — המאורע שרוצים. `N(A)` — כמה תוצאות טובות
+* $qP
++st_bi_prbunif5 Two dice. What is the chance of at least one 6?\n1. The 36 pairs.\n2. `N = 36`\n3. No 6 at all: `5 · 5 = 25` pairs. So `N(A) = 36 − 25 = 11`\n4. `P(A) = 11/36` || שתי קוביות. מה הסיכוי ללפחות 6 אחד?\n1. 36 הזוגות.\n2. `N = 36`\n3. בלי 6 בכלל: `5 · 5 = 25` זוגות. לכן `N(A) = 36 − 25 = 11`\n4. `P(A) = 11/36`
++st_bi_prbunif6 Two dice. What is the chance that the numbers are equal, or 1 apart?\n3. Equal: 6 pairs. Exactly 1 apart: `5 + 5 = 10` pairs. So `N(A) = 16`\n4. `P(A) = 16/36 = 4/9` || שתי קוביות. מה הסיכוי שהמספרים שווים, או שונים ב־1?\n3. שווים: 6 זוגות. שונים בדיוק ב־1: `5 + 5 = 10` זוגות. לכן `N(A) = 16`\n4. `P(A) = 16/36 = 4/9`
+!pp_bi_cmbcount st_bi_cmbcount1
+* $qn
+* $qk
+* $qfac
+* `(n)ₖ` — `k` factors, going down from `n` || `(n)ₖ` — `k` גורמים, יורדים מ־`n`
+* `binom(n,k)` — how many groups of `k` there are out of `n` || `binom(n,k)` — כמה קבוצות של `k` יש מתוך `n`
+!pp_bi_cmbspecial st_bi_cmbspecial1
+* `P` — the probability || `P` — ההסתברות
+* `binom(N,n)` — how many groups of `n` there are out of `N` || `binom(N,n)` — כמה קבוצות של `n` יש מתוך `N`
+* `N`, `K` — how many items there are in all, and how many are special || `N`, `K` — כמה פריטים יש בסך הכול, וכמה מהם מיוחדים
+* `n`, `j` — how many you take out, and how many special ones you want || `n`, `j` — כמה מוציאים, וכמה מיוחדים רוצים
++st_bi_cmbspecial5 8 men and 2 women. Choose 3 at random. What is the chance of men only?\n1. `N = 10`, `K = 8` men, `n = 3`, `j = 3`\n2. `binom(10,3) = 120`\n3. `binom(8,3) · binom(2,0) = 56`\n4. `56/120 = 7/15` || 8 גברים ו־2 נשים. בוחרים 3 באקראי. מה הסיכוי לגברים בלבד?\n1. `N = 10`, `K = 8` גברים, `n = 3`, `j = 3`\n2. `binom(10,3) = 120`\n3. `binom(8,3) · binom(2,0) = 56`\n4. `56/120 = 7/15`
+!pp_bi_cmbdiff st_bi_cmbdiff1
+* `(n)ₖ` — `k` factors, going down from `n` || `(n)ₖ` — `k` גורמים, יורדים מ־`n`
++st_bi_cmbdiff3 All different: `((n)ₖ)/(nᵏ)`. At least two the same: 1 minus this. || כולם שונים: `((n)ₖ)/(nᵏ)`. לפחות שניים זהים: 1 פחות זה.
++st_bi_cmbdiff4 5 people each roll a die. What is the chance that at least two are equal?\n1. `6⁵ = 7776`\n2. `(6)₅ = 6 · 5 · 4 · 3 · 2 = 720`\n3. `1 − 720/7776 ≈ 1 − 0.093 = 0.907` || 5 אנשים מטילים קובייה, כל אחד פעם אחת. מה הסיכוי שלפחות שניים שווים?\n1. `6⁵ = 7776`\n2. `(6)₅ = 6 · 5 · 4 · 3 · 2 = 720`\n3. `1 − 720/7776 ≈ 1 − 0.093 = 0.907`
+!pp_bi_rvjoint st_bi_rvjoint1
+* $qXY
+* `x`, `y` — one value of each || `x`, `y` — ערך אחד של כל אחד
+* `E` — the expected value || `E` — התוחלת
+* `cov` — the covariance. `ρ` (rho) — the correlation coefficient || `cov` — השונות המשותפת. `ρ` (רו) — מקדם המתאם
+* `σ(X)`, `σ(Y)` (sigma) — the standard deviations || `σ(X)`, `σ(Y)` (סיגמא) — סטיות התקן
++st_bi_rvjoint2 Check every cell: is it the total of its row times the total of its column? One failure means dependent. || בודקים כל תא: האם הוא סכום השורה שלו כפול סכום העמודה שלו? כישלון אחד פירושו שהם תלויים.
++st_bi_rvjoint3 For every cell: `x · y` times the cell. Add them all. Cells with `x = 0` or `y = 0` drop out. || לכל תא: `x · y` כפול התא. מחברים את כולם. תאים עם `x = 0` או `y = 0` נופלים.
+!pp_bi_rvdens st_bi_rvdens1
+* `X` — a random variable. `x` — one value of it || `X` — משתנה מקרי. `x` — ערך אחד שלו
+* `g` — the density: the height of the graph || `g` — הצפיפות: גובה הגרף
+* `h` — a height you don't know yet || `h` — גובה שעדיין לא יודעים
+* `P` — the probability: an area || `P` — ההסתברות: שטח
+!pp_bi_rvnorm st_bi_rvnorm1
+* `X ~ N(μ, σ²)` — `X` is normal, with the middle `μ` (mu) and the variance `σ²` || `X ~ N(μ, σ²)` — `X` נורמלי, עם האמצע `μ` (מיו) והשונות `σ²`
+* `σ` (sigma) — the standard deviation || `σ` (סיגמא) — סטיית התקן
+* `x` — the value you ask about. `z` — how many standard deviations it is from the middle || `x` — הערך ששואלים עליו. `z` — כמה סטיות תקן הוא רחוק מהאמצע
+* `Φ(z)` (phi) — the area to the left of `z`, from the table || `Φ(z)` (פי) — השטח משמאל ל־`z`, מהטבלה
+* `P` — the probability || `P` — ההסתברות
+!pp_bi_rvnorminv st_bi_rvnorminv1
+* `Φ(z)` (phi) — the area to the left of `z`, from the table || `Φ(z)` (פי) — השטח משמאל ל־`z`, מהטבלה
+* `z` — how many standard deviations the value is from the middle || `z` — כמה סטיות תקן הערך רחוק מהאמצע
+* `x` — the value you are looking for || `x` — הערך שמחפשים
+* `μ` (mu) — the expected value. `σ` (sigma) — the standard deviation || `μ` (מיו) — התוחלת. `σ` (סיגמא) — סטיית התקן
+* `N(μ, σ²)` — the normal distribution, with the variance second || `N(μ, σ²)` — ההתפלגות הנורמלית, כשהשונות במקום השני
+!pp_bi_rvpmf st_bi_rvpmf1
+* $qX
+* $qx
+* $qPx
+* `F(x)` — the probability that `X` is `x` or less || `F(x)` — ההסתברות ש־`X` הוא `x` או פחות
+* `k` — the same as `x`: one value || `k` — כמו `x`: ערך אחד
+!pp_bi_rvwhich st_bi_rvwhich1
+* `n` — how many tries || `n` — כמה ניסיונות
+* $qp
+* `λ` (lambda) — how many times it happens on average || `λ` (למדא) — כמה פעמים זה קורה בממוצע
+* `a`, `b` — the smallest and the largest number || `a`, `b` — המספר הקטן ביותר והגדול ביותר
+* `X ~` — "`X` has the distribution" || `X ~` — "`X` מתפלג לפי"
+* `B`, `G`, `P`, `U` — binomial, geometric, Poisson, uniform || `B`, `G`, `P`, `U` — בינומית, גאומטרית, פואסונית, אחידה
+!pp_bi_rvbinom st_bi_rvbinom1
+* $qp
+* $qq
+* `n` — how many tries. `k` — how many successes you ask about || `n` — כמה ניסיונות. `k` — כמה הצלחות שואלים עליהן
+* `X` — the number of successes. `P` — the probability || `X` — מספר ההצלחות. `P` — ההסתברות
+* `binom(n,k)` — in how many ways the successes can be placed || `binom(n,k)` — בכמה דרכים אפשר למקם את ההצלחות
++st_bi_rvbinom4 Each of 6 seeds sprouts with probability 0.8, independently.\n1. `q = 0.2`\n2. `P(X = 5) = binom(6,5) · 0.8⁵ · 0.2 ≈ 0.393`\n3. `P(X ≥ 5) = 0.393 + 0.8⁶ ≈ 0.393 + 0.262 = 0.655`\nAt least one: `P(X ≥ 1) = 1 − 0.2⁶ ≈ 0.99994` || כל אחד מ־6 זרעים נובט בהסתברות 0.8, באופן בלתי תלוי.\n1. `q = 0.2`\n2. `P(X = 5) = binom(6,5) · 0.8⁵ · 0.2 ≈ 0.393`\n3. `P(X ≥ 5) = 0.393 + 0.8⁶ ≈ 0.393 + 0.262 = 0.655`\nלפחות אחד: `P(X ≥ 1) = 1 − 0.2⁶ ≈ 0.99994`
+!pp_bi_rvev st_bi_rvev1
+* $qX
+* $qE
+* $qV
+* `σ` (sigma) — the standard deviation || `σ` (סיגמא) — סטיית התקן
+* `a`, `b` — fixed numbers. `Y` — a new variable made from `X` || `a`, `b` — מספרים קבועים. `Y` — משתנה חדש שבנוי מ־`X`

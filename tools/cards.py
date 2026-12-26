@@ -116,6 +116,8 @@ def _same(t):
 def build(path, letters=None):
     """writes the tabs and methods of a text file; each tab must list all its cards"""
     t = open(ETI, encoding="utf8").read(); j = json.load(open(HE, encoding="utf8"))
+    t = re.sub(r'<div ((?:(?!data-id=)[\w-]+="[^"]*" )+)(data-id="[^"]+")>', lambda m: "<div %s %s>" % (m[2], m[1].strip()), t)   # the id first, as every other card
+    home = {c: m[1] for m in re.finditer(r'<section class="pane[^"]*" id="pane-(\w+)">(.*?)</section>', t, re.S) for c in re.findall(r'<div data-id="([^"]+)"', m[2])}
     D, cards, meth, cur = {}, [], [], None
     def two(s, n):
         if " || " not in s: raise SystemExit("line %d: no Hebrew: %s" % (n, s[:80]))
@@ -144,7 +146,7 @@ def build(path, letters=None):
                 en, he = D[r[1:]] if r[0] == "$" else two(r, n); cur["b"].append((KIND[c], en, he))
             else: raise SystemExit("line %d: %s" % (n, l[:80]))
     panes = {}
-    for c in cards: panes.setdefault(c["id"].split(":")[0], []).append(c)
+    for c in cards: panes.setdefault(home.get(c["id"]) or c["id"].split(":")[0], []).append(c)   # a card stays in the tab it is in, whatever its id says
     for pane, cs in panes.items():
         sec = re.search(r'<section class="pane[^"]*" id="pane-%s">\n<h2>.*?</h2>\n(.*?)</section>' % pane, t, re.S)
         have = re.findall(r'<div data-id="([^"]+)"', sec[1]); lost = set(have) - {c["id"] for c in cs}
