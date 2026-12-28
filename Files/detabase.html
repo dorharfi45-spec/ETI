@@ -1210,15 +1210,17 @@ if (window.PANEL) (function () {
   .bd-line { stroke-width: 3; }
   .bd-hit { stroke: transparent; stroke-width: 26; pointer-events: stroke; cursor: pointer; }
   .bd-frame { position: absolute; border: 2px solid var(--border-strong); border-radius: var(--r-md); background: color-mix(in srgb, var(--accent) 5%, transparent); }
-  .bd-ftitle { padding: 6px 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bd-ftitle { padding: 6px 12px; font-weight: 700; white-space: nowrap; }     /* never cut: a frame is at least as wide as its name (bdTitles) */
+  .bd-ftitle.fit { width: max-content; }
   .bd-block { position: absolute; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--surface-1); box-shadow: 0 1px 4px rgba(0,0,0,.14); }
   .bd-bhead { position: relative; flex-shrink: 0; box-sizing: border-box; min-height: 46px; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 6px 10px; font-size: .82rem; font-weight: 700; border-bottom: 1px solid var(--border); }
-  .bd-btitle, .bd-bcrumb { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bd-btitle, .bd-bcrumb { min-width: 0; overflow-wrap: anywhere; }     /* never cut: the block is as wide as its title, a longer one wraps (bdTitles) */
+  .bd-bhead.fit { align-self: flex-start; align-items: flex-start; width: max-content; }     /* only while measured: everything on one line */
   .bd-bcrumb { font-size: .7rem; font-weight: 500; color: var(--text-muted); }
   /* the block's colour dot and type pill (B284, the mockup's clipboard-page) */
   .bd-btype { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: .66rem; font-weight: 600; color: var(--text-muted); }
   .bd-bdot { width: 9px; height: 9px; flex-shrink: 0; border-radius: 50%; background: var(--text-muted); }
-  .bd-bkind { min-width: 0; padding: 1px 8px; border: 1px solid var(--border-strong); border-radius: 999px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bd-bkind { min-width: 0; padding: 1px 8px; border: 1px solid var(--border-strong); border-radius: 999px; white-space: nowrap; }
   .bd-bkind:empty { display: none; }
   .bd-bbody { position: relative; flex: 1; min-height: 0; overflow: hidden; pointer-events: none; }
   .bd-bscale { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
@@ -18228,7 +18230,7 @@ function __detabaseMain() {
   function nodeOf(ps, id) { return byId(ps.blocks, id) || byId(ps.groups, id); }
   function membersOf(ps, gid) { return ps.blocks.filter(function (b) { return b.g === gid; }); }
   // ---- drawing, shared by the board and a strategy's page ----
-  //   ctx = { stage, world, get ps, ro, view: { x, y, k }, cache: {}, sel: {}, iv: {}, nat: {}, focus, onTap(node), onLine(link, el) }
+  //   ctx = { stage, world, doc: its canvas doc's id, get ps, ro, view: { x, y, k }, cache: {}, sel: {}, iv: {}, nat: {}, focus, onTap(node), onLine(link, el) }
   // A block shows its whole item, laid out at the reading width BD_RW and scaled to the block's width, so
   // its height always follows its width (h = head + natural height × w / BD_RW). A block saved before B179
   // (no `s`) is fitted once into the box it had; a new block into BD_RW × BD_NEW_H.
@@ -18291,12 +18293,93 @@ function __detabaseMain() {
     if (!b.s) {
       var s = Math.min((b.w || BD_RW) / BD_RW, ((b.h || BD_NEW_H) - n.head) / n.nh);
       b.w = Math.round(BD_RW * Math.max(0.2, Math.min(2, s)));
+      b.w = Math.max(b.w, n.min);
       b.s = 1;
       ctx.fitted = true;
     }
     b.h = bdHeightFor(ctx, b, b.w);
   }
-  function bdHeightFor(ctx, b, w) { var n = ctx.nat[b.id]; return n ? Math.round(n.head + n.nh * w / BD_RW) : b.h; }
+  function bdHeightFor(ctx, b, w) { var n = ctx.nat[b.id]; return n ? Math.round(bdHeadAt(ctx, b, w) + n.nh * w / BD_RW) : b.h; }
+  // the header's height at a width: one line each while everything fits, else measured (the title or the path wraps)
+  function bdHeadAt(ctx, b, w) {
+    var n = ctx.nat[b.id], r = ctx.els.get(b.id);
+    if (w >= n.one) { n.headW = w; return n.head = n.head1; }
+    if (n.headW === w || !r) return n.head;
+    if (!r.at) r.at = {};
+    r.at.w = w; r.el.style.width = w + "px";
+    var h = r.head.offsetHeight;
+    if (h) { n.head = h; n.headW = w; }
+    return n.head;
+  }
+  // ---- titles are never cut (B339) ----
+  // A block is at least as wide as its title on one line (nat.min), up to the reading width; a longer title wraps.
+  // A group's frame is at least as wide as its name. What was saved narrower grows here, once, when it is drawn: the
+  // layout it had is kept first (DBX "__pre_titles_<doc id>"), and what stood beside it moves over (bdSpread).
+  function bdFrameMin(ctx, g) { var r = ctx.els && ctx.els.get(g.id); return (r && r.min) || 0; }
+  function bdTitles(ctx, ps) {
+    function min(b) { var n = ctx.nat[b.id]; return b.s && n ? n.min : 0; }
+    var thinB = ps.blocks.filter(function (b) { return b.w < min(b) - 0.5; });
+    var thinG = ps.groups.filter(function (g) { return g.w && g.w < bdFrameMin(ctx, g) - 0.5; });     // no width yet = being added: bdFit
+    if (!thinB.length && !thinG.length) return;
+    var key = "__pre_titles_" + ctx.doc, old = {};
+    try { if (!window.DBX.get(key)) window.DBX.put(key, { ps: JSON.parse(JSON.stringify(ps)), ts: Date.now() }); } catch (e) {}
+    ps.blocks.concat(ps.groups).forEach(function (n) { old[n.id] = { x: n.x, y: n.y, w: n.w, h: n.h || 0 }; });
+    thinB.forEach(function (b) { b.w = min(b); });
+    // all widths first, then the headers' heights
+    ps.blocks.forEach(function (b) { var r = ctx.els.get(b.id); if (b.s && ctx.nat[b.id]) { if (!r.at) r.at = {}; r.at.w = b.w; r.el.style.width = b.w + "px"; } });
+    ps.blocks.forEach(function (b) {
+      if (!b.s || !ctx.nat[b.id]) return;
+      var o = old[b.id], head = bdHeadAt(ctx, b, b.w);
+      // room for pictures that have not loaded yet: at least the height it had (with a
+      // one-line header), scaled (bdSize sets the real one)
+      b.h = Math.max(bdHeightFor(ctx, b, b.w), Math.round(head + (o.h - ctx.nat[b.id].head1) * b.w / o.w));
+    });
+    thinG.forEach(function (g) { g.w = bdFrameMin(ctx, g); });
+    bdSpread(ps, old);
+    ctx.settle = { ps: ps, old: old };
+    ctx.fitted = true;
+  }
+  // blocks changed size by themselves (their math or pictures arrived). Just after bdTitles moved things over, the
+  // room is worked out again from the same old layout, until the owner changes something (ctx.settle = null).
+  function bdSettled(ctx, ids) {
+    var s = ctx.settle;
+    if (!s || s.ps !== ctx.ps()) { bdRelayout(ctx, ids); return; }
+    bdSpread(s.ps, s.old);
+    bdRelayout(ctx);
+    saveCanvas(ctx.doc);
+  }
+  // Blocks grew: whatever stood to the right of or below one still does, with the gap it had (at most BD_GAP).
+  // Things only move right and down, and only as far as needed. First inside each group, then the groups
+  // (each with its blocks) and the loose blocks among themselves.
+  function bdSpread(ps, old) {
+    function solve(units) {                              // units: [{ n: node, with: [nodes that move along] }]
+      function pass(p, s, q, t) {                        // along p (size s); q, t = the other direction
+        units.slice().sort(function (a, b) { return old[a.n.id][p] - old[b.n.id][p]; }).forEach(function (u, i, all) {
+          var ou = old[u.n.id], to = u.n[p];
+          all.slice(0, i).forEach(function (v) {
+            var ov = old[v.n.id], gap = ou[p] - ov[p] - ov[s];
+            if (gap < 0) return;
+            var beside = p === "x" ? ou[q] < ov[q] + ov[t] && ov[q] < ou[q] + ou[t]      // side by side before
+                                   : u.n[q] < v.n[q] + v.n[t] && v.n[q] < u.n[q] + u.n[t];   // one above the other now
+            if (beside) to = Math.max(to, v.n[p] + v.n[s] + Math.min(gap, BD_GAP));
+          });
+          var d = to - u.n[p];
+          if (d) [u.n].concat(u.with).forEach(function (n) { n[p] += d; });
+        });
+      }
+      pass("x", "w", "y", "h"); pass("y", "h", "x", "w");
+    }
+    var units = [], inG = {};
+    ps.groups.forEach(function (g) {
+      var m = membersOf(ps, g.id);
+      m.forEach(function (b) { inG[b.id] = 1; });
+      solve(m.map(function (b) { return { n: b, with: [] }; }));
+      m.forEach(function (b) { g.w = Math.max(g.w, b.x + b.w + 16 - g.x); g.h = Math.max(g.h, b.y + b.h + 16 - g.y); });
+      units.push({ n: g, with: m });
+    });
+    ps.blocks.forEach(function (b) { if (!inG[b.id]) units.push({ n: b, with: [] }); });
+    solve(units);
+  }
   function bdIv(ctx, b) { return ctx.iv[b.id] || { k: 1, x: 0, y: 0 }; }
   function bdInner(ctx, b) {
     var r = ctx.els && ctx.els.get(b.id); if (!r || !r.scale) return;
@@ -18365,7 +18448,7 @@ function __detabaseMain() {
       var b = byId(ps.blocks, g[0]); if (!b) return;
       bdSize(ctx, b); ids[g[0]] = 1;
     });
-    bdRelayout(ctx, ids);
+    bdSettled(ctx, ids);
   }
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", function () {
     bdWatched.forEach(function (ctx) { if (!ctx.world.isConnected) bdWatched.delete(ctx); else if (ctx.els) bdRemeasure(ctx); });
@@ -18389,7 +18472,7 @@ function __detabaseMain() {
         var b = byId(ps.blocks, g[2]); if (!b) return;
         bdSize(ctx, b); ids[b.id] = 1;
       });
-      bdRelayout(ctx, ids);
+      bdSettled(ctx, ids);
     });
   }
   function bdDraw(ctx) { libFast(function () { bdDrawNow(ctx); }); }
@@ -18401,7 +18484,7 @@ function __detabaseMain() {
       if (ctx.watch) ctx.watch.disconnect();
       ctx.watch = bdWatch(ctx);
     }
-    var live = new Set(), order = [ctx.svg], measure = [];
+    var live = new Set(), order = [ctx.svg], measure = [], frames = [];
     ps.groups.forEach(function (g) {
       var r = ctx.els.get(g.id);
       if (!r) {
@@ -18412,8 +18495,8 @@ function __detabaseMain() {
         r = { el: f, title: f.firstChild };
         ctx.els.set(g.id, r);
       }
-      if (r.name !== g.name) { r.name = g.name; r.title.textContent = g.name; }
-      bdPlace(r, g);
+      if (r.name !== g.name) { r.name = g.name; r.title.textContent = g.name; r.min = 0; }
+      if (!r.min) frames.push(r);
       live.add(g.id); order.push(r.el);
     });
     ctx.fitted = false;
@@ -18430,8 +18513,8 @@ function __detabaseMain() {
       }
       var stamp = bdStamp(b.ref), there = stamp !== "gone";
       var name = there ? refLabel(b.ref) : "(deleted)", where = there ? assetCrumbs(b.ref).join(" › ") : "";   // where it sits (B181)
-      if (r.name !== name) { r.name = name; r.title.textContent = name; }
-      if (r.where !== where) { r.where = where; r.crumb.textContent = where; }
+      if (r.name !== name) { r.name = name; r.title.textContent = name; r.fresh = true; }
+      if (r.where !== where) { r.where = where; r.crumb.textContent = where; r.fresh = true; }
       var ty = there ? bdTypeOf(b.ref) : "", dot = b.c || "";   // no colour yet = the CSS grey dot
       if (r.kindName !== ty) { r.kindName = ty; r.type.children[1].textContent = ty; }
       if (r.dotCol !== dot) { r.dotCol = dot; r.type.children[0].style.background = dot; }
@@ -18442,10 +18525,9 @@ function __detabaseMain() {
         if (ctx.watch) ctx.watch.observe(page);
       }
       var n = ctx.nat[b.id];
-      if (!n || n.page !== page) {
+      if (!n || n.page !== page || r.fresh) {
         measure.push({ b: b, r: r });
         r.el.classList.remove("ready");                  // it can't skip drawing before it has been measured
-        if (!b.s) { r.el.style.width = (b.w || BD_RW) + "px"; r.at = null; }
       }
       live.add(b.id); order.push(r.el);
     });
@@ -18455,8 +18537,23 @@ function __detabaseMain() {
       ctx.els.delete(id);
     });
     kidsInOrder(w, order);
-    measure.forEach(function (m) { m.head = m.r.head.offsetHeight; m.nh = m.r.page.offsetHeight; });
-    measure.forEach(function (m) { if (m.nh) ctx.nat[m.b.id] = { nh: m.nh, head: m.head, page: m.r.page }; });   // no height: not laid out (hidden page), measured next time
+    // measured with the header on one line; 23 = its side padding, the block's border and a rounding pixel
+    measure.forEach(function (m) { m.r.head.classList.add("fit"); });
+    frames.forEach(function (r) { r.title.classList.add("fit"); });
+    measure.forEach(function (m) {
+      m.head = m.r.head.offsetHeight; m.nh = m.r.page.offsetHeight;
+      m.title = Math.max(m.r.title.offsetWidth, m.r.type.offsetWidth) + 23; m.one = Math.max(m.title, m.r.crumb.offsetWidth + 23);
+    });
+    frames.forEach(function (r) { var w = r.title.offsetWidth; r.min = w ? w + 5 : 0; });
+    measure.forEach(function (m) { m.r.head.classList.remove("fit"); });
+    frames.forEach(function (r) { r.title.classList.remove("fit"); });
+    measure.forEach(function (m) {
+      if (!m.nh) return;
+      ctx.nat[m.b.id] = { nh: m.nh, head: m.head, head1: m.head, headW: 0, one: m.one, min: Math.min(BD_RW, m.title), page: m.r.page };
+      m.r.fresh = false;
+    });   // no height: not laid out (hidden page), measured next time
+    bdTitles(ctx, ps);
+    ps.groups.forEach(function (g) { bdPlace(ctx.els.get(g.id), g); });
     ps.blocks.forEach(function (b) {
       var r = ctx.els.get(b.id), n = ctx.nat[b.id], ok = !!n && n.page === r.page;
       if (ok) bdSize(ctx, b);
@@ -18617,6 +18714,7 @@ function __detabaseMain() {
       if (o.kind === "pan") { ctx.view.x = o.vx + dx; ctx.view.y = o.vy + dy; bdApplyView(ctx); return; }
       if (o.kind !== "move" && o.kind !== "resize") return;
       if (!o.ids) {                                        // what moves with it, looked up once
+        ctx.settle = null;
         o.isG = ps.groups.indexOf(o.node) >= 0;
         o.with = o.isG ? membersOf(ps, o.node.id) : [];
         o.ids = {}; o.ids[o.node.id] = 1;
@@ -18627,12 +18725,15 @@ function __detabaseMain() {
         o.node.x += mx; o.node.y += my;
         o.with.forEach(function (m) { m.x += mx; m.y += my; });
       } else if (o.isG) {                                // a group resizes as one: its blocks scale inside it
-        var nw = Math.max(120, o.w + dx / k), nh = Math.max(70, o.h + dy / k), sx = nw / o.node.w, sy = nh / o.node.h;
+        // no block gets narrower than its title, nor the frame than its name
+        var sx = Math.max(120, bdFrameMin(ctx, o.node), o.w + dx / k) / o.node.w;
+        o.with.forEach(function (m) { var c = ctx.nat[m.id]; if (c) sx = Math.max(sx, c.min / m.w); });
+        var nw = sx * o.node.w, nh = Math.max(70, o.h + dy / k), sy = nh / o.node.h;
         o.with.forEach(function (m) { m.x = o.node.x + (m.x - o.node.x) * sx; m.y = o.node.y + (m.y - o.node.y) * sy; m.w *= sx; m.h = bdHeightFor(ctx, m, m.w); });
         o.node.w = nw; o.node.h = nh;
       } else {                                           // a block keeps its shape: the bigger of the two pulls wins
         var n = ctx.nat[o.node.id], byW = o.w + dx / k, byH = n ? (o.h + dy / k - n.head) / n.nh * BD_RW : byW;
-        o.node.w = Math.max(90, Math.round(Math.abs(dx) >= Math.abs(dy) ? byW : byH));
+        o.node.w = Math.max(n ? n.min : 90, Math.round(Math.abs(dx) >= Math.abs(dy) ? byW : byH));
         o.node.h = bdHeightFor(ctx, o.node, o.node.w);
         if (ctx.iv[o.node.id]) bdIClamp(ctx, o.node, ctx.iv[o.node.id]);
       }
@@ -18681,7 +18782,7 @@ function __detabaseMain() {
     zoomBox.appendChild(actBtn("＋", "zoom in", function () { bdZoomBy(1.25); }, "btn-quiet bd-zbtn"));
     zoomBox.appendChild(actBtn("−", "zoom out", function () { bdZoomBy(0.8); }, "btn-quiet bd-zbtn"));
     var ctx = bd.ctx = {
-      stage: host.querySelector(".bd-stage"), world: host.querySelector(".bd-world"), ps: bdData, ro: false, view: bd.view, cache: bd.cache, sel: bd.sel, iv: bd.iv, nat: bd.nat, focus: bd.focus,
+      stage: host.querySelector(".bd-stage"), world: host.querySelector(".bd-world"), doc: BOARD_ID, ps: bdData, ro: false, view: bd.view, cache: bd.cache, sel: bd.sel, iv: bd.iv, nat: bd.nat, focus: bd.focus,
       linking: null,
       snap: function () { return JSON.stringify(bdData()); },
       onTap: bdTap, onLine: bdLineMenu, afterEdit: bdAfterEdit
@@ -18729,6 +18830,7 @@ function __detabaseMain() {
   // every change goes through here (or bdAfterEdit, for a drag), so every change can be undone
   function bdChange(fn) {
     var before = JSON.stringify(bdData());
+    if (bd.ctx) bd.ctx.settle = null;
     fn(bdData());
     bd.undo.push(before); if (bd.undo.length > 60) bd.undo.shift();
     bd.redo = [];
@@ -18753,7 +18855,7 @@ function __detabaseMain() {
     var x0 = Math.min.apply(null, m.map(function (b) { return b.x; })) - 16, y0 = Math.min.apply(null, m.map(function (b) { return b.y; })) - 40;
     var x1 = Math.max.apply(null, m.map(function (b) { return b.x + b.w; })) + 16, y1 = Math.max.apply(null, m.map(function (b) { return b.y + b.h; })) + 16;
     if (onlyGrow && g.w) { x0 = Math.min(x0, g.x); y0 = Math.min(y0, g.y); x1 = Math.max(x1, g.x + g.w); y1 = Math.max(y1, g.y + g.h); }
-    g.x = x0; g.y = y0; g.w = x1 - x0; g.h = y1 - y0;
+    g.x = x0; g.y = y0; g.w = Math.max(x1 - x0, bdFrameMin(bd.ctx, g)); g.h = y1 - y0;
   }
   // ---- putting things on the board: the one way (B180) ----
   // bdAdd(refs, at, opts) is the only function that adds blocks. refs: what to add (a method part comes as its
@@ -19480,7 +19582,7 @@ function __detabaseMain() {
     bar.appendChild(dots);
     var doc = loadCanvas(s.id);
     var ctx = {
-      stage: host.querySelector(".bd-stage"), world: host.querySelector(".bd-world"), ro: true, view: { x: 40, y: 20, k: 1 }, cache: {}, sel: {}, iv: {}, nat: {},
+      stage: host.querySelector(".bd-stage"), world: host.querySelector(".bd-world"), doc: s.id, ro: true, view: { x: 40, y: 20, k: 1 }, cache: {}, sel: {}, iv: {}, nat: {},
       ps: function () { var p = doc.ps || emptyBoard(); return p; },
       snap: function () { return null; }, afterEdit: function () {},
       onTap: function (n) { if (n && n.ref && refExists(n.ref)) openRef(n.ref); }, onLine: function () {}
