@@ -1450,9 +1450,9 @@ if (window.PANEL) (function () {
   /* ---- the concept tree: concepts as circles, rings around them, methods as blue vines ---- */
   .em-tree { position: relative; margin-top: 12px; height: max(420px, calc(100dvh - 250px)); border: 1px solid var(--border);
     border-radius: var(--r-lg); background: var(--surface-1); overflow: hidden; }
-  /* the tree's box is three rows (B225): the connection filters, the marked window, the drawing in what is left */
+  /* the tree's box is three rows (B225): the connection filters, the marks strip, the drawing in what is left */
   .em-tree, .bd-tree { display: flex; flex-direction: column; }
-  .ct-bars { flex: none; max-height: 34%; min-width: 0; display: flex; flex-direction: column; }
+  .ct-bars { flex: none; min-width: 0; display: flex; flex-direction: column; }
   /* the Map's look (B316): dotted paper; each top folder has its own colour (--g on every circle, from --grp-1…6) */
   .ct-stage { position: relative; flex: 1; min-height: 0; overflow: hidden;
     background-image: radial-gradient(color-mix(in srgb, var(--ink) 9%, transparent) 1px, transparent 1.3px); background-size: 20px 20px; }
@@ -1551,11 +1551,14 @@ if (window.PANEL) (function () {
   .ct-svg path.ct-head.m-mline { stroke: none; fill: var(--ct-mark); opacity: .45; }
   .ct-svg path.ct-head.m-sline { stroke: none; fill: var(--ct-sel); }
 
-  .ct-mkbar { min-height: 0; margin: 0 6px 6px; display: flex; flex-direction: column; border: 1px solid color-mix(in srgb, var(--ct-mark) 60%, var(--border)); border-radius: var(--r-md); background: var(--surface-1); font-size: .8rem; }
-  .ct-mkbar[hidden], .ct-mk-body[hidden] { display: none; }
-  .ct-mkbar button.ct-mk-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: var(--tap); padding: 0 12px; border: 0; background: none; font-weight: 700; text-align: start; }
-  .ct-mk-head i { font-style: normal; color: var(--text-muted); }
-  .ct-mkbar .ct-mk-conn[aria-pressed="true"] { border-color: var(--ct-mark); }
+  /* the marks strip (B336): always open. Only the chips scroll, under a height in px — no percentages and no shrinking
+     boxes inside each other (the suspected reason the old fold-out window stayed shut on the iPad) */
+  .ct-mkbar { flex: none; min-width: 0; margin: 0 6px 6px; border: 1px solid color-mix(in srgb, var(--ct-mark) 60%, var(--border)); border-radius: var(--r-md); background: var(--surface-1); font-size: .8rem; }
+  .ct-mkbar[hidden] { display: none; }
+  .ct-mkbar button { min-height: var(--tap); min-width: var(--tap); padding: 0 10px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--bg); color: var(--text-primary); font: inherit; cursor: pointer; }
+  .ct-mkbar .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .ct-mk-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 5px 6px; }
+  .ct-mk-n { flex: 1 0 auto; padding: 0 6px; }
   .ct-prev.thin { gap: 0; padding: 6px 8px; overflow: hidden; }
   .ct-prev.side.thin { width: min(420px, calc(100% - 80px)); }
   .ct-prev.thin .ct-pv-top { flex-wrap: nowrap; }
@@ -1568,16 +1571,15 @@ if (window.PANEL) (function () {
   .ct-stage:has(.ct-prev.thin:not(.side):not(.top)) .ct-ctrl { bottom: 74px; }
   .ct-prev.thin { container-type: inline-size; }
   @container (max-width: 290px) { .ct-prev.thin .ct-pv-what { display: none; } .ct-prev.thin .ct-pv-top { justify-content: flex-end; } .ct-prev.thin .ct-pv-top button { min-width: 40px; padding: 0 6px; } }
-  .ct-mk-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 8px 8px; }
-  .ct-mkbar button { min-height: var(--tap); padding: 0 10px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--bg); color: var(--text-primary); font: inherit; cursor: pointer; }
-  .ct-mk-what { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
-  .ct-mk-list { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
-  .ct-mkbar .ct-mk-it { max-width: 100%; display: flex; align-items: center; gap: 8px; border-radius: var(--r-sm); text-align: start; overflow-wrap: anywhere; }
-  .ct-mk-it i { flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--ct-mark); }
-  .ct-mkbar .ct-mk-it.sel { border-color: var(--ct-sel); box-shadow: inset 0 0 0 2px var(--ct-sel); }
-  .ct-mkbar button:disabled { opacity: .4; cursor: default; }
-  .ct-mk-strat { box-shadow: inset 0 -3px 0 var(--ct); }
-  .ct-mkbar .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .ct-mk-chips { max-height: 156px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; padding: 0 6px 6px; }
+  .ct-mkbar.low .ct-mk-chips { max-height: 104px; }     /* a short tree (under 420 px): two rows of chips */
+  .ct-mk-chip { display: inline-flex; min-width: 0; max-width: 100%; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--bg); }
+  .ct-mk-chip.sel { border-color: var(--ct-sel); box-shadow: inset 0 0 0 2px var(--ct-sel); }
+  .ct-mkbar .ct-mk-chip button { border: 0; background: none; }
+  .ct-mkbar .ct-mk-chip .ct-mk-go { min-width: 0; padding: 0 4px 0 12px; }
+  .ct-mk-go span { display: block; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ct-mkbar .ct-mk-chip .ct-mk-x { flex: none; padding: 0; color: var(--text-muted); }
+  .ct-mkbar .ct-mk-strat { box-shadow: inset 0 -3px 0 var(--ct); }
   .ct-legend { flex: none; display: flex; gap: 10px; padding: 3px 8px; overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--border); background: var(--surface-1); font-size: .72rem; color: var(--text-secondary); white-space: nowrap; }
   .ct-legend::-webkit-scrollbar { display: none; }
   .ct-lg { display: inline-flex; align-items: center; gap: 5px; }
@@ -2440,7 +2442,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B335</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B336</span>
     </div>
   </div>
 </div>
@@ -14941,7 +14943,7 @@ function __detabaseMain() {
   // ---- "Mark connected…" (B185): hold (or right-click) a point → mark what it connects to ----
   // kinds: m methods (method ↔ method), c concepts and cards (method ↔ concept / card), b builds on, o part of,
   // or all of them; "+1 step" reaches one link further each time. Strategies: the strategies that hold it,
-  // their vines lit and listed. Marks are pink (T.mk), their links lit; Undo steps back, "Clear marks" ends.
+  // their vines lit and listed. Marks are pink (T.mk), their links lit; Undo steps back, "Clear all" ends.
   var CT_MK = [["m", "Method connections"], ["c", "Concept connections"], ["b", "Builds on"], ["o", "Part of"]];
   function ctExpand(seed, kinds, steps) { return libFast(function () { return ctExpandNow(seed, kinds, steps); }); }
   function ctExpandNow(seed, kinds, steps) {
@@ -14956,7 +14958,7 @@ function __detabaseMain() {
     }
     return set;
   }
-  // ---- marks (B226): "keep this highlighted". They add up and only Unmark, Clear marks or Undo takes one away ----
+  // ---- marks (B226): "keep this highlighted". They add up and only Unmark, Clear all or Undo takes one away ----
   function ctMarks(T) { return Object.keys(T.mk).filter(function (k) { return !!ctPoint(T, k); }); }
   function ctMkSnap(T) { return JSON.stringify({ mk: T.mk, s: T.mkState }); }
   function ctMkSave(T) { T.mkUndo.push(ctMkSnap(T)); if (T.mkUndo.length > 60) T.mkUndo.shift(); T.mkRedo = []; }
@@ -15003,76 +15005,86 @@ function __detabaseMain() {
     var b = ctBoxOfKeys(T, add); if (b) ctFlyBox(T, b, 3);
   }
   function ctMkClear(T) { ctMkSave(T); T.mk = {}; T.mkState = null; ctMkShow(T); }
-  // per device: the marked window and the preview are thin bars until opened (B228); the marks' connections on or off
-  var CT_FOLD = "detabase.marks.open", CT_PVOPEN = "detabase.preview.open", CT_MCONN = "detabase.marks.conn";
+  // per device: the preview is a thin bar until opened (B228); the marks' connections on or off
+  try { localStorage.removeItem("detabase.marks.open"); } catch (e) {}      // the old fold-out window's setting (B336)
+  var CT_PVOPEN = "detabase.preview.open", CT_MCONN = "detabase.marks.conn";
   function ctFlag(k, dflt) { try { var v = localStorage.getItem(k); return v === null ? dflt : v === "1"; } catch (e) { return dflt; } }
   function ctSetFlag(k, on) { try { localStorage.setItem(k, on ? "1" : "0"); } catch (e) {} }
-  function ctFolded() { return !ctFlag(CT_FOLD, false); }
-  // the marked window: what can be done with the marks, and all of them (tap one = select it on the tree)
+  // the marks strip (B336), above both trees: the actions (never scrolled away), then every mark as a chip, newest
+  // first: its name goes to it on the tree, ✕ unmarks it
   function ctMarksBar(T) {
     var E = T.els; if (!E) return;
-    var box = E.box.querySelector(".ct-mkbar"), s = T.mkState, keys = ctMarks(T), n = keys.length, fold = ctFolded();
+    var box = E.box.querySelector(".ct-mkbar"), s = T.mkState, keys = ctMarks(T), n = keys.length;
     var more = Object.keys(T.hits || {}).filter(function (k) { return !T.mk[k] && ctPoint(T, k); });
-    var sig = JSON.stringify([E.M.rev, keys, s, more.length, T.mkUndo.length, T.mkRedo.length, fold, ctFlag(CT_MCONN, true)]);
+    var sig = JSON.stringify([E.M.rev, keys, s, more.length, T.mkUndo.length, T.mkRedo.length]);
     if (box.__sig !== sig) {
       box.__sig = sig;
-      var old = box.querySelector(".ct-mk-body"), at = old ? old.scrollTop : 0;
+      var old = box.querySelector(".ct-mk-chips"), at = old ? old.scrollTop : 0;
       box.textContent = "";
       box.hidden = !(n || more.length || T.mkUndo.length || T.mkRedo.length);
-      if (!box.hidden) {
-        var head = actBtn("", "fold or unfold", function () {
-          ctSetFlag(CT_FOLD, ctFolded());
-          ctMarksBar(T);
-        }, "ct-mk-head");
-        head.setAttribute("aria-expanded", !fold);
-        head.innerHTML = "<span><span>Marked</span> · " + n + "</span><i>" + (fold ? "▸" : "▾") + "</i>";
-        box.appendChild(head);
-        var bar = document.createElement("div"); bar.className = "ct-mk-body"; bar.hidden = fold;
-        box.appendChild(bar);
-        if (!fold) ctMarksBody(T, bar, keys, more);
-        bar.scrollTop = at;
-      }
+      if (!box.hidden) ctMarksFill(T, box, keys, more);
+      var chips = box.querySelector(".ct-mk-chips");
+      if (chips) chips.scrollTop = at;
     }
-    Array.prototype.forEach.call(box.querySelectorAll(".ct-mk-it"), function (b) { b.classList.toggle("sel", b.getAttribute("data-key") === T.sel); });
+    Array.prototype.forEach.call(box.querySelectorAll(".ct-mk-chip[data-key]"), function (c) { c.classList.toggle("sel", c.getAttribute("data-key") === T.sel); });
     ctSteady(T);
   }
-  function ctMarksBody(T, bar, keys, more) {
-    var s = T.mkState;
-    if (keys.length && T.opts.mode === "add") bar.appendChild(actBtn("＋ Add to Clipboard", "everything marked, as one group", function () {
+  function ctMarksFill(T, box, keys, more) {
+    var s = T.mkState, n = keys.length;
+    var top = document.createElement("div"); top.className = "ct-mk-top";
+    box.appendChild(top);
+    function undo() { ctMkStepBack(T, T.mkUndo, T.mkRedo); }
+    function redo() { ctMkStepBack(T, T.mkRedo, T.mkUndo); }
+    function markAll() { ctMkSave(T); ctMarkAdd(T, more); }
+    var allLabel = "Mark all results (" + more.length + ")";
+    if (!n) {                                  // nothing marked: one row with what can still be done
+      if (more.length) top.appendChild(actBtn(allLabel, "every search result on the tree", markAll));
+      else top.insertAdjacentHTML("beforeend", '<b class="ct-mk-n">Nothing marked</b>');
+      if (T.mkUndo.length) top.appendChild(actBtn("↶ Undo", "the marks as they were", undo));
+      else if (T.mkRedo.length) top.appendChild(actBtn("↷ Redo", "", redo));
+      return;
+    }
+    top.insertAdjacentHTML("beforeend", '<b class="ct-mk-n">Marked · ' + n + "</b>");
+    top.appendChild(actBtn("Clear all", "remove every mark", function () {
+      ctMkClear(T);
+      libToast("Marks cleared", { label: "Undo", run: undo });
+    }));
+    if (T.opts.mode === "add") top.appendChild(actBtn("＋ Add to Clipboard", "everything marked, as one group", function () {
       var now = ctMarks(T);
       T.opts.onAdd(now.map(ctRefOf), now.length > 1 ? T.opts.groupName() : null);      // the marks stay
     }, "btn-primary"));
-    if (more.length) bar.appendChild(actBtn("Mark all results", "every search result on the tree", function () { ctMkSave(T); ctMarkAdd(T, more); }));
-    if (keys.length && s && s.kinds) bar.appendChild(actBtn("+1 step", "mark one link further", function () { ctMkStep(T); }));
-    if (keys.length) {
-      var cn = actBtn("Show their connections", "a faint outline around what the marks connect to", function () { ctSetFlag(CT_MCONN, !ctFlag(CT_MCONN, true)); ctMkShow(T); }, "ct-mk-conn");
-      cn.setAttribute("aria-pressed", ctFlag(CT_MCONN, true));
-      cn.textContent = (ctFlag(CT_MCONN, true) ? "☑ " : "☐ ") + "Show their connections";
-      bar.appendChild(cn);
-    }
-    var u = actBtn("↶ Undo", "the marks as they were", function () { ctMkStepBack(T, T.mkUndo, T.mkRedo); });
-    var r = actBtn("↷ Redo", "", function () { ctMkStepBack(T, T.mkRedo, T.mkUndo); });
-    u.disabled = !T.mkUndo.length; r.disabled = !T.mkRedo.length;
-    bar.appendChild(u); bar.appendChild(r);
-    if (keys.length) bar.appendChild(actBtn("✕ Clear marks", "", function () { ctMkClear(T); }));
-    if (s && s.strats) s.strats.forEach(function (id) {
-      var sg = stratById(id); if (!sg) return;
-      var b = actBtn(sg.name, T.opts.mode === "add" ? "a strategy" : "open the strategy", function () { if (T.opts.mode !== "add") openStrat(id); }, "ct-mk-strat");
-      b.style.setProperty("--ct", sg.color);
-      bar.appendChild(b);
+    var dots = actBtn("⋯", "more", function () {
+      var on = ctFlag(CT_MCONN, true);
+      libMenu(dots, [
+        { label: "↶ Undo", disabled: !T.mkUndo.length, run: undo },
+        { label: "↷ Redo", disabled: !T.mkRedo.length, run: redo },
+        more.length ? { label: allLabel, run: markAll } : null,
+        s && s.kinds ? { label: "+1 step", run: function () { ctMkStep(T); } } : null,
+        { label: "Show their connections", on: on, run: function () { ctSetFlag(CT_MCONN, !on); ctMkShow(T); } }
+      ]);
     });
-    if (!keys.length) return;
-    var list = document.createElement("div"); list.className = "ct-mk-list";
+    top.appendChild(dots);
+    var chips = document.createElement("div"); chips.className = "ct-mk-chips";
+    function chip(label, tip, run, cls) {
+      var c = document.createElement("span"); c.className = "ct-mk-chip" + (cls ? " " + cls : "");
+      var go = actBtn("", tip, run, "ct-mk-go");
+      go.appendChild(document.createElement("span")).textContent = label;
+      c.appendChild(go);
+      chips.appendChild(c);
+      return c;
+    }
     libFast(function () {
-      keys.forEach(function (k) {
-        var b = actBtn("", "select it on the tree", function () { ctSelect(T, k); }, "ct-mk-it");
-        b.innerHTML = "<i></i><span></span>";
-        b.lastChild.textContent = refLabel(ctRefOf(k));
-        b.setAttribute("data-key", k);
-        list.appendChild(b);
+      keys.slice().reverse().forEach(function (k) {
+        var c = chip(refLabel(ctRefOf(k)), "select it on the tree", function () { ctSelect(T, k); });
+        c.setAttribute("data-key", k);
+        c.appendChild(actBtn("✕", "unmark", function () { ctMarkFlip(T, k); }, "ct-mk-x"));
       });
     });
-    bar.appendChild(list);
+    if (s && s.strats) s.strats.forEach(function (id) {
+      var sg = stratById(id); if (!sg) return;
+      chip(sg.name, T.opts.mode === "add" ? "a strategy" : "open the strategy", function () { if (T.opts.mode !== "add") openStrat(id); }, "ct-mk-strat").style.setProperty("--ct", sg.color);
+    });
+    box.appendChild(chips);
   }
   // the hold / right-click menu of a point
   function ctPointMenu(T, ref, x, y) {
@@ -15487,7 +15499,9 @@ function __detabaseMain() {
   }
   // the rows above the drawing grew or shrank: the drawing moves the other way, so what is under the finger stays there
   function ctSteady(T) {
-    var E = T.els, st = E.svg.parentNode, h = E.svg.clientHeight, top = st.offsetTop - E.box.querySelector(".ct-bars").offsetTop;
+    var E = T.els, st = E.svg.parentNode;
+    if (E.box.clientHeight) E.box.querySelector(".ct-mkbar").classList.toggle("low", E.box.clientHeight < 420);
+    var h = E.svg.clientHeight, top = st.offsetTop - E.box.querySelector(".ct-bars").offsetTop;
     if (!h) { E.geo = null; return; }
     var was = E.geo;
     E.geo = { top: top, h: h };
