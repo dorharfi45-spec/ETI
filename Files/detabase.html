@@ -1163,6 +1163,7 @@ if (window.PANEL) (function () {
   .bd-sel[hidden] { display: none; }
   .bd-bar button, .bd-sel button { min-height: var(--tap); min-width: var(--tap); }
   .bd-bar .ps-back { margin: 0; }
+  .bd-bar .bd-clear { color: var(--danger); }
   .bd-name { font-size: 1.05rem; }
   .bd-pal { display: inline-flex; flex-wrap: wrap; gap: 0; }
   /* a colour: the whole finger-sized square is the button, the dot is drawn inside it (B230) */
@@ -2442,7 +2443,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B336</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B337</span>
     </div>
   </div>
 </div>
@@ -18913,15 +18914,19 @@ function __detabaseMain() {
       pal.appendChild(s);
     });
     bar.appendChild(pal);
-    // ⋯ holds the rare, destructive action (B282): Clear board asks first
-    var more = actBtn("⋯", "more", function () {
-      libMenu(more, [{ label: "Clear board", danger: true, run: function () {
-        if (!confirm("Clear the whole board?")) return;
-        bdChange(function (ps) { ps.blocks = []; ps.groups = []; ps.links = []; });
-        Object.keys(bd.sel).forEach(function (k) { delete bd.sel[k]; });
-      } }]);
-    }, "btn-quiet");
-    bar.appendChild(more);
+    var clear = actBtn("🗑 Clear board", "erase everything on it", bdClearBoard, "btn-quiet bd-clear"), ps = bdData();
+    clear.disabled = !(ps.blocks.length || ps.groups.length);
+    bar.appendChild(clear);
+  }
+  // asks first; one Undo step brings back the blocks, groups and lines (saved strategies are not the board's)
+  function bdClearBoard() {
+    if (!confirm(L("Clear the whole board?"))) return;
+    bdChange(function (ps) {
+      ps.blocks = []; ps.groups = []; ps.links = [];
+      Object.keys(bd.sel).forEach(function (k) { delete bd.sel[k]; });
+      bd.focus = null; bd.linking = null;
+    });
+    libToast("Board cleared", { label: "Undo", run: function () { bdUndoRedo(bd.undo, bd.redo); } });
   }
   // the zoom buttons (B282): zoom about the middle of the stage, the same view the pinch and wheel change
   function bdZoomBy(f) {
