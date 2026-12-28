@@ -10,7 +10,6 @@ export function fromISODate(s) { const p = s.split("-").map(Number); return new 
 export function addDays(dt, n) { const r = new Date(dt); r.setDate(r.getDate() + n); return r; }
 export function timeToMin(t) { const p = (t || "0:0").split(":").map(Number); return p[0] * 60 + (p[1] || 0); }
 export function minToTime(m) { m = ((Math.round(m) % 1440) + 1440) % 1440; return pad2(Math.floor(m / 60)) + ":" + pad2(m % 60); }
-export function today() { return toISODate(new Date()); }
 export function monthOf(date) { return String(date).slice(0, 7); }            // "2026-12-15" -> "2026-12"
 export const DAY_END = 24 * 60;
 
@@ -23,6 +22,22 @@ export function goalById(d, id) { return byId(d.goals, id); }
 
 // ---- the day ----
 export function dayStartMin(d) { return timeToMin((d.daySettings && d.daySettings.startHour) || "06:00"); }
+// The owner's day (plan 2026-12-28): it runs 24 hours from daySettings.startHour and is named by the date it STARTS on. With 07:00,
+// 02:00 on the 29th is still the 28th. Used by Today, sessions, targets, progress and "late"; the Calendar page keeps normal dates.
+// Changing the setting changes no saved session: its time is shared out over the days when it is counted (session-logic dayPieces).
+export function dayOf(d, ms) {
+  const t = new Date(ms), date = toISODate(t);
+  return t.getHours() * 60 + t.getMinutes() < dayStartMin(d) ? toISODate(addDays(fromISODate(date), -1)) : date;
+}
+export function todayOf(d, now) { return dayOf(d, now == null ? Date.now() : now); }
+// the owner's day an event belongs to (events are saved with their normal date), and back: the normal date of a time on one of his days
+export function eventDay(d, e) { return e.time && timeToMin(e.time) < dayStartMin(d) ? toISODate(addDays(fromISODate(e.date), -1)) : e.date; }
+export function dateOnDay(d, day, time) { return time && timeToMin(time) < dayStartMin(d) ? toISODate(addDays(fromISODate(day), 1)) : day; }
+// one day's events in the order they happen; plain = by normal dates (a day opened from the Calendar page)
+export function eventsOfDay(d, day, plain) {
+  const key = (e) => e.date + " " + (e.time || "99:99");
+  return d.events.filter((e) => e.type !== "deadline" && (plain ? e.date : eventDay(d, e)) === day).sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
+}
 // ---- goals ----
 export function goalMode(g) { return g.mode || (g.long ? "long" : "short"); }
 export function shortGoalsOf(d, parentId) { return d.goals.filter((x) => goalMode(x) === "short" && (x.parentIds || []).indexOf(parentId) >= 0); }

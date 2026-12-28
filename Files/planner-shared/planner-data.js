@@ -4,7 +4,7 @@
 // Records (Firestore, collection "sync", the same place ETI already syncs to):
 //   sync/planner          { v, templates:{id:item}, dayFormats:{}, goals:{}, kinds:{}, sessions:{} (undated only),
 //                           bank:{} (the task bank), stages:{} (goal stages), workouts:{}, sessionKinds:{},
-//                           targetPresets:{} (saved day targets), daySettings:{} (also currentStage, running = the live
+//                           targetPresets:{} (saved day targets), checklists:{} (a task's tick-off list, id = the task's), daySettings:{} (also currentStage, running = the live
 //                           session), order:{templates:[ids], dayFormats:[], goals:[], stages:[], workouts:[],
 //                           sessionKinds:[], targetPresets:[]}, months:{"YYYY-MM": true} }
 //   sync/planner_YYYY-MM  { sessions:{id:item}, events:{id:item}, sessionLog:{id:item}, dayTargets:{id:item} }
@@ -20,7 +20,7 @@
 
 import { monthOf, uid } from "./planner-logic.js";
 
-export const LISTS = ["sessions", "events", "templates", "dayFormats", "goals", "kinds", "bank", "stages", "workouts", "sessionKinds", "sessionLog", "dayTargets", "targetPresets"];
+export const LISTS = ["sessions", "events", "templates", "dayFormats", "goals", "kinds", "bank", "stages", "workouts", "sessionKinds", "sessionLog", "dayTargets", "targetPresets", "checklists"];
 export const ORDERED = ["templates", "dayFormats", "goals", "stages", "workouts", "sessionKinds", "targetPresets"];   // lists with a saved order
 const PREFIX = { events: "pe_", sessions: "ps_", bank: "pb_", stages: "pst_", workouts: "pw_", sessionKinds: "psk_", sessionLog: "plg_", dayTargets: "pdt_", targetPresets: "ptp_" };
 const ID_OK = /^\w+$/;                       // letters, digits, _ : safe inside a field path
@@ -106,7 +106,7 @@ export function createPlanner({ fs, db, now = () => Date.now() }) {
     const v = {
       templates: vals(m.templates), dayFormats: vals(m.dayFormats), goals: vals(m.goals), kinds: vals(m.kinds),
       sessions: vals(m.sessions), events: [],
-      bank: vals(m.bank), stages: vals(m.stages), workouts: vals(m.workouts), sessionKinds: vals(m.sessionKinds), sessionLog: [], dayTargets: [], targetPresets: vals(m.targetPresets),
+      bank: vals(m.bank), stages: vals(m.stages), workouts: vals(m.workouts), sessionKinds: vals(m.sessionKinds), sessionLog: [], dayTargets: [], targetPresets: vals(m.targetPresets), checklists: vals(m.checklists),
       daySettings: Object.assign({}, m.daySettings), order: Object.assign({}, m.order),
     };
     Object.keys(docs.months).sort().forEach((ym) => {
