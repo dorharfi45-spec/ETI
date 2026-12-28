@@ -2443,7 +2443,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B337</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B338</span>
     </div>
   </div>
 </div>
@@ -18206,7 +18206,7 @@ function __detabaseMain() {
   // THE BOARD (UI "Clipboard", code board / bd*) — one big free board inside ETI, and STRATEGIES
   // Library items are dragged from the left panel (shared drag engine) and sit as live blocks; a concept or a
   // subject lands as a group: a named frame holding its children as blocks. Any two blocks or groups can be
-  // joined by a colored line. Pressing a line offers "Save branch as strategy": a snapshot of everything
+  // joined by a colored line. "💾 Save strategy" or pressing a line offers "Save as strategy": a snapshot of everything
   // joined to it, kept apart from the board, with its own page and a vine in the tree.
   //   canvas doc bd_main .ps = { blocks: [{ id, ref, x, y, w, h, g }], groups: [{ id, name, ref?, x, y, w, h }],
   //                              links: [{ id, a, b, color }] }            (a, b: a block's or a group's id)
@@ -18914,9 +18914,32 @@ function __detabaseMain() {
       pal.appendChild(s);
     });
     bar.appendChild(pal);
+    bar.appendChild(actBtn("💾 Save strategy", "save the connected blocks", bdSaveFromBar));
     var clear = actBtn("🗑 Clear board", "erase everything on it", bdClearBoard, "btn-quiet bd-clear"), ps = bdData();
     clear.disabled = !(ps.blocks.length || ps.groups.length);
     bar.appendChild(clear);
+  }
+  // "💾 Save strategy" (the bar): which set of connected blocks — the selection's, else the only one there is — then
+  // the same window as a line's "Save as strategy" (a block inside a connected group counts as its group)
+  function bdSaveFromBar() {
+    var ps = bdData(), sets = [], of = {};          // sets: one line of each set; of: node id → its set, from 1
+    ps.links.forEach(function (l) {
+      if (of[l.a]) return;
+      sets.push(l);
+      Object.keys(bdBranch(ps, l.a)).forEach(function (id) { of[id] = sets.length; });
+    });
+    if (!sets.length) { libToast("Connect two blocks first: tap one, then 🔗 Connect"); return; }
+    var hit = {};
+    Object.keys(bd.sel).forEach(function (id) {
+      var b = byId(ps.blocks, id);
+      if (of[id]) hit[of[id]] = 1;
+      else if (b) { if (of[b.g]) hit[of[b.g]] = 1; }
+      else membersOf(ps, id).forEach(function (m) { if (of[m.id]) hit[of[m.id]] = 1; });
+    });
+    var n = Object.keys(hit);
+    if (n.length === 1) bdSaveStrategy(sets[n[0] - 1]);
+    else if (!n.length && sets.length === 1) bdSaveStrategy(sets[0]);
+    else libToast("Tap a block in the connections you want to save, then Save strategy");
   }
   // asks first; one Undo step brings back the blocks, groups and lines (saved strategies are not the board's)
   function bdClearBoard() {
@@ -18983,7 +19006,7 @@ function __detabaseMain() {
   function bdLineMenu(l, el) {
     if (!l) return;
     libMenu(el, [
-      { label: "💾 Save branch as strategy", run: function () { bdSaveStrategy(l); } },
+      { label: "💾 Save as strategy", run: function () { bdSaveStrategy(l); } },
       { label: "🎨 Change color…", run: function () {
         libMenu(el, BD_COLORS.map(function (c) { return { label: c, dot: c, on: l.color === c, run: function () { bdChange(function (ps) { byId(ps.links, l.id).color = c; }); } }; }));
       } },
@@ -19359,7 +19382,7 @@ function __detabaseMain() {
     return seen;
   }
   function bdSaveStrategy(link) {
-    var box = ovOpen("Save branch as strategy"), color = link.color;
+    var box = ovOpen("Save as strategy"), color = link.color;
     box.body.innerHTML = '<div class="lw-new"><input type="text" maxlength="80" placeholder="Strategy name…"></div><p class="lw-hint">Its color</p><div class="bd-pal"></div><p class="lw-hint">Filed under</p><select class="bld-group"></select>';
     var pal = box.body.querySelector(".bd-pal");
     function paint() {
