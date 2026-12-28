@@ -1159,7 +1159,7 @@ if (window.PANEL) (function () {
   .bd-page[hidden] { display: none; }
   .bd-bar, .bd-sel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; background: var(--surface-1); }
   .bd-bar { border-bottom: 1px solid var(--border); }
-  .bd-sel { flex-shrink: 0; border-top: 1px solid var(--border); }
+  .bd-sel { flex-shrink: 0; border-top: 1px solid var(--border); padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
   .bd-sel[hidden] { display: none; }
   .bd-bar button, .bd-sel button { min-height: var(--tap); min-width: var(--tap); }
   .bd-bar .ps-back { margin: 0; }
@@ -1189,7 +1189,10 @@ if (window.PANEL) (function () {
   .bd-page > .bd-bar, .bd-zoom, .bd-edge { transform: translateZ(0); }
   .bd-zbtn { width: var(--tap); height: var(--tap); padding: 0; border-radius: 14px; background: var(--surface-1); border: 1px solid var(--border); box-shadow: var(--shadow); font-size: 1.4rem; }
   .bd-side { width: 270px; max-width: calc(100% - 56px); flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; overflow: hidden; border-inline-end: 1px solid var(--border); background: var(--surface-1); }
-  .bd-main > .bd-side { padding-top: calc(var(--bar-b, 58px) + 8px); }
+  .bd-main > .bd-side { padding-top: calc(var(--bar-b, 58px) + 8px); padding-bottom: calc(88px + env(safe-area-inset-bottom)); }     /* 88: clear of the bottom bar */
+  /* something selected: the selection bar is at the bottom, the bottom bar steps aside */
+  body.bd-selecting #dock { display: none; }
+  body.bd-selecting .bd-main > .bd-side { padding-bottom: 10px; }
   .bd-side[hidden] { display: none; }
   .bd-q { width: 100%; min-height: var(--tap); padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--bg); color: var(--text-primary); font: inherit; }
   .bd-list { flex: 1; min-height: 0; overflow-y: auto; }
@@ -2437,7 +2440,7 @@ if (window.PANEL) (function () {
     </div>
     <div class="set-row">
       <span class="set-lbl">About</span>
-      <span id="buildTag" title="build marker — tell Claude what this says">B334</span>
+      <span id="buildTag" title="build marker — tell Claude what this says">B335</span>
     </div>
   </div>
 </div>
@@ -6164,6 +6167,7 @@ function __detabaseMain() {
     });
     $("navSettings").classList.toggle("on", sidePanelKind === "settings");
     $("navAccount").classList.toggle("on", sidePanelKind === "account");
+    bdSelecting();
   }
   // Library: keep the library item on screen (a subject, a folder, a built-in subject); with nothing picked, the overview (B279)
   function openLibOverview() {
@@ -11673,6 +11677,7 @@ function __detabaseMain() {
       t.appendChild(b);
     }
     document.body.appendChild(t);
+    if (document.body.classList.contains("bd-selecting")) t.style.bottom = ($("boardPane").querySelector(".bd-sel").offsetHeight + 12) + "px";     // above the selection bar
     var life = action ? 6000 : 2600;
     setTimeout(function () { t.classList.add("out"); }, life);
     setTimeout(function () { t.remove(); }, life + 600);
@@ -18881,8 +18886,6 @@ function __detabaseMain() {
     bar.innerHTML = "";
     bar.appendChild(actBtn("‹ ETI", "back to ETI's main page", openMiningScreen, "ps-back"));
     bar.insertAdjacentHTML("beforeend", '<b class="bd-name">Clipboard</b>');
-    var nsel = Object.keys(bd.sel).length;
-    if (nsel && !(bd.side && bdTreeShown() && !bd.showAll)) bar.appendChild(actBtn("◎ Show in the tree (" + nsel + ")", "open the tree with the selected blocks marked", bdShowSelInTree));
     var u = actBtn("↶", "undo", function () { bdUndoRedo(bd.undo, bd.redo); }), r = actBtn("↷", "redo", function () { bdUndoRedo(bd.redo, bd.undo); });
     u.disabled = !bd.undo.length; r.disabled = !bd.redo.length;
     bar.appendChild(u); bar.appendChild(r);
@@ -18913,14 +18916,26 @@ function __detabaseMain() {
     v.x = px - (px - v.x) * k2 / v.k; v.y = py - (py - v.y) * k2 / v.k; v.k = k2;
     bdApplyView(ctx);
   }
+  // while the selection bar shows on the Clipboard it takes the bottom bar's place (body.bd-selecting hides #dock)
+  function bdSelecting() {
+    var el = boardOpen && $("boardPane").querySelector(".bd-sel");
+    document.body.classList.toggle("bd-selecting", !!el && !el.hidden);
+  }
   function bdBarSel() {
     var el = $("boardPane").querySelector(".bd-sel"), ids = Object.keys(bd.sel), ps = bdData();
     el.innerHTML = ""; el.hidden = !ids.length && !bd.linking;
+    bdSelecting();
     if (bd.linking) { el.insertAdjacentHTML("beforeend", '<span>Tap what to connect it to.</span>'); el.appendChild(actBtn("Cancel", "", function () { bd.linking = null; bdSelDraw(); })); return; }
     if (!ids.length) return;
+    el.appendChild(actBtn("✕", "deselect", function () {
+      Object.keys(bd.sel).forEach(function (k) { delete bd.sel[k]; });
+      bd.focus = null; bd.multi = false;
+      bdSelDraw();
+    }));
     var one = ids.length === 1 ? nodeOf(ps, ids[0]) : null, isG = !!one && ps.groups.indexOf(one) >= 0;
     if (one) el.appendChild(actBtn("🔗 Connect", "join it to another block or group with a line", function () { bd.linking = one.id; Object.keys(bd.sel).forEach(function (k) { delete bd.sel[k]; }); bdSelDraw(); }));
     if (one && !isG && refExists(one.ref)) el.appendChild(actBtn("↗ Open", "open it in the library", function () { openRef(one.ref); }));
+    if (!(bd.side && bdTreeShown() && !bd.showAll)) el.appendChild(actBtn("◎ In the tree", "open the tree with the selected blocks marked", bdShowSelInTree));
     if (one && bd.focus === one.id) {                  // reading inside the focused block (pinch, ctrl/⌘+wheel and drag work too)
       el.appendChild(actBtn("−", "zoom out inside the block", function () { bdIStep(bd.ctx, one, 1 / 1.5); }));
       el.appendChild(actBtn("＋", "zoom in inside the block", function () { bdIStep(bd.ctx, one, 1.5); }));
@@ -18996,10 +19011,10 @@ function __detabaseMain() {
     if (fly && T.board) { var b = ctBoxOfKeys(T, Object.keys(T.board)); if (b) ctFlyBox(T, b, 3); }
   }
   function bdTreeShown() { return !!(bd && bd.side && (bdSplit() || bd.libView === "tree")); }
-  // "◎ Show in the tree (n)" (the bar, when blocks are selected): the tree with them marked
+  // "◎ In the tree" (the selection bar): the tree with the selected blocks marked
   function bdShowSelInTree() {
     bd.side = true; bd.libView = "tree"; bd.showAll = false; bd.flyBoard = true;
-    bdBar(); bdSide(); bdShowLater();
+    bdBar(); bdSide(); bdBarSel(); bdShowLater();
   }
   // ---- the library panel slides (B221) ----
   // bd.side = open, bd.w = the width it was dragged to (per device: localStorage "detabase.clip.width"; none =
@@ -19051,7 +19066,7 @@ function __detabaseMain() {
   }
   function bdPanelSet(mode) {
     bd.side = mode !== "hide"; bd.full = mode === "full";
-    bdBar(); bdSide(); bdShowLater();
+    bdBar(); bdSide(); bdBarSel(); bdShowLater();
   }
   function bdEdgeWire(main) {
     var side = main.querySelector(".bd-side"), edge = main.querySelector(".bd-edge"), op = null, queued = false;
@@ -19175,7 +19190,7 @@ function __detabaseMain() {
     var tabs = side.querySelector(".bd-libtabs");
     tabs.innerHTML = ""; tabs.hidden = split;
     [["list", "☰ List"], ["tree", "◎ Tree"]].forEach(function (v) {
-      tabs.appendChild(actBtn(v[1], "", function () { if (v[0] === "tree") window.SPD.mark("tree"); bd.libView = v[0]; bdSide(); }, "em-kind" + (bd.libView === v[0] ? " on" : "")));
+      tabs.appendChild(actBtn(v[1], "", function () { if (v[0] === "tree") window.SPD.mark("tree"); bd.libView = v[0]; bdSide(); bdBarSel(); }, "em-kind" + (bd.libView === v[0] ? " on" : "")));
     });
     var tbar = side.querySelector(".bd-treebar");
     tbar.innerHTML = ""; tbar.hidden = !showTree;
